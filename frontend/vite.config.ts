@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { licencasDeTerceiros } from './licencas/licencasDeTerceiros.ts'
 
 // O aplicativo e a API vivem na mesma origem: em produção o build é copiado para dentro do jar
 // e o Spring o serve; em desenvolvimento o servidor do Vite faz proxy de /api para a aplicação
@@ -8,6 +9,7 @@ import { defineConfig } from 'vitest/config'
 export default defineConfig({
   plugins: [
     react(),
+    licencasDeTerceiros(),
     VitePWA({
       // A versão nova espera o operador mandar atualizar, em vez de recarregar as abas sozinha:
       // recarregar no meio de uma venda custaria a venda.
@@ -42,8 +44,9 @@ export default defineConfig({
         // ícones e o manifest. Dado de negócio nunca é guardado pelo service worker; quando a
         // operação offline chegar, ela terá um armazenamento próprio, com fila e estados
         // explícitos, e não um cache de respostas HTTP. O leitor de código de barras em
-        // WebAssembly também entra, para a câmera ler sem rede como a busca do balcão.
-        globPatterns: ['**/*.{js,css,html,svg,png,json,wasm}'],
+        // WebAssembly também entra, para a câmera ler sem rede como a busca do balcão, e as licenças de
+        // terceiros, que o rodapé oferece também sem rede.
+        globPatterns: ['**/*.{js,css,html,svg,png,json,wasm,txt}'],
         // Rota do cliente sem rede recebe o shell; /api nunca, porque a resposta de um erro de
         // rede na API tem de chegar ao código que chamou, não ser trocada por HTML.
         navigateFallback: '/index.html',

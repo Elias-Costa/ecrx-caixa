@@ -407,6 +407,12 @@ O aplicativo tem o login, a sessão guardada no dispositivo, o shell com o nome 
 opera, a navegação por perfil e as telas de produtos, clientes, caixa, Venda, fiado, relatórios,
 usuários, configuração, estoque, sincronização e plano. A entrada leva ao PDV com o caixa aberto, e
 ao caixa sem ele; no tablet e no celular, os itens do balcão ficam à vista e o resto num botão Mais.
+Cada tela dá o próprio nome ao título da aba, e a troca de tela leva o foco ao título da tela nova,
+para o leitor de tela dizer onde a pessoa chegou; a Venda fica com o foco na busca, por causa do leitor
+de código, e a entrada no computador, no e-mail. O primeiro Tab de toda tela mostra um atalho que pula
+o cabeçalho e o menu até o conteúdo. O rodapé de toda tela e o pé da entrada levam às licenças de
+terceiros, um texto que o build gera com o aviso de cada biblioteca que o aplicativo leva, inclusive a
+do leitor de código de barras, e que abre numa aba nova, também sem rede.
 
 ### Telas de cadastro
 

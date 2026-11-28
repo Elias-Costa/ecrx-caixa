@@ -600,6 +600,30 @@ textarea:disabled {
   grid-template-rows: auto auto auto 1fr auto;
 }
 
+/* Fora da vista até receber o foco, e não escondido: escondido, o Tab passaria por cima dele. Posto em
+   absoluto, não ocupa uma linha da grade do shell. Aparece por cima do nome de quem opera, e a sombra
+   sólida, da cor do cabeçalho, cobre o pé desse texto, que apareceria pela folga do contorno. */
+.atalho-do-conteudo {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  padding: 0 var(--espaco);
+  border: 1px solid var(--cor-borda-controle);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  box-shadow: 0 0 0 8px var(--cor-superficie);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.atalho-do-conteudo:focus {
+  transform: none;
+}
+
 .cabecalho {
   grid-area: cabecalho;
   display: flex;
@@ -1200,6 +1224,9 @@ html:has(.pdv__rodape) { scroll-padding-bottom: 240px; }
 .comprovante__acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 .comprovante .botao--secundario { color: var(--cor-primaria); border-color: #c4cbe0; }
 .comprovante .botao--secundario:hover { background: #eef2ff; }
+/* O contorno ciano do foco fica em 2,28:1 sobre o papel branco, abaixo dos 3:1 que o foco pede; o royal
+   da paleta fica em 5,93:1 e mostra onde está o foco nos botões de imprimir e compartilhar. */
+.comprovante :focus-visible { outline-color: var(--cor-primaria); }
 
 @media (max-width: 760px) {
   .pdv__grade { grid-template-columns: 1fr; }
