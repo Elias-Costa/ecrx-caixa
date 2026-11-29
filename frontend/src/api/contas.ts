@@ -37,8 +37,11 @@ export type ConfiguracaoDaConta = {
   cidadePix?: string
 }
 
-/** O cadastro de quem entrou, lido na hora e nunca guardado no aparelho. */
-export type MeusDados = { nome: string; email: string; perfil: Perfil }
+/**
+ * O cadastro de quem entrou, lido na hora e nunca guardado no aparelho. Se recebe o resumo por e-mail
+ * só vem para o administrador, o único que o recebe.
+ */
+export type MeusDados = { nome: string; email: string; perfil: Perfil; recebeResumo?: boolean }
 
 export type TipoDePedido = 'ADESAO' | 'RENOVACAO'
 
@@ -105,6 +108,9 @@ export const contas = {
   /** Os aparelhos seguem dentro: o token não leva o e-mail, e só o próximo login usa o novo. */
   trocarEmail: (senhaAtual: string, emailNovo: string) =>
     chamarApi<void>('/api/auth/email', { metodo: 'POST', corpo: { senhaAtual, emailNovo } }),
+  /** Só do administrador que pede: cada um escolhe o seu. */
+  definirResumoPorEmail: (receber: boolean) =>
+    chamarApi<void>('/api/auth/resumo-por-email', { metodo: 'PUT', corpo: { receber } }),
   /** A versão é a que a tela mostrou; o servidor recusa com 409 a que não é a vigente. */
   aceitarTermos: (versao: string) =>
     chamarApi<void>('/api/conta/termos', { metodo: 'POST', corpo: { versao } }),

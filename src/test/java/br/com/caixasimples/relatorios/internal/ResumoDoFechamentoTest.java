@@ -15,6 +15,7 @@ import br.com.caixasimples.cadastro.internal.ClienteService;
 import br.com.caixasimples.cadastro.internal.ClienteService.DadosDoCliente;
 import br.com.caixasimples.contas.CriadorDeContaDeTeste;
 import br.com.caixasimples.contas.CriadorDeContaDeTeste.ContaCriada;
+import br.com.caixasimples.contas.application.AutenticacaoService;
 import br.com.caixasimples.contas.application.UsuarioService;
 import br.com.caixasimples.pagamentos.FormaPagamento;
 import br.com.caixasimples.pagamentos.StatusPagamento;
@@ -92,6 +93,7 @@ class ResumoDoFechamentoTest extends TesteDeIntegracao {
     @Autowired private ProdutoService produtos;
     @Autowired private ClienteService clientes;
     @Autowired private UsuarioService usuarios;
+    @Autowired private AutenticacaoService autenticacao;
     @Autowired private CriadorDeContaDeTeste criador;
     @Autowired private CriadorDeVendaDeTeste vendas;
     @Autowired private RegistroDeRemocoesDeTeste registroDeRemocoes;
@@ -186,6 +188,7 @@ class ResumoDoFechamentoTest extends TesteDeIntegracao {
                 3. Café coado: 2 un, R$ 9,00
 
                 Este resumo vai para o administrador da Conta a cada caixa fechado no ECRX Caixa. \
+                Para deixar de recebê-lo, use Resumo por e-mail, em Minha conta, no aplicativo. \
                 Este endereço não recebe respostas.
                 """);
         assertThat(corpo(pedido)).doesNotContain("Pessoa de", "Joana", "Lia", "Joaquim", "Gelo");
@@ -224,6 +227,38 @@ class ResumoDoFechamentoTest extends TesteDeIntegracao {
                 .contains("Sangrias: nenhuma.")
                 .contains("Diferença no fechamento: sem diferença.")
                 .contains("Nenhum produto vendido neste caixa.");
+    }
+
+    @Test
+    @DisplayName("o ADMIN que desligou o resumo não o recebe, e o outro sim; com todos desligados, nada sai")
+    void quemDesligouNaoRecebe(CapturedOutput saida) {
+        ContaCriada conta = criador.criar("Mercado do Porto", SENHA_DE_TESTE);
+        criador.contratar(conta.contaId());
+        String outroAdmin = "segundo-" + UUID.randomUUID() + "@exemplo.test";
+        UUID outroAdminId = conta.comoUsuario(() ->
+                usuarios.criar("Segundo Administrador", Perfil.ADMIN, outroAdmin, SENHA_DE_TESTE));
+        conta.comoUsuario(() -> autenticacao.definirResumoPorEmail(false));
+
+        UUID primeira = abrirEFechar(conta);
+        esperarConcluida(primeira);
+        assertThat(ses.pedidos()).extracting(pedido -> pedido.destination().toAddresses())
+                .containsExactly(List.of(outroAdmin));
+
+        // Desligado também pelo segundo, o fechamento seguinte não manda a ninguém.
+        new CriadorDeContaDeTeste.UsuarioCriado(conta.contaId(), outroAdminId, Perfil.ADMIN)
+                .comoUsuario(() -> autenticacao.definirResumoPorEmail(false));
+        UUID segunda = abrirEFechar(conta);
+        esperarConcluida(segunda);
+        assertThat(ses.pedidos()).hasSize(1);
+        assertThat(saida.getOut())
+                .contains("resumo.nao_enviado conta=" + conta.contaId() + " sessao=" + segunda);
+
+        // Religado, volta a receber no fechamento seguinte.
+        conta.comoUsuario(() -> autenticacao.definirResumoPorEmail(true));
+        UUID terceira = abrirEFechar(conta);
+        esperarConcluida(terceira);
+        assertThat(ses.pedidos()).extracting(pedido -> pedido.destination().toAddresses())
+                .containsExactly(List.of(outroAdmin), List.of(conta.email()));
     }
 
     @Test

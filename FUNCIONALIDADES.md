@@ -62,7 +62,9 @@ credencial até o administrador concluí-la, e a resposta e a lista dizem que o 
 
 O administrador corrige o nome de qualquer usuário da Conta, ativo ou inativo, menos o já removido,
 e o nome do negócio; cada um vê o próprio nome, e-mail e perfil, sem cópia no aparelho, e troca o
-próprio e-mail de entrada informando a senha atual, que conta na mesma contenção do login.
+próprio e-mail de entrada informando a senha atual, que conta na mesma contenção do login. Em Minha
+conta, cada administrador também liga ou desliga, só para si, o resumo de cada caixa fechado por
+e-mail; a seção só aparece a ele e só com rede, porque a escolha vale no servidor.
 
 A configuração liga o controle de estoque e só o desliga antes do primeiro movimento, diz se ele já
 houve, e liga ou desliga a exigência do NSU no pagamento em cartão; o menu reage imediatamente à
@@ -258,11 +260,12 @@ A API e o PWA mostram os três primeiros para o mesmo período, com o faturament
 de pagamento, e as conferências quando o período é um dia; o filtro de operador vale para o
 faturamento, o ranking e as conferências.
 
-Ao fechar um caixa, cada administrador ativo da Conta recebe por e-mail o resumo daquele caixa, com
-o faturamento, o total por forma de pagamento, as sangrias, a diferença e os três mais vendidos, sem
-nome de pessoa; o envio sai depois do commit do fechamento, numa thread própria, pelo outbox do
-Modulith e pela API do Amazon SES no Brasil, e o que falha volta a cada 15 minutos por até 24 horas,
-sem nunca desfazer o fechamento.
+Ao fechar um caixa, cada administrador ativo da Conta que não o desligou recebe por e-mail o resumo
+daquele caixa, com o faturamento, o total por forma de pagamento, as sangrias, a diferença e os três
+mais vendidos, sem nome de pessoa; o envio sai depois do commit do fechamento, numa thread própria,
+pelo outbox do Modulith e pela API do Amazon SES no Brasil, e o que falha volta a cada 15 minutos por
+até 24 horas, sem nunca desfazer o fechamento. O pé do e-mail diz onde desligar, e a escolha é lida no
+envio: quem desliga antes de o resumo sair, ou antes de um reenvio, já não o recebe.
 
 ### `sincronizacao`
 

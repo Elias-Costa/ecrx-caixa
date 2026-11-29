@@ -65,11 +65,28 @@ describe('TelaDePrivacidade', () => {
     abrir('/privacidade')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Aviso de privacidade' })).toBeInTheDocument()
-    expect(screen.getByText(/Versão de 20\/11\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Versão de 28\/11\/2026/)).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent))
       .toEqual(SECOES)
     expect(screen.getByRole('link', { name: 'termos de uso' })).toHaveAttribute('href', '/termos')
     expect(screen.getByRole('link', { name: 'Voltar para o acesso' })).toHaveAttribute('href', '/entrar')
+  })
+
+  it('diz no item do aparelho quando a câmera abre, onde o código é lido e que nenhuma imagem sai', () => {
+    abrir('/privacidade')
+
+    const aparelho = screen.getByText('No aparelho:').closest('li')
+    expect(aparelho).toHaveTextContent('só abre quando a pessoa toca no ícone de código de barras')
+    expect(aparelho).toHaveTextContent('o código é lido no próprio aparelho')
+    expect(aparelho).toHaveTextContent('fecha ao ler, ao falhar e quando a janela dela fecha')
+    expect(aparelho).toHaveTextContent('nenhuma imagem é guardada nem enviada')
+  })
+
+  it('diz que o administrador que não quer o resumo por e-mail o desliga em Minha conta', () => {
+    abrir('/privacidade')
+
+    const administrador = screen.getByText('Administrador e Conta:').closest('li')
+    expect(administrador).toHaveTextContent('quem não quiser recebê-lo desliga em Minha conta')
   })
 
   it('publica o Gmail só para o pedido de encerramento, com a transferência informada', () => {

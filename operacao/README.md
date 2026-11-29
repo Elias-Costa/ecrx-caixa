@@ -431,7 +431,9 @@ os que mudaram, e a troca da aplicação para o serviço, então vai na janela.
 
 Ao fechar um caixa numa Conta do Completo em dia, cada administrador ativo recebe por e-mail o resumo
 daquele caixa: faturamento, total por forma de pagamento, sangrias, diferença e os três mais vendidos,
-sem nome de pessoa. O envio sai pela API do Amazon SES em `sa-east-1`, pela porta 443, com a mesma
+sem nome de pessoa. Quem não o quer desliga em Minha conta, e o pé do e-mail diz onde; o administrador
+que pedir isso ao atendimento recebe esse caminho como resposta. Com todos desligados, a aplicação
+registra `resumo.nao_enviado` no lugar de `resumo.enviado`. O envio sai pela API do Amazon SES em `sa-east-1`, pela porta 443, com a mesma
 credencial do registro de remoções; nenhuma porta de SMTP é usada.
 
 Sem `ECRX_CAIXA_RESUMO_REMETENTE`, o resumo fica desligado, e a aplicação registra
@@ -732,7 +734,9 @@ juntas, o administrador de cada Conta aceita de novo no acesso seguinte.
 O administrador resolve sozinho, no aplicativo, a maior parte dos casos, na tela Minha conta:
 
 - **senha vazada:** troca a senha, informando a atual; todos os outros aparelhos dele saem na
-  requisição seguinte;
+  requisição seguinte; e confere se o resumo por e-mail continua como ele deixou, porque desligá-lo é o
+  que alguém com o acesso dele faria para o fechamento não chegar (o evento
+  `resumo_por_email.definido` mostra quando e de onde);
 - **aparelho perdido ou furtado, senha intacta:** Sair de todos os aparelhos, inclusive o que ele
   está usando, e entra de novo;
 - **operador que esqueceu a senha, ou cujo aparelho sumiu:** o administrador redefine a senha dele na
@@ -1441,8 +1445,8 @@ como prova de que foram atendidos no prazo, e depois são apagados. O pedido do 
 cadastro da Conta ou o dele não é encaminhado: quem decide sobre esse cadastro é o ECRX Caixa.
 
 **Pedido do administrador ao ECRX Caixa.** O cadastro da Conta (o nome e o tipo do negócio, o plano)
-e o do administrador (o nome, o e-mail de entrada, o perfil, os aceites dos termos, os pedidos de plano e
-os eventos de segurança dele) são do ECRX Caixa, que atende o pedido direto. Os prazos são os do
+e o do administrador (o nome, o e-mail de entrada, o perfil, se recebe o resumo por e-mail, os aceites
+dos termos, os pedidos de plano e os eventos de segurança dele) são do ECRX Caixa, que atende o pedido direto. Os prazos são os do
 agente de pequeno porte, em dobro.
 
 - **Correção.** O administrador corrige sozinho, no aplicativo: o nome dele e o de cada Usuário, na tela
@@ -1462,7 +1466,7 @@ agente de pequeno porte, em dobro.
      \x on
      select c.id as conta, c.nome_negocio, c.tipo_negocio, c.plano, c.proximo_vencimento,
             c.criado_em as conta_criada_em, u.id as usuario, u.nome, u.perfil, u.ativo,
-            u.criado_em as usuario_criado_em, cr.email, cr.senha_provisoria,
+            u.criado_em as usuario_criado_em, u.recebe_resumo, cr.email, cr.senha_provisoria,
             cr.criado_em as credencial_criada_em
      from credencial cr
      join usuario u on u.id = cr.usuario_id

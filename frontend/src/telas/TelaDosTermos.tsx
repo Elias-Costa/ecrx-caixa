@@ -171,6 +171,9 @@ function TextoDosTermos({ aviso, fim }: PropsDoTexto) {
       estava aberto, mostra os relatórios e mantém o cadastro. Pago nos três dias, o mês conta do
       vencimento; pago no só leitura, o mês começa no dia em que o código é aplicado, que passa a ser
       o dia do vencimento. O sistema ainda não emite documento fiscal.</p>
+    <p>A cobrança Pix integrada usa a conta da própria Conta na Efí ou no Inter, a instituição que ela
+      contratou, que <strong>pode cobrar tarifa própria pelas cobranças</strong>, conforme o contrato
+      entre as duas. O ECRX Caixa não cobra nada além da mensalidade.</p>
 
     <h2>Disponibilidade</h2>
     <p>O ECRX Caixa roda numa única máquina, sem redundância, e não garante funcionamento
@@ -210,8 +213,8 @@ function TextoDosTermos({ aviso, fim }: PropsDoTexto) {
     <h3>As instruções da Conta</h3>
     <p>As instruções são as funcionalidades do sistema: cadastrar produtos, Clientes e usuários;
       registrar vendas, pagamentos, fiado e recebimentos; abrir, movimentar e fechar o caixa; controlar
-      o estoque; mostrar relatórios; enviar por e-mail ao administrador o resumo
-      de cada caixa fechado, sem nome de pessoa; guardar no aparelho o que é preciso para trabalhar
+      o estoque; mostrar relatórios; enviar por e-mail o resumo de cada caixa fechado, sem nome de
+      pessoa, a cada administrador que não o desligou em Minha conta; guardar no aparelho o que é preciso para trabalhar
       sem rede e enviar ao servidor depois; remover Clientes e usuários e encerrar a Conta, a pedido
       dela.</p>
     <p>O ECRX Caixa não usa os dados da Conta para outra finalidade, não os vende, não os

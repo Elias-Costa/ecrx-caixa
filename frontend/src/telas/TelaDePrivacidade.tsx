@@ -12,7 +12,7 @@ import { VoltarDaPaginaPublica } from './VoltarDaPaginaPublica'
 export function TelaDePrivacidade() {
   return <main className="cadastro">
     <h1>Aviso de privacidade</h1>
-    <p className="cadastro__apoio">Versão de 20/11/2026. Diz como o ECRX Caixa trata os dados
+    <p className="cadastro__apoio">Versão de 28/11/2026. Diz como o ECRX Caixa trata os dados
       pessoais de quem usa o sistema e de quem aparece nele, conforme a Lei Geral de Proteção de Dados
       (LGPD).</p>
 
@@ -52,9 +52,10 @@ export function TelaDePrivacidade() {
         caixa; e-mail de acesso e senha, guardada só como um resumo protegido, para entrar no
         sistema.</li>
       <li><strong>Administrador e Conta:</strong> nome e tipo do negócio, plano e vencimento; nome,
-        e-mail de acesso e senha do administrador; o aceite dos termos e os pedidos de plano, para
-        executar o contrato. O e-mail de cada administrador ativo também recebe o
-        resumo de cada caixa fechado, com valores e nomes de produto, sem nome de pessoa.</li>
+        e-mail de acesso e senha do administrador e se ele recebe o resumo por e-mail; o aceite dos
+        termos e os pedidos de plano, para executar o contrato. O e-mail de cada administrador ativo
+        também recebe o resumo de cada caixa fechado, com valores e nomes de produto, sem nome de
+        pessoa; quem não quiser recebê-lo desliga em Minha conta.</li>
       <li><strong>Pix:</strong> a chave Pix da Conta, que pode ser o CPF, o telefone ou o e-mail do
         dono, e a cidade do recebedor, que o aparelho põe, com o nome do negócio, no QR do Pix manual,
         à vista de cada cliente que paga; e o código copia e cola de cada cobrança do Pix integrado,
@@ -118,8 +119,10 @@ export function TelaDePrivacidade() {
       <li><strong>No aparelho:</strong> o aplicativo guarda no aparelho em que se entra o que precisa
         para trabalhar sem rede: o cadastro de produtos e de Clientes, com nome e contato, as vendas e o
         caixa lidos do servidor, a chave Pix e a cidade do QR do Pix manual, o que foi registrado sem
-        rede até ser enviado e a marca de quem já viu os primeiros passos. Sair não apaga esses
-        dados. Para apagá-los, use Apagar os dados deste aparelho na tela de entrada, depois de entrar
+        rede até ser enviado e a marca de quem já viu os primeiros passos. A câmera, no aparelho que
+        tem uma, só abre quando a pessoa toca no ícone de código de barras: o código é lido no próprio
+        aparelho, a câmera fecha ao ler, ao falhar e quando a janela dela fecha, e nenhuma imagem é
+        guardada nem enviada. Sair não apaga esses dados. Para apagá-los, use Apagar os dados deste aparelho na tela de entrada, depois de entrar
         com rede e esperar o envio do que foi registrado sem rede, que se perde se ainda não tiver
         chegado ao servidor; ou limpe os dados do site nas configurações do navegador. Faça isso antes
         de se desfazer de um aparelho, no aparelho de quem foi inativado e em cada aparelho da Conta

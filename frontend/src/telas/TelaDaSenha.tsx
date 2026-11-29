@@ -5,6 +5,7 @@ import { marcarSessaoEncerrada, renovarTokenDaSessao, sessaoAtual } from '../ses
 import { useSessao } from '../sessao/useSessao'
 import { versaoDoAplicativo } from '../versaoDoAplicativo'
 import { CampoDeSenha } from './CampoDeSenha'
+import { Mensagem } from './Mensagem'
 import { problemaDoTamanhoDaSenha } from './regrasDaSenha'
 import { useConfirmacao } from './useConfirmacao'
 import { TituloComAjuda } from './TituloComAjuda'
@@ -193,7 +194,7 @@ function SeusDados() {
     }
   }
 
-  return <div className="cadastro__formulario">
+  return <><div className="cadastro__formulario">
     <h3>Seus dados</h3>
     {dados ? <>
       <p>Nome: <strong>{dados.nome}</strong></p>
@@ -216,6 +217,51 @@ function SeusDados() {
       {aviso && <p className="mensagem-sucesso" role="status">{aviso}</p>}
       <button className="botao" disabled={enviando}>{enviando ? 'Trocando...' : 'Trocar o e-mail'}</button>
     </form>
+  </div>
+  {dados?.recebeResumo !== undefined && <ResumoPorEmail recebeNoServidor={dados.recebeResumo} />}
+  </>
+}
+
+/**
+ * O resumo de cada caixa fechado, que vai por e-mail a cada administrador e que cada um liga ou
+ * desliga para si. Só aparece ao administrador, o único que o recebe, e só com os dados lidos do
+ * servidor: a escolha vale lá, e sem rede não teria como ser gravada.
+ */
+function ResumoPorEmail({ recebeNoServidor }: { recebeNoServidor: boolean }) {
+  const [recebe, setRecebe] = useState(recebeNoServidor)
+  const [salvando, setSalvando] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+  const [aviso, setAviso] = useState<string | null>(null)
+
+  async function mudar() {
+    const receber = !recebe
+    setErro(null)
+    setAviso(null)
+    setSalvando(true)
+    try {
+      await contas.definirResumoPorEmail(receber)
+      setRecebe(receber)
+      setAviso(receber ? 'O resumo volta a chegar ao seu e-mail a cada caixa fechado.'
+        : 'O resumo deixa de chegar ao seu e-mail.')
+    } catch (falha) {
+      setErro(mensagemDe(falha, 'Sem conexão. Mudar o resumo por e-mail precisa de rede.'))
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  return <div className="cadastro__formulario">
+    <h3>Resumo por e-mail</h3>
+    <p>{recebe ? 'Ligado' : 'Desligado'}</p>
+    <p>A cada caixa fechado, o resumo dele vai ao seu e-mail de entrada: o faturamento, as formas de
+      pagamento, as sangrias, a diferença e os mais vendidos, sem nome de pessoa. Vale só para você:
+      cada administrador escolhe o seu.</p>
+    <Mensagem tipo="erro" texto={erro} />
+    <Mensagem tipo="sucesso" texto={aviso} />
+    <button className="botao botao--secundario" type="button" disabled={salvando}
+      onClick={() => void mudar()}>
+      {salvando ? 'Salvando...' : recebe ? 'Deixar de receber o resumo' : 'Voltar a receber o resumo'}
+    </button>
   </div>
 }
 

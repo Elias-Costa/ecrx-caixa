@@ -24,10 +24,11 @@ import org.springframework.transaction.annotation.Transactional;
  * roda sem usuário autenticado, na Conta que o evento carrega. A resposta só sai deste módulo para
  * o envio do resumo, e nenhuma rota a devolve.
  *
- * <p><strong>Recebem todos os ADMIN ativos, e só eles.</strong> O resumo traz faturamento, diferença
- * de caixa e mais vendidos, que o operador não vê por perfil; enviar a ele contornaria por e-mail a
- * regra que a tela aplica. O ADMIN inativo, inclusive o bloqueado à espera da conclusão da
- * inativação, também não recebe.
+ * <p><strong>Recebem os ADMIN ativos que não desligaram o resumo, e só eles.</strong> O resumo traz
+ * faturamento, diferença de caixa e mais vendidos, que o operador não vê por perfil; enviar a ele
+ * contornaria por e-mail a regra que a tela aplica. O ADMIN inativo, inclusive o bloqueado à espera
+ * da conclusão da inativação, também não recebe. Cada ADMIN desliga o próprio em Minha conta, e a
+ * escolha é lida aqui, no envio: quem desligou depois do fechamento já não recebe.
  *
  * <p><strong>A Conta suspensa pelo mantenedor não recebe nada</strong>, porque ninguém dela entra
  * para ver o que o e-mail traria. A Conta só leitura recebe: o caixa fechado é histórico, e os
@@ -49,7 +50,8 @@ public class DestinatariosDoResumo {
 
     /**
      * Os destinatários da Conta do contexto, ou vazio quando ela não recebe o resumo hoje. A Conta
-     * que não existe mais, encerrada entre o fechamento e o envio, também dá vazio.
+     * que não existe mais, encerrada entre o fechamento e o envio, também dá vazio, e a Conta em que
+     * todo ADMIN ativo desligou o resumo também.
      *
      * @throws br.com.caixasimples.shared.TenantNaoResolvidoException se não há conta no contexto
      */
@@ -69,6 +71,7 @@ public class DestinatariosDoResumo {
         // A credencial não tem filtro de Conta; a busca parte de um Usuario já filtrado por ela.
         List<String> emails = usuarios.findByAtivoTrue().stream()
                 .filter(usuario -> usuario.getPerfil() == Perfil.ADMIN)
+                .filter(Usuario::isRecebeResumo)
                 .sorted(Comparator.comparing(Usuario::getCriadoEm))
                 .map(usuario -> credenciais.findByUsuarioId(usuario.getId()))
                 .flatMap(Optional::stream)
@@ -82,7 +85,8 @@ public class DestinatariosDoResumo {
 
     /**
      * @param nomeNegocio o nome que a Conta deu ao negócio, para o assunto do e-mail
-     * @param emails      os endereços dos ADMIN ativos, do mais antigo para o mais novo, nunca vazio
+     * @param emails      os endereços dos ADMIN ativos que recebem o resumo, do mais antigo para o
+     *                    mais novo, nunca vazio
      */
     public record Destino(String nomeNegocio, List<String> emails) {
 
