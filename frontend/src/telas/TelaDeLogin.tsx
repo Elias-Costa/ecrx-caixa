@@ -6,6 +6,7 @@ import { aoMudarMarcasDaEntrada, sessaoFoiEncerrada, sessaoVenceu, voltaPorOutra
 import { RelogioAdiantado } from '../sessao/token'
 import { useSessao } from '../sessao/useSessao'
 import { versaoDoAplicativo } from '../versaoDoAplicativo'
+import { LinkDasLicencas } from './LinkDasLicencas'
 import { CampoDeSenha } from './CampoDeSenha'
 import { ErroDoCampo } from './Mensagem'
 
@@ -147,7 +148,7 @@ export function TelaDeLogin() {
               foi inativado não entra mais. A página explica e confirma antes de apagar. */}
           <p><Link to="/aparelho">Apagar os dados deste aparelho</Link></p>
           {/* Quem não consegue entrar é quem mais procura ajuda, e a versão diz o que este aparelho roda. */}
-          <p>Versão {versaoDoAplicativo()}</p>
+          <p>Versão {versaoDoAplicativo()} · <LinkDasLicencas /></p>
         </footer>
       </div>
     </main>

@@ -123,7 +123,8 @@ describe('TelaDeLogin', () => {
     vi.stubGlobal('fetch', vi.fn())
     renderizarLogin()
 
-    const versao = screen.getByText('Versão 0a557ae')
+    // A linha da versão também leva às licenças de terceiros.
+    const versao = screen.getByText(/^Versão 0a557ae /)
     const apagar = screen.getByRole('link', { name: 'Apagar os dados deste aparelho' })
     expect(screen.getByRole('button', { name: 'Entrar' }).closest('form')).not.toContainElement(versao)
     expect(apagar.compareDocumentPosition(versao)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)

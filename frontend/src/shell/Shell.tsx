@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import type { EstadoDaConexao } from '../api/conexao'
 import { hojeNoBalcao } from '../dataDoBalcao'
 import type { Perfil } from '../sessao/Identidade'
 import { useSessao } from '../sessao/useSessao'
+import { LinkDasLicencas } from '../telas/LinkDasLicencas'
 import { useConfirmacao, type Pergunta } from '../telas/useConfirmacao'
 import { useAvisoDaSessao } from './avisoDaSessao'
 import { avisoDoPlano } from './avisoDoPlano'
@@ -27,8 +28,8 @@ const INTERVALO_DA_PROCURA_DE_VERSAO = 60 * 60 * 1000
  * A moldura de toda tela: quem está operando e em que negócio, a navegação e os avisos que
  * valem para o aplicativo inteiro (sem rede ou sem resposta do servidor, sessão para vencer, fila por
  * enviar, revisão por conferir, versão nova, vencimento e só leitura do plano, caixa aberto desde outro dia), a venda recusada
- * nas telas do balcão, e o rodapé com o
- * aviso de privacidade e os termos de uso. É também onde a fila do aparelho é enviada sozinha, uma vez para o aplicativo
+ * nas telas do balcão, o atalho do teclado para o conteúdo e o rodapé com o
+ * aviso de privacidade, os termos de uso e as licenças de terceiros. É também onde a fila do aparelho é enviada sozinha, uma vez para o aplicativo
  * inteiro. Os primeiros passos não ficam aqui: só a tela Caixa os mostra, porque é ela que sabe o
  * que a pessoa já fez.
  */
@@ -51,6 +52,7 @@ export function Shell() {
   const [vendaAberta, definirVendaAberta] = useState(false)
   const [registro, definirRegistro] = useState<ServiceWorkerRegistration>()
   const [confirmar, dialogoDeConfirmacao] = useConfirmacao()
+  const conteudo = useRef<HTMLElement>(null)
   const {
     needRefresh: [precisaAtualizar],
     updateServiceWorker,
@@ -87,8 +89,18 @@ export function Shell() {
     navegar('/entrar', { replace: true })
   }
 
+  // O foco vai ao conteúdo sem passar pelo endereço: o # somaria uma entrada ao histórico, e o Voltar
+  // seguinte ficaria na mesma tela.
+  function pularParaOConteudo(evento: MouseEvent<HTMLAnchorElement>) {
+    evento.preventDefault()
+    conteudo.current?.focus()
+  }
+
   return (
     <div className="aplicativo">
+      {/* Quem usa só o teclado passaria pelo cabeçalho e pelo menu inteiro a cada tela. O atalho
+          é o primeiro do Tab e só aparece com o foco; na venda, a busca já começa com o foco e fica com ele. */}
+      <a className="atalho-do-conteudo" href="#conteudo" onClick={pularParaOConteudo}>Pular para o conteúdo</a>
       <header className="cabecalho">
         <div className="cabecalho__quem">
           <h1 className="cabecalho__negocio">{identidade.nomeNegocio}</h1>
@@ -166,15 +178,17 @@ export function Shell() {
 
       <Navegacao itens={itensDoMenu(identidade)} compacta={balcaoNoCelular} />
 
-      <main className="conteudo">
+      {/* Fora da ordem do Tab: só recebe o foco do atalho e da troca de tela. */}
+      <main id="conteudo" className="conteudo" tabIndex={-1} ref={conteudo}>
         <ContextoDoShellReact.Provider value={{ definirFaixa, definirVendaAberta, relerOCaixa }}>
           <SincronizacaoContext.Provider value={sincronizacao}><Outlet /></SincronizacaoContext.Provider>
         </ContextoDoShellReact.Provider>
       </main>
 
-      {/* Em toda tela, para os dois perfis: o aviso e os termos ficam a um toque de quem já entrou. */}
+      {/* Em toda tela, para os dois perfis: o aviso, os termos e as licenças ficam a um toque de quem já entrou. */}
       <footer className="rodape">
         <Link to="/privacidade">Aviso de privacidade</Link> · <Link to="/termos">Termos de uso</Link>
+        {' · '}<LinkDasLicencas />
       </footer>
     </div>
   )
