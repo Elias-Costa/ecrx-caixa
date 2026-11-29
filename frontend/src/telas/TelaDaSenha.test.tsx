@@ -27,6 +27,8 @@ const ana: Identidade = {
   nomeNegocio: 'Cafeteria Aurora', estoqueHabilitado: false,
 }
 
+const bia: Identidade = { ...ana, usuarioId: 'bia', nome: 'Bia', perfil: 'ADMIN' }
+
 const FRASE_NOVA = 'uma frase nova e comprida de verdade'
 
 function respostaJson(status: number, corpo: unknown, cabecalhos: Record<string, string> = {}) {
@@ -189,6 +191,62 @@ describe('TelaDaSenha', () => {
     }
     expect(guardado.join('\n')).toContain('Cafeteria Aurora')
     expect(guardado.join('\n')).not.toContain('ana@exemplo.test')
+  })
+
+  it('o administrador vê o resumo por e-mail como o servidor diz, desliga e religa só o dele', async () => {
+    entrarComo(bia)
+    const chamadas = servidor({
+      '/api/auth/meus-dados': () => respostaJson(200,
+        { nome: 'Bia', email: 'bia@exemplo.test', perfil: 'ADMIN', recebeResumo: true }),
+      '/api/auth/resumo-por-email': () => new Response(null, { status: 204 }),
+    })
+    abrir('/senha')
+
+    expect(await screen.findByRole('heading', { level: 3, name: 'Resumo por e-mail' })).toBeInTheDocument()
+    expect(screen.getByText('Ligado')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Deixar de receber o resumo' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('O resumo deixa de chegar ao seu e-mail.')
+    expect(screen.getByText('Desligado')).toBeInTheDocument()
+    expect(chamadas.filter((chamada) => chamada.caminho === '/api/auth/resumo-por-email')
+      .map((chamada) => chamada.corpo)).toEqual([{ receber: false }])
+
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar a receber o resumo' }))
+    expect(await screen.findByText('Ligado')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('volta a chegar ao seu e-mail')
+    expect(chamadas.filter((chamada) => chamada.caminho === '/api/auth/resumo-por-email')
+      .map((chamada) => chamada.corpo)).toEqual([{ receber: false }, { receber: true }])
+  })
+
+  it('a recusa do servidor ao resumo por e-mail aparece junto, e o estado fica o que era', async () => {
+    entrarComo(bia)
+    servidor({
+      '/api/auth/meus-dados': () => respostaJson(200,
+        { nome: 'Bia', email: 'bia@exemplo.test', perfil: 'ADMIN', recebeResumo: false }),
+      '/api/auth/resumo-por-email': () => respostaJson(403,
+        { title: 'Forbidden', detail: 'Esta operação é do administrador da Conta.' }),
+    })
+    abrir('/senha')
+
+    expect(await screen.findByText('Desligado')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Voltar a receber o resumo' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Esta operação é do administrador da Conta.')
+    expect(screen.getByText('Desligado')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Voltar a receber o resumo' })).toBeEnabled()
+  })
+
+  it('o operador, que nunca recebe o resumo, não tem o que escolher', async () => {
+    entrarComo(ana)
+    servidor({
+      '/api/auth/meus-dados': () => respostaJson(200,
+        { nome: 'Ana', email: 'ana@exemplo.test', perfil: 'OPERADOR' }),
+    })
+    abrir('/senha')
+
+    expect(await screen.findByText('ana@exemplo.test')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Resumo por e-mail' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /resumo/ })).not.toBeInTheDocument()
   })
 
   it('troca o e-mail com a senha atual e mostra o novo; a repetição diferente nem é enviada', async () => {

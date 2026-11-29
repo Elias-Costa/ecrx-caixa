@@ -114,6 +114,24 @@ describe('TelaDosTermos', () => {
     expect(screen.getByRole('link', { name: 'Voltar para o acesso' })).toBeInTheDocument()
   })
 
+  it('diz que a instituição do Pix integrado pode cobrar tarifa, em destaque, e que a mensalidade é o único custo do ECRX Caixa', () => {
+    servidor({})
+    abrir('/termos')
+
+    const tarifa = screen.getByText('pode cobrar tarifa própria pelas cobranças')
+    expect(tarifa.tagName).toBe('STRONG')
+    const paragrafo = tarifa.closest('p')
+    expect(paragrafo).toHaveTextContent('na Efí ou no Inter')
+    expect(paragrafo).toHaveTextContent('O ECRX Caixa não cobra nada além da mensalidade.')
+  })
+
+  it('o resumo por e-mail vai a cada administrador que não o desligou, nas instruções da Conta', () => {
+    servidor({})
+    abrir('/termos')
+
+    expect(screen.getByText(/a cada administrador que não o desligou em Minha conta/)).toBeInTheDocument()
+  })
+
   it('o login aponta para os termos, ao lado do aviso de privacidade', () => {
     servidor({})
     abrir('/entrar')

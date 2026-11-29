@@ -412,11 +412,38 @@ public class AutenticacaoService {
                 .orElseThrow(() -> new IllegalStateException(
                         "usuario do contexto nao existe: " + atual.usuarioId()));
         Credencial credencial = credencialDe(usuario.getId(), contaId);
-        return new MeusDados(usuario.getNome(), credencial.getEmail(), atual.perfil());
+        Boolean recebeResumo = atual.perfil() == Perfil.ADMIN ? usuario.isRecebeResumo() : null;
+        return new MeusDados(usuario.getNome(), credencial.getEmail(), atual.perfil(), recebeResumo);
     }
 
-    /** O cadastro de quem está autenticado, como a própria pessoa o vê. */
-    public record MeusDados(String nome, String email, Perfil perfil) {
+    /**
+     * O cadastro de quem está autenticado, como a própria pessoa o vê.
+     *
+     * @param recebeResumo só do administrador: se ele recebe por e-mail o resumo de cada caixa
+     *                     fechado; nulo no operador, que nunca recebe
+     */
+    public record MeusDados(String nome, String email, Perfil perfil, Boolean recebeResumo) {
+    }
+
+    /**
+     * Liga ou desliga, para o administrador autenticado, o resumo de cada caixa fechado por e-mail.
+     * Vale só para ele: cada administrador da Conta escolhe o seu.
+     *
+     * <p>A escolha é lida no envio, e não no fechamento, então desligar antes de o resumo sair, ou
+     * antes de um reenvio, já vale para ele.
+     *
+     * <p>A linha fica travada até o commit, como na correção do nome: a gravação escreve a linha
+     * inteira, e sem a trava uma revogação ao mesmo tempo teria a versão de acesso gravada de volta.
+     *
+     * @throws br.com.caixasimples.shared.AcessoNegadoException se quem chama não é ADMIN, porque o
+     *         operador nunca recebe o resumo
+     */
+    @Transactional
+    public void definirResumoPorEmail(boolean receber) {
+        UsuarioContext.exigirAdmin();
+        Usuario usuario = usuarioTravado(UsuarioContext.exigirAtual().usuarioId());
+        usuario.definirRecebeResumo(receber);
+        usuarios.save(usuario);
     }
 
     /**

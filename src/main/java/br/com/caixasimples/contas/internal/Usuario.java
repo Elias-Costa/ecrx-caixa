@@ -65,6 +65,13 @@ public class Usuario {
     @Column(name = "versao_do_acesso", nullable = false)
     private int versaoDoAcesso;
 
+    /**
+     * Se o administrador recebe por e-mail o resumo de cada caixa fechado. É escolha dele, não da
+     * Conta, e começa ligada. No operador não tem efeito: ele nunca recebe o resumo.
+     */
+    @Column(name = "recebe_resumo", nullable = false)
+    private boolean recebeResumo;
+
     protected Usuario() {
         // exigido pelo JPA
     }
@@ -76,6 +83,7 @@ public class Usuario {
         this.perfil = Objects.requireNonNull(perfil, "perfil nao pode ser nulo");
         this.ativo = true;
         this.criadoEm = Instant.now();
+        this.recebeResumo = true;
     }
 
     private static String exigirTexto(String valor, String campo) {
@@ -111,6 +119,14 @@ public class Usuario {
 
     public int getVersaoDoAcesso() {
         return versaoDoAcesso;
+    }
+
+    public boolean isRecebeResumo() {
+        return recebeResumo;
+    }
+
+    public void definirRecebeResumo(boolean recebe) {
+        this.recebeResumo = recebe;
     }
 
     /** Todo token emitido até agora deixa de valer na requisição seguinte. */

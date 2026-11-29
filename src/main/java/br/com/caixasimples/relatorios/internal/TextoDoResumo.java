@@ -77,8 +77,10 @@ final class TextoDoResumo {
             posicao++;
         }
 
+        // O resumo é e-mail de serviço, e quem não o quer precisa saber onde parar sem pedir a ninguém.
         texto.append("\nEste resumo vai para o administrador da Conta a cada caixa fechado no ECRX"
-                + " Caixa. Este endereço não recebe respostas.\n");
+                + " Caixa. Para deixar de recebê-lo, use Resumo por e-mail, em Minha conta, no"
+                + " aplicativo. Este endereço não recebe respostas.\n");
         return texto.toString();
     }
 

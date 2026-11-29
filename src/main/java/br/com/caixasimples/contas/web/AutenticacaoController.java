@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +24,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -36,8 +38,8 @@ import org.springframework.web.bind.annotation.RestController;
  * o controller só traduz e delega, e a exceção que só este módulo lança é traduzida aqui mesmo.
  * O que é transversal, como a recusa por perfil virar 403, fica no tratador de {@code shared}.
  *
- * <p>A troca de senha e a de e-mail, a recusa delas e a saída de todos os aparelhos vão ao log como
- * evento de segurança, com a origem, que só a borda HTTP conhece. O login é registrado no caso de
+ * <p>A troca de senha e a de e-mail, a recusa delas, a saída de todos os aparelhos e a escolha do
+ * resumo por e-mail vão ao log como evento de segurança, com a origem, que só a borda HTTP conhece. O login é registrado no caso de
  * uso, o único que sabe o motivo da recusa. A senha atual errada e a contenção das tentativas são
  * traduzidas pelo tratador do módulo, porque a troca da chave Pix, em outro controller, também as
  * lança.
@@ -99,11 +101,32 @@ class AutenticacaoController {
         return ResponseEntity.noContent().build();
     }
 
-    /** O cadastro de quem está autenticado: nome, e-mail de entrada e perfil. */
+    /**
+     * O cadastro de quem está autenticado: nome, e-mail de entrada e perfil, e, do administrador, se
+     * ele recebe o resumo por e-mail.
+     */
     @GetMapping("/meus-dados")
     RespostaDeMeusDados meusDados() {
         MeusDados dados = autenticacao.meusDados();
-        return new RespostaDeMeusDados(dados.nome(), dados.email(), dados.perfil().name());
+        return new RespostaDeMeusDados(dados.nome(), dados.email(), dados.perfil().name(),
+                dados.recebeResumo());
+    }
+
+    /**
+     * Liga ou desliga o resumo de cada caixa fechado por e-mail, só para o administrador
+     * autenticado. Vai ao log como evento de segurança, com o valor novo: desligar o resumo é o que
+     * um token furtado faria para o dono não ver o fechamento.
+     */
+    @PutMapping("/resumo-por-email")
+    ResponseEntity<Void> definirResumoPorEmail(@Valid @RequestBody PedidoDoResumo pedido,
+            HttpServletRequest requisicao) {
+        autenticacao.definirResumoPorEmail(pedido.receber());
+        EventoDeSeguranca.de("resumo_por_email.definido")
+                .doContexto()
+                .com("receber", pedido.receber())
+                .daOrigem(requisicao.getRemoteAddr())
+                .registrar();
+        return ResponseEntity.noContent().build();
     }
 
     /** Derruba todos os aparelhos de quem está autenticado, inclusive este. */
@@ -195,7 +218,14 @@ class AutenticacaoController {
     record PedidoDeTrocaDeEmail(@NotBlank String senhaAtual, @NotBlank @Email String emailNovo) {
     }
 
-    record RespostaDeMeusDados(String nome, String email, String perfil) {
+    /**
+     * @param recebeResumo só do administrador; omitido no JSON para o operador, e o aparelho antigo
+     *                     não lê
+     */
+    record RespostaDeMeusDados(String nome, String email, String perfil, Boolean recebeResumo) {
+    }
+
+    record PedidoDoResumo(@NotNull Boolean receber) {
     }
 
     /**

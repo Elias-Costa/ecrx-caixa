@@ -8,6 +8,7 @@ import br.com.caixasimples.contas.CriadorDeContaDeTeste.ContaCriada;
 import br.com.caixasimples.contas.application.AutenticacaoService;
 import br.com.caixasimples.contas.application.ContaService;
 import br.com.caixasimples.contas.application.ContaSomenteLeituraException;
+import br.com.caixasimples.contas.application.DestinatariosDoResumo;
 import br.com.caixasimples.contas.application.PedidoDePlanoNaoEncontradoException;
 import br.com.caixasimples.contas.application.PlanoService;
 import br.com.caixasimples.contas.application.PlanoService.EstadoDoPlano;
@@ -80,6 +81,9 @@ class IsolamentoEntreContasTest extends TesteDeIntegracao {
 
     @Autowired
     private ContaService contaService;
+
+    @Autowired
+    private DestinatariosDoResumo destinatarios;
 
     @Autowired
     private TransactionTemplate transacao;
@@ -264,6 +268,27 @@ class IsolamentoEntreContasTest extends TesteDeIntegracao {
 
         assertThat(versaoDoAcesso(contaA)).isZero();
         assertThat(versaoDoAcesso(contaB)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("o ADMIN da conta B desliga só o próprio resumo por e-mail, e o da conta A continua chegando")
+    void resumoPorEmailNaoAtravessaConta() {
+        ContaCriada contaA = criador.criar("Cafeteria Aurora", SENHA_DE_TESTE);
+        ContaCriada contaB = criador.criar("Salao Vizinho", SENHA_DE_TESTE);
+        criador.contratar(contaA.contaId());
+        criador.contratar(contaB.contaId());
+
+        contaB.comoUsuario(() -> autenticacao.definirResumoPorEmail(false));
+
+        contaA.comoUsuario(() -> {
+            assertThat(autenticacao.meusDados().recebeResumo()).isTrue();
+            assertThat(destinatarios.daContaAtual()).hasValueSatisfying(destino ->
+                    assertThat(destino.emails()).containsExactly(contaA.email()));
+        });
+        contaB.comoUsuario(() -> {
+            assertThat(autenticacao.meusDados().recebeResumo()).isFalse();
+            assertThat(destinatarios.daContaAtual()).isEmpty();
+        });
     }
 
     @Test
