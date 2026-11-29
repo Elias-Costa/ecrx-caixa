@@ -1,8 +1,8 @@
 # Operação
 
 Tudo o que põe o sistema no ar e o mantém de pé: a imagem, o CI que publica e faz o deploy, a VPS e
-o preparo dela, a cópia cifrada de hora em hora, a restauração, a recriação da máquina, o incidente de
-segurança, os pedidos sobre dados pessoais, a carga de correção e o ensaio local de tudo isso.
+o preparo dela, a cópia cifrada de hora em hora, a restauração, a recriação da máquina, os registros
+de acesso guardados por 6 meses, o incidente de segurança, os pedidos sobre dados pessoais, a carga de correção e o ensaio local de tudo isso.
 
 Nenhum dado pessoal sai do Brasil, nem na cópia cifrada, com uma exceção: o pedido de encerramento
 da Conta, que o administrador manda, só com a identificação da Conta, ao endereço do Gmail indicado no
@@ -19,10 +19,11 @@ sem corpo.
 | [`.dockerignore`](../.dockerignore) e [`.dockerignore`](.dockerignore) desta pasta | O que cada build de imagem enxerga: só o que compila o jar, e só os scripts que a imagem da cópia copia |
 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | Testes Java e do front-end, build, lint e avisos de segurança das dependências a cada push no `main` e a cada pull request, e os avisos também uma vez por semana; no push verde, a publicação das imagens; pelo botão, o deploy de urgência |
 | [`.github/dependabot.yml`](../.github/dependabot.yml) | Uma vez por mês, um pull request com as versões novas das Actions do CI e das imagens de terceiros, que ficam [presas](#dependências-presas) pelo SHA do commit e pelo digest |
-| [`vps/`](vps/) | A VPS: o compose da produção, o proxy, o banco com o papel da aplicação sem superusuário, o preparo da máquina, o limite de conexões por origem, a configuração, o deploy e o deploy da madrugada, a cópia agendada, o vigia, os alertas de recusas e de erros e as tarefas do systemd |
+| [`vps/`](vps/) | A VPS: o compose da produção, o proxy, o banco com o papel da aplicação sem superusuário, o preparo da máquina, o limite de conexões por origem, a configuração, o deploy e o deploy da madrugada, a cópia agendada, o vigia, os alertas de recusas e de erros, a consulta dos registros de acesso, a regra do auditd e as tarefas do systemd |
 | [`dependencias/`](dependencias/) | A verificação dos avisos de segurança das dependências e das imagens, e as exceções fundamentadas a ela |
 | [`copia/`](copia/) | Imagem da cópia, a cópia, a restauração e a conferência entre as duas |
 | [`exclusao/`](exclusao/) | O encerramento de uma Conta a pedido |
+| [`acessos/`](acessos/) | O fechamento diário dos registros de acesso e a leitura deles numa consulta, na imagem da cópia |
 | [`carga/carga.mjs`](carga/carga.mjs) | Carga de correção contra uma instalação |
 | [`plano/codigo.mjs`](plano/codigo.mjs) | O código de ativação de um pedido de plano, gerado depois do Pix conferido |
 | [`ensaio/compose.yaml`](ensaio/compose.yaml) | A produção em miniatura, na máquina local, por cima do compose da VPS |
@@ -220,6 +221,7 @@ Uma máquina só, com AlmaLinux 9, 1 vCPU e 2 GB, e tudo em contêineres pelo
 | `suspender-conta` | Perfil `suspender-conta`: suspende na hora o acesso de uma Conta, derruba os aparelhos de todos os usuários dela e termina | 1 GB |
 | `reativar-conta` | Perfil `reativar-conta`: devolve o acesso à Conta suspensa e termina | 1 GB |
 | `copia` | Perfil `copia`: a cópia cifrada, pelo timer de hora em hora | 256 MB |
+| `acessos` | Perfil `acessos`: fecha os dias dos [registros de acesso](#registros-de-acesso), pelo timer diário, e lê os dias pedidos numa consulta por ordem judicial; sem rede | 128 MB |
 | `restaurar` | Perfil `restauracao`: restaura uma cópia num banco vazio, por padrão o desta máquina | |
 | `encerrar` | Perfil `exclusao`: encerra uma Conta a pedido | |
 
@@ -237,6 +239,9 @@ Na máquina, fora dos contêineres:
 | `/etc/ecrx-caixa/ecrx-caixa.env` | A [configuração](#configuração), só do root |
 | `/etc/ecrx-caixa/efi.env` e `efi/` | As credenciais e os certificados Pix de cada Conta |
 | `/var/lib/ecrx-caixa/versao.env` | O commit no ar, gravado pelo deploy |
+| `/var/log/ecrx-caixa/acessos` | Os [registros de acesso](#registros-de-acesso), 6 meses, só do usuário da aplicação; vazia enquanto a guarda está desligada |
+| `/var/log/ecrx-caixa/inventario-dos-acessos.log` | O inventário de cada consulta aos registros de acesso, só do root, por 5 anos |
+| `/etc/audit/rules.d/ecrx-caixa-acessos.rules` | A regra do auditd que registra quem lê a pasta dos registros de acesso, cópia de [`vps/auditd/`](vps/auditd/ecrx-caixa-acessos.rules) feita pelo preparo |
 | `/usr/local/sbin/ecrx-caixa-implantar` | O script de deploy, cópia de [`vps/implantar.sh`](vps/implantar.sh) feita pelo preparo, fora do repositório, para um commit não trocar as regras do próprio deploy |
 | `/usr/local/sbin/ecrx-caixa-implantar-agendado` | O deploy da madrugada, que pergunta ao GitHub o último commit aprovado e chama o script de deploy; cópia de [`vps/implantar-agendado.sh`](vps/implantar-agendado.sh), fora do repositório pelo mesmo motivo |
 | `/etc/nftables/ecrx-caixa-limite.nft` | O [limite de conexões por origem](#borda), cópia de [`vps/limite-de-conexoes.nft`](vps/limite-de-conexoes.nft) feita pelo preparo, fora do repositório, pelo mesmo motivo |
@@ -246,13 +251,15 @@ Na máquina, fora dos contêineres:
 | `ecrx-caixa-vigia.timer` | O sinal de vida para o [vigia](#vigia), a cada 5 minutos |
 | `ecrx-caixa-recusas.timer` | O [alerta de recusas](#vigia), a cada 5 minutos |
 | `ecrx-caixa-erros.timer` | O [alerta de erros](#vigia), a cada 5 minutos |
+| `ecrx-caixa-acessos.timer` | O fechamento dos [registros de acesso](#registros-de-acesso), às 00:30 UTC |
 | `dnf-automatic.timer` | As atualizações de segurança, às 7h30 UTC, dentro da janela, com reinício quando pedido |
 
 O [preparo](vps/preparar.sh) deixa o SSH só por chave e sem root, o firewall só com o SSH, nas portas
 em que o `sshd` já escuta (a 22022, na VPS da HostGator), HTTP e HTTPS,
 o limite de conexões simultâneas por origem às portas do proxy, o fuso em UTC, o swap de 1 GB, e os
 logs do sistema e dos contêineres no journald, um arquivo por dia, apagados depois de 7 dias, com teto
-de 1 GB: os logs podem levar o endereço de quem acessa. O usuário
+de 1 GB: os logs podem levar o endereço de quem acessa. Deixa também a pasta dos
+[registros de acesso](#registros-de-acesso), fora do journald, e o auditd registrando quem a lê. O usuário
 `implantacao` existe só para o CI: a chave dele, com `restrict` e um comando forçado, só roda o script
 de deploy, e o sudo só lhe deixa rodar esse script, sem argumento, recebendo o SHA pelo ambiente.
 
@@ -597,8 +604,16 @@ declara, sem novo build: CIDRs separados por vírgula, com a barra mesmo para um
 porque sem nenhuma barra o valor é lido como expressão regular. Até lá, a origem passa a ser esse
 salto: a falha é fechada, e nenhum endereço escrito pelo cliente vira origem.
 
-O proxy não tem access log: a aplicação não registra cada requisição, e o endereço de quem acessa só vai
-aos logs nos eventos de segurança dela, como o login e a recusa de acesso.
+**Porta de origem.** Cada `reverse_proxy` escreve no `X-Ecrx-Caixa-Porta-De-Origem` a porta de quem se
+conectou ao proxy, por cima do que o cliente mandar, para os [registros de acesso](#registros-de-acesso):
+com o IPv4 compartilhado de uma operadora, só a porta individualiza o acesso. A aplicação só lê o
+cabeçalho quando a conexão vem de proxy confiável, a mesma regra do `X-Forwarded-For`; de outra origem,
+vale a porta da própria conexão. Não é o `X-Forwarded-Port`, que a aplicação lê como a porta em que ela
+foi chamada. Com um salto público entre o proxy e a aplicação, a porta escrita seria a do salto: ele
+teria de mandar a porta do cliente, e o proxy, de repassá-la.
+
+O proxy não tem access log: quem registra cada uso é a aplicação, nos registros de acesso, só a
+requisição autenticada e sem o caminho; o endereço de quem é recusado vai aos eventos de segurança dela.
 
 **Compressão.** O proxy comprime a resposta para quem manda `Accept-Encoding`, com zstd antes de gzip,
 acima de 512 bytes: o aplicativo e o JSON da API. Quem não manda o cabeçalho recebe a resposta como
@@ -644,7 +659,7 @@ arquivo para `/etc/nftables/` e recarrega a tabela sem derrubar conexão.
 **Conferir depois de publicar**, na janela, porque recriar a aplicação para o serviço. Ligue o access
 log do Tomcat por um arquivo a mais por cima do compose, faça uma requisição de um aparelho cujo IP
 público você conhece, e leia o arquivo. O primeiro campo tem de ser o seu IP; o segundo mostra o
-cabeçalho como chegou. Depois recrie a aplicação sem o arquivo e apague-o.
+cabeçalho como chegou; o quarto, a porta de origem, um número. Depois recrie a aplicação sem o arquivo e apague-o.
 
 ```bash
 cat > /root/borda.yaml <<'FIM'
@@ -654,7 +669,7 @@ services:
       SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
       SERVER_TOMCAT_ACCESSLOG_DIRECTORY: /tmp
       SERVER_TOMCAT_ACCESSLOG_REQUEST_ATTRIBUTES_ENABLED: "true"
-      SERVER_TOMCAT_ACCESSLOG_PATTERN: "%a %{X-Forwarded-For}i %{X-Forwarded-Proto}i %r %s"
+      SERVER_TOMCAT_ACCESSLOG_PATTERN: "%a %{X-Forwarded-For}i %{X-Forwarded-Proto}i %{X-Ecrx-Caixa-Porta-De-Origem}i %r %s"
 FIM
 ECRX_CAIXA_COMPOSE_ADICIONAL=/root/borda.yaml sh compose.sh up -d --wait app
 sh compose.sh exec app sh -c 'cat /tmp/access_log.*.log'
@@ -838,8 +853,9 @@ cópia, do fornecedor ou de quem achou uma falha. A suspeita ainda não confirma
 
 O ECRX Caixa tem dois papéis aqui. Dos dados dos Clientes e dos funcionários de uma Conta ele é
 operador: quem os decide é a Conta, e é ela quem comunica à ANPD e a essas pessoas. Do cadastro da
-Conta e do administrador (nome do negócio, nome, e-mail de acesso e resumo da senha do administrador)
-e dos registros de segurança ele é controlador, e comunica ele mesmo. Os prazos contam do dia em que
+Conta e do administrador (nome do negócio, nome, e-mail de acesso e resumo da senha do administrador),
+dos registros de segurança e dos [registros de acesso](#registros-de-acesso) ele é controlador, e
+comunica ele mesmo. Os prazos contam do dia em que
 se soube que o incidente alcançou dado pessoal; os da ANPD e do titular são os da Resolução CD/ANPD
 nº 15/2024, contados em dobro para o agente de tratamento de pequeno porte:
 
@@ -900,6 +916,10 @@ São os logs da máquina inteira, com os acessos por SSH, e não só os da aplic
 arquivo fica com você até o incidente fechar, ou, se ele foi comunicado à ANPD, até o processo dela
 terminar, e então é apagado; o registro do incidente guarda o resumo.
 
+Os [registros de acesso](#registros-de-acesso) não precisam ser preservados, porque já ficam 6 meses, e
+não entram na investigação: a base deles é a obrigação legal, e só saem por ordem judicial. O que o
+incidente pede deles é saber se alguém os leu, no passo seguinte.
+
 ### 3. Avaliar
 
 As Contas e as origens envolvidas estão nos [eventos de segurança](#a-vps):
@@ -907,6 +927,15 @@ As Contas e as origens envolvidas estão nos [eventos de segurança](#a-vps):
 ```bash
 journalctl CONTAINER_NAME=ecrx-caixa-app-1 --since -7d | grep evento= | grep -oE 'conta=[^ ]+' | sort | uniq -c
 journalctl CONTAINER_NAME=ecrx-caixa-app-1 --since -7d | grep 'conta=<uuid da Conta>' | grep -oE 'origem=[^ ]+' | sort | uniq -c
+```
+
+Quem leu, escreveu ou mexeu na pasta dos registros de acesso fora dos contêineres, pelo auditd, e as
+consultas feitas pelo script, pelo inventário. Uma leitura que não corresponde a uma consulta do
+inventário é incidente sobre os registros de acesso, de que o ECRX Caixa é controlador:
+
+```bash
+ausearch -k ecrx-caixa-acessos -i --start <AAAA-MM-DD>
+cat /var/log/ecrx-caixa/inventario-dos-acessos.log
 ```
 
 O número de titulares de cada Conta, pela manutenção do banco: os Clientes não removidos e os usuários,
@@ -1526,6 +1555,100 @@ unset EMAIL NEGOCIO
 A busca é por texto, sem expressão regular, e sem diferença entre maiúscula e minúscula; um nome de
 negócio curto pode levar junto linhas que não são dele, o que no histórico não faz falta.
 
+O encerramento não toca nos [registros de acesso](#registros-de-acesso): os da Conta que ainda estão nos
+6 meses ficam, porque a guarda é obrigação legal, e expiram sozinhos.
+
+## Registros de acesso
+
+O Marco Civil da Internet (art. 15) manda a empresa que explora a aplicação guardar por 6 meses o
+registro de cada uso, sob sigilo, e só entregá-lo por ordem judicial; o Decreto 8.771/2016 pede, nessa
+guarda, acesso restrito, autenticação de quem acessa, um inventário dos acessos e cifra (art. 13), e põe
+a porta lógica de origem junto do IP (art. 15-A). A aplicação escreve uma linha por requisição
+autenticada e por login certo:
+
+```
+instante=2026-11-28T23:15:02.123Z conta=<id> usuario=<id> origem=203.0.113.7 porta=51234
+```
+
+O instante é UTC. Sem nome, e-mail nem caminho; o 401, o 403 e o pedido sem token não entram, e ficam
+nos [eventos de segurança](#a-vps). A porta é a que o proxy escreve no `X-Ecrx-Caixa-Porta-De-Origem`
+([Borda](#borda)), aceita só quando a conexão vem de proxy confiável.
+
+**Desligada até a versão dos termos com o CNPJ.** Sem `ECRX_CAIXA_REGISTRO_DE_ACESSO_DIRETORIO`, a
+aplicação não escreve nada e diz `registro_de_acesso.desligado` no log ao subir. O aviso de privacidade
+publicado diz que os registros duram 7 dias, e guardar 6 meses antes de ele mudar iria contra a
+transparência que a LGPD pede. A guarda liga no mesmo commit da versão dos termos e do aviso com o CNPJ:
+
+1. Antes desse commit chegar à VPS, rode o [preparo](vps/preparar.sh) de novo: ele cria
+   `/var/log/ecrx-caixa/acessos`, só do usuário da aplicação, carrega a regra do auditd e liga o timer.
+   Sem a pasta, o Docker a criaria como do root, a aplicação não poderia escrever e não subiria.
+2. No commit, no serviço `app` do [compose](vps/compose.yaml), a variável e a montagem:
+
+   ```yaml
+   environment:
+     ECRX_CAIXA_REGISTRO_DE_ACESSO_DIRETORIO: /registros/acessos
+   volumes:
+     - /var/log/ecrx-caixa/acessos:/registros/acessos
+   ```
+
+   O commit muda o compose, então vai ao ar só na janela da madrugada.
+3. Depois do deploy, confira que o log diz `registro_de_acesso.ligado`, faça uma requisição de um
+   aparelho cujo IP você conhece e veja a linha, com o IP e uma porta:
+   `tail -n 3 /var/log/ecrx-caixa/acessos/acessos-$(date -u +%F).log`. Essa leitura entra no auditd.
+
+**Arquivos.** Um por dia UTC, `acessos-AAAA-MM-DD.log`, criado 0600, na pasta 0700 do usuário 10001.
+Às 00:30 UTC, o `ecrx-caixa-acessos.timer` roda o serviço `acessos`, que comprime cada dia anterior ao
+de hoje, cifra para a chave pública das cópias (`acessos-AAAA-MM-DD.log.gz.age`) e apaga o claro; só o dia
+corrente fica em claro na máquina. O mesmo serviço apaga o dia que passou de 184 dias, o maior período de
+6 meses do calendário: nenhum dia sai antes dos 6 meses, nem fica mais de 3 dias além deles. A pasta fica
+fora do journald e das cópias; se a VPS se perder, os registros se perdem com ela. A falha do timer fica
+em `systemctl status ecrx-caixa-acessos` e no journald, e o dia que não fechou continua em claro até a
+execução seguinte. Para conferir: `ls -l /var/log/ecrx-caixa/acessos`, com `journalctl -u
+ecrx-caixa-acessos --since -2d`.
+
+Cada linha tem uns 160 bytes. Um balcão movimentado faz algumas centenas de requisições por aparelho
+por dia; parado, com a tela à vista, o aplicativo pergunta a identidade de hora em hora. Comprimido, um
+mês de dezenas de Contas cabe em poucas dezenas de MB.
+
+**Quem lê.** Só o root, alcançado por SSH com chave e sudo com a senha do administrador. Toda leitura,
+escrita ou troca de atributo na pasta por quem entrou na máquina vai ao auditd, com o momento, o login
+de origem e o arquivo: `ausearch -k ecrx-caixa-acessos -i`. Os registros não entram em investigação de
+incidente nem respondem a pedido de ninguém sem ordem judicial: a base deles é a obrigação legal.
+
+**Ordem judicial.** O único caminho de leitura é [`vps/consultar-acessos.sh`](vps/consultar-acessos.sh).
+Ele pede o motivo, o número do processo ou da ordem, e grava no inventário
+`/var/log/ecrx-caixa/inventario-dos-acessos.log` o início, quem rodou, o fim, a duração, os arquivos
+lidos e quantas linhas saíram; depois decifra só os dias pedidos, com a chave privada das cópias copiada
+para a máquina só para o comando, filtra por Conta, Usuário ou IP, se pedido, e grava um CSV
+(`instante,conta,usuario,ip,porta`) cifrado para a chave pública das cópias. Como root, na pasta
+`operacao/vps`:
+
+```bash
+sh consultar-acessos.sh <primeiro dia> <último dia> <arquivo da chave privada> \
+  /home/<administrador>/consulta-$(date -u +%Y%m%dT%H%MZ).csv.age [conta=<id> | usuario=<id> | origem=<IP>]
+chown <administrador> /home/<administrador>/consulta-*.csv.age
+```
+
+Os dias vão em `AAAA-MM-DD`, em UTC: a ordem que fala no horário de Brasília pede o dia seguinte também.
+Apague a chave privada da máquina. Do seu computador, `scp -P <porta do SSH>
+<administrador>@<VPS>:consulta-*.csv.age .`, depois `rm` dele na VPS, e `age -d -i <arquivo da chave
+privada> <arquivo>` para ler. Entregue só o que a ordem pede, e guarde a ordem e o que foi entregue com
+as provas, por 5 anos. O inventário também fica 5 anos: na revisão anual, as linhas mais velhas que isso
+saem do arquivo.
+
+**Guarda cautelar.** A autoridade policial ou administrativa ou o Ministério Público podem pedir que
+registros fiquem guardados além dos 6 meses (art. 15, § 2º). O pedido é sigiloso e perde a eficácia se
+a autorização judicial não for pedida em 60 dias ou for negada (art. 13, §§ 3º e 4º, a que o art. 15
+remete); a entrega continua dependendo de ordem judicial. Mova os dias pedidos para `preservados/`, que
+o timer não expira, anote o pedido com as provas e apague os preservados quando o pedido acabar:
+
+```bash
+install -d -m 700 -o 10001 -g 10001 /var/log/ecrx-caixa/acessos/preservados
+mv /var/log/ecrx-caixa/acessos/acessos-<AAAA-MM-DD>.log.gz.age /var/log/ecrx-caixa/acessos/preservados/
+```
+
+A consulta lê os preservados junto.
+
 ## Vigia
 
 Cinco checks no Healthchecks.io, plano gratuito, com aviso por e-mail ao mantenedor quando um sinal
@@ -1599,7 +1722,8 @@ VPS, com [`ensaio/compose.yaml`](ensaio/compose.yaml) por cima, e pelos mesmos s
 imagens são construídas deste checkout; a CPU é dividida com soma de uma (aplicação 0,6, banco 0,3,
 proxy 0,1), o pior caso de a vCPU da VPS ser disputada; o proxy atende em 18080 e 18443, com o domínio
 `localhost` e uma autoridade local dele; as cópias e as remoções vão para volumes do Docker no lugar do
-S3; e há um PostgreSQL vazio para a restauração. Comandos a partir da raiz do repositório; no Git Bash
+S3; há um PostgreSQL vazio para a restauração; e os [registros de acesso](#registros-de-acesso) ficam
+ligados, num volume do Docker. Comandos a partir da raiz do repositório; no Git Bash
 do Windows, os caminhos no formato `C:/...`:
 
 ```bash
@@ -1637,13 +1761,19 @@ sh operacao/vps/compose.sh --profile copia build copia
 sh operacao/vps/copia-agendada.sh
 ECRX_CAIXA_COPIA_HORA_DIARIA=<hora UTC de agora, sem zero à esquerda> sh operacao/vps/copia-agendada.sh
 
+# Registros de acesso, ligados no ensaio, num volume: o fechamento dos dias e uma consulta, com o mesmo
+# par de chaves da cópia e o inventário numa pasta fora do repositório.
+sh operacao/vps/compose.sh --profile acessos run --rm -T acessos
+ECRX_CAIXA_ACESSOS_INVENTARIO=<pasta>/inventario.log sh operacao/vps/consultar-acessos.sh \
+  <primeiro dia> <último dia> "<arquivo da chave privada>" <pasta>/consulta.csv.age
+
 # Restauração de uma cópia no PostgreSQL vazio.
 sh operacao/vps/compose.sh --profile restauracao run --rm -T \
   -e ECRX_CAIXA_RESTAURAR_BANCO=postgresql://restaurado@restaurado:5432/restaurado \
   -v "<arquivo da chave privada>:/chave/chave-privada.txt:ro" restaurar /copias/diaria/ecrx-caixa-<instante UTC>
 
 # Fim: contêineres e volumes do ensaio.
-sh operacao/vps/compose.sh --profile seed --profile redefinir-senha --profile suspender-conta --profile reativar-conta --profile copia --profile restauracao --profile exclusao down -v
+sh operacao/vps/compose.sh --profile seed --profile redefinir-senha --profile suspender-conta --profile reativar-conta --profile copia --profile acessos --profile restauracao --profile exclusao down -v
 ```
 
 No Git Bash do Windows, o `curl` do sistema confere a revogação do certificado, que a autoridade local

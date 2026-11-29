@@ -1,0 +1,12 @@
+# Uma vez por dia, meia hora depois da virada do dia UTC, quando a aplicação já escreve no arquivo do
+# dia novo. Com a máquina desligada na hora, roda quando ela volta: um dia atrasado só fica em claro e
+# expira um pouco mais tarde.
+[Unit]
+Description=Fechamento diário dos registros de acesso do ECRX Caixa
+
+[Timer]
+OnCalendar=*-*-* 00:30:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

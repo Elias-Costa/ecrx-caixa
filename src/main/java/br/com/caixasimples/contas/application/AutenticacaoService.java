@@ -15,6 +15,7 @@ import br.com.caixasimples.contas.internal.CredenciaisInvalidasException;
 import br.com.caixasimples.contas.internal.EmissorDeToken;
 import br.com.caixasimples.contas.internal.LoginContidoException;
 import br.com.caixasimples.contas.internal.PoliticaDeSenha;
+import br.com.caixasimples.contas.internal.RegistroDeAcesso;
 import br.com.caixasimples.contas.internal.SenhaRecusadaException;
 import br.com.caixasimples.contas.internal.Usuario;
 import br.com.caixasimples.contas.internal.UsuarioRepository;
@@ -50,7 +51,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * cada um, porque distinguir, pela resposta ou pelo tempo dela, permitiria descobrir quais e-mails
  * existem no sistema. Só o log distingue: o login certo e o recusado vão a ele como evento de
  * segurança, a recusa com o motivo e, quando o e-mail existe, com a Conta e o Usuário da credencial,
- * para mostrar qual Conta está sendo atacada. Nunca com o e-mail.
+ * para mostrar qual Conta está sendo atacada. Nunca com o e-mail. O login certo também vai ao registro
+ * de acesso, com a porta de origem, porque é o primeiro uso da aplicação por aquele Usuário.
  *
  * <p>A exceção é a Conta com o acesso suspenso: com a senha certa, a recusa diz que a Conta está
  * suspensa, porque quem sabe a senha não aprende com isso nada sobre os e-mails que existem.
@@ -75,6 +77,7 @@ public class AutenticacaoService {
     private final PixCobrancaService pix;
     private final TransactionTemplate transacao;
     private final MovimentosDeEstoqueDaConta movimentos;
+    private final RegistroDeAcesso registroDeAcesso;
 
     /**
      * Conferido no lugar da senha guardada quando o e-mail não tem credencial. Nasce do mesmo
@@ -87,7 +90,7 @@ public class AutenticacaoService {
             ContaRepository contas, PasswordEncoder encoder, EmissorDeToken emissor,
             ContaService contaService, ContencaoDeLogin contencao, PoliticaDeSenha politica,
             TermosDeUsoService termos, PixCobrancaService pix, TransactionTemplate transacao,
-            MovimentosDeEstoqueDaConta movimentos) {
+            MovimentosDeEstoqueDaConta movimentos, RegistroDeAcesso registroDeAcesso) {
         this.credenciais = credenciais;
         this.usuarios = usuarios;
         this.contas = contas;
@@ -100,6 +103,7 @@ public class AutenticacaoService {
         this.pix = pix;
         this.transacao = transacao;
         this.movimentos = movimentos;
+        this.registroDeAcesso = registroDeAcesso;
         this.hashSintetico = encoder.encode(UUID.randomUUID().toString());
     }
 
@@ -118,13 +122,14 @@ public class AutenticacaoService {
      * contada: o login certo e o erro de outra natureza devolvem a reserva.
      *
      * @param origem o IP de quem pede, já lido da cadeia de proxies confiáveis
+     * @param porta a porta lógica de origem de quem pede, ou nula quando não se sabe
      * @return o token de acesso
      * @throws CredenciaisInvalidasException em qualquer falha de credencial
      * @throws LoginContidoException se a origem, ou o e-mail vindo dela, errou demais na janela
      *         atual
      * @throws ContaSuspensaException se a senha confere, mas o acesso da Conta está suspenso
      */
-    public String entrar(String email, String senha, String origem) {
+    public String entrar(String email, String senha, String origem, Integer porta) {
         if (email == null || senha == null) {
             throw new CredenciaisInvalidasException();
         }
@@ -132,7 +137,7 @@ public class AutenticacaoService {
         ContencaoDeLogin.Tentativa tentativa = contencao.reservar(origem, email, Instant.now());
         String token;
         try {
-            token = autenticar(email, senha, origem);
+            token = autenticar(email, senha, origem, porta);
         } catch (CredenciaisInvalidasException recusa) {
             // A reserva fica: é a falha que a contenção conta.
             throw recusa;
@@ -146,7 +151,7 @@ public class AutenticacaoService {
         return token;
     }
 
-    private String autenticar(String email, String senha, String origem) {
+    private String autenticar(String email, String senha, String origem, Integer porta) {
         Optional<Credencial> encontrada = credenciais.findByEmailIgnoreCase(email.trim());
         if (encontrada.isEmpty()) {
             // Confere a senha mesmo assim, contra o hash sintético: recusar sem o BCrypt responderia
@@ -190,6 +195,7 @@ public class AutenticacaoService {
                 .com("usuario", usuario.getId())
                 .daOrigem(origem)
                 .registrar();
+        registroDeAcesso.registrar(conta, usuario.getId(), origem, porta);
         return token;
     }
 

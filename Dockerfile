@@ -45,6 +45,9 @@ LABEL org.opencontainers.image.source=https://github.com/Elias-Costa/ecrx-caixa
 # Uid e gid fixos, para o servidor dar a este usuário, e só a ele, a leitura dos certificados Pix
 # montados no contêiner.
 RUN addgroup -S -g 10001 caixa && adduser -S -u 10001 -G caixa caixa
+# Ponto de montagem da pasta dos registros de acesso, só deste usuário. Na máquina, a pasta montada
+# por cima já é dele; um volume novo do Docker herda o dono e a permissão daqui.
+RUN mkdir -p /registros/acessos && chown caixa:caixa /registros/acessos && chmod 700 /registros/acessos
 WORKDIR /aplicacao
 COPY --from=camadas /camadas/extraido/dependencies/ ./
 COPY --from=camadas /camadas/extraido/spring-boot-loader/ ./

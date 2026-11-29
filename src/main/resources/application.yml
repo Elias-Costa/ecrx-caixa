@@ -66,6 +66,12 @@ ecrx-caixa:
     # branco, o resumo fica desligado: é o caso da máquina de desenvolvimento e dos testes. No
     # servidor publicado o compose exige a variável.
     remetente: ${ECRX_CAIXA_RESUMO_REMETENTE:}
+  registro-de-acesso:
+    # Pasta do registro de acesso que o Marco Civil manda guardar por seis meses: uma linha por uso,
+    # com o instante, a Conta, o Usuário, o IP e a porta de origem, num arquivo por dia. Em branco, a
+    # guarda fica desligada e a aplicação diz isso no log ao subir; é o caso da máquina de
+    # desenvolvimento e dos testes. Configurada, a aplicação não sobe se a pasta não aceitar escrita.
+    diretorio: ${ECRX_CAIXA_REGISTRO_DE_ACESSO_DIRETORIO:}
 
 server:
   port: ${ECRX_CAIXA_PORT:8080}

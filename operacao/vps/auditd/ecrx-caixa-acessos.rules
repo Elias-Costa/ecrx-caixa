@@ -1,0 +1,8 @@
+# Registra toda leitura, escrita e troca de atributo na pasta dos registros de acesso feita por quem
+# entrou na máquina, com o momento, o login de origem, mesmo depois do sudo, e o arquivo. É a parte do
+# inventário dos acessos aos registros que não depende de o mantenedor usar consultar-acessos.sh. A
+# aplicação, o fechamento dos dias e a consulta rodam em contêineres, que não levam login de ninguém,
+# e ficam de fora pelo auid; a consulta grava o próprio inventário.
+#
+# Para ler: ausearch -k ecrx-caixa-acessos -i
+-a always,exit -F dir=/var/log/ecrx-caixa/acessos -F perm=rwa -F auid>=1000 -F auid!=unset -k ecrx-caixa-acessos

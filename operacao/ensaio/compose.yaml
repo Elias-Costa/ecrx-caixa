@@ -7,7 +7,8 @@
 # O que muda em relação à produção: as imagens são construídas deste checkout; a CPU é dividida com
 # soma de uma, o pior caso de a vCPU da máquina ser disputada; o proxy atende em outras portas, com o
 # domínio localhost e a autoridade local dele; as cópias e as remoções vão para volumes do Docker no
-# lugar do S3; e há um PostgreSQL vazio para a restauração.
+# lugar do S3; há um PostgreSQL vazio para a restauração; e a guarda dos registros de acesso fica
+# ligada, num volume do Docker.
 name: ecrx-caixa-ensaio
 
 services:
@@ -17,10 +18,16 @@ services:
       - "18080:80"
       - "18443:443"
 
+  # A guarda dos registros de acesso ligada, para ensaiá-la antes de ela ir ao ar, num volume do Docker
+  # no lugar da pasta da máquina: o volume tem a permissão do Linux, que uma pasta do Windows não teria.
   app:
     build: ../..
     image: ecrx-caixa:ensaio
     cpus: 0.6
+    environment:
+      ECRX_CAIXA_REGISTRO_DE_ACESSO_DIRETORIO: /registros/acessos
+    volumes:
+      - acessos:/registros/acessos
 
   banco:
     cpus: 0.3
@@ -51,6 +58,11 @@ services:
     cpus: 0.1
     volumes:
       - copias:/copias
+
+  acessos:
+    image: ecrx-caixa-copia:ensaio
+    volumes: !override
+      - acessos:/acessos
 
   restaurado:
     profiles: [restauracao]
@@ -84,3 +96,4 @@ services:
 volumes:
   copias:
   remocoes:
+  acessos:

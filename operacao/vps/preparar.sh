@@ -1,7 +1,8 @@
 #!/bin/sh
 # Preparo de uma VPS nova com AlmaLinux 9, como root, uma vez: atualização automática de segurança,
 # firewall, SSH só por chave, swap, logs com prazo, Docker, o usuário do deploy, o repositório, o limite
-# de conexões por origem e as tarefas agendadas. Os segredos não passam por aqui: o arquivo de
+# de conexões por origem, a pasta dos registros de acesso, com o registro de quem a lê, e as tarefas
+# agendadas. Os segredos não passam por aqui: o arquivo de
 # configuração sai vazio do criar-configuracao.sh e é preenchido à mão depois. Rodar de novo refaz
 # cada passo sem duplicar nada.
 #
@@ -52,8 +53,10 @@ timedatectl set-timezone UTC
 
 passo "Sistema atualizado e pacotes de base"
 dnf -y upgrade
-# O jq lê a resposta da API do GitHub no deploy da madrugada.
-dnf -y install dnf-automatic dnf-plugins-core firewalld nftables git curl jq openssl util-linux sudo
+# O jq lê a resposta da API do GitHub no deploy da madrugada; o audit registra quem lê os registros de
+# acesso.
+dnf -y install dnf-automatic dnf-plugins-core firewalld nftables git curl jq openssl util-linux sudo \
+    audit
 
 passo "Atualização automática só de segurança, aplicada na janela, com reinício quando pedido"
 sed -i \
@@ -157,6 +160,20 @@ systemctl daemon-reload
 systemctl enable ecrx-caixa-limite.service
 systemctl restart ecrx-caixa-limite.service
 
+passo "Registros de acesso: a pasta, só do usuário da aplicação, e o registro de quem a lê"
+# O Marco Civil manda guardar os registros de acesso por seis meses, e o decreto que o regulamenta pede
+# acesso restrito, autenticação de quem acessa e um inventário dos acessos. A pasta é do usuário da
+# aplicação, que escreve nela, e na máquina só o root a lê, alcançado por SSH com chave e sudo com a
+# senha do administrador. A de cima, só do root, guarda também o inventário da consulta. A pasta
+# existe mesmo com a guarda desligada: sem ela, o Docker criaria a pasta montada como do root, e a
+# aplicação, sem poder escrever, não subiria.
+install -d -m 700 -o root -g root /var/log/ecrx-caixa
+install -d -m 700 -o "$UID_DA_APLICACAO" -g "$UID_DA_APLICACAO" /var/log/ecrx-caixa/acessos
+install -m 600 -o root -g root "$REPOSITORIO/operacao/vps/auditd/ecrx-caixa-acessos.rules" \
+    /etc/audit/rules.d/ecrx-caixa-acessos.rules
+systemctl enable --now auditd
+augenrules --load >/dev/null
+
 passo "Scripts do deploy fora do repositório, e o usuário do CI, cuja chave só roda o de deploy"
 id implantacao >/dev/null 2>&1 || useradd --system --create-home --shell /bin/sh implantacao
 install -m 700 -o root -g root "$REPOSITORIO/operacao/vps/implantar.sh" "$IMPLANTAR"
@@ -189,7 +206,7 @@ fi
 chown "$UID_DA_APLICACAO:$UID_DA_APLICACAO" "$CONFIGURACAO/efi" "$CONFIGURACAO/inter"
 chmod 700 "$CONFIGURACAO/efi" "$CONFIGURACAO/inter"
 
-passo "Tarefas agendadas: a atualização agora; o deploy da madrugada, a cópia, o vigia e os alertas de recusas e de erros a partir do boot"
+passo "Tarefas agendadas: a atualização agora; o deploy da madrugada, a cópia, o vigia, os alertas de recusas e de erros e o fechamento dos registros de acesso a partir do boot"
 install -m 644 "$REPOSITORIO/operacao/vps/systemd/dnf-automatic.timer.d/janela.conf" \
     /etc/systemd/system/dnf-automatic.timer.d/janela.conf
 install -m 644 "$REPOSITORIO"/operacao/vps/systemd/ecrx-caixa-*.service \
@@ -199,6 +216,6 @@ systemctl enable --now dnf-automatic.timer
 # Parados até o primeiro deploy, que é quando a configuração está preenchida e há versão para
 # copiar, aplicação para conferir e log para ler.
 systemctl enable ecrx-caixa-implantar.timer ecrx-caixa-copia.timer ecrx-caixa-vigia.timer \
-    ecrx-caixa-recusas.timer ecrx-caixa-erros.timer
+    ecrx-caixa-recusas.timer ecrx-caixa-erros.timer ecrx-caixa-acessos.timer
 
 echo "Pronto. Preencha $CONFIGURACAO/ecrx-caixa.env e siga a primeira publicação."

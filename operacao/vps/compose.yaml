@@ -239,6 +239,27 @@ services:
       RCLONE_CONFIG_S3_ACCESS_KEY_ID: ${ECRX_CAIXA_COPIA_AWS_ACCESS_KEY_ID:-}
       RCLONE_CONFIG_S3_SECRET_ACCESS_KEY: ${ECRX_CAIXA_COPIA_AWS_SECRET_ACCESS_KEY:-}
 
+  # Os registros de acesso que o Marco Civil manda guardar por seis meses, na pasta da máquina, fora do
+  # journald e das cópias. Uma vez por dia, pelo agendador, cifra para a chave pública das cópias cada
+  # dia já fechado e apaga o que passou dos seis meses. Roda como o usuário da aplicação, dono da pasta,
+  # e sem rede, que não usa. A consulta para uma ordem judicial roda este mesmo serviço por
+  # consultar-acessos.sh, que grava o inventário.
+  #
+  # A aplicação só escreve na pasta com a guarda ligada, pela variável da pasta e pela montagem dela no
+  # serviço app; sem as duas, a pasta fica vazia e este serviço não faz nada.
+  acessos:
+    profiles: [acessos]
+    image: ghcr.io/elias-costa/ecrx-caixa-copia:${ECRX_CAIXA_VERSAO:-}
+    user: "10001:10001"
+    network_mode: none
+    mem_limit: 128m
+    memswap_limit: 128m
+    command: ["sh", "/registro-de-acesso/fechar-dias.sh"]
+    environment:
+      ECRX_CAIXA_COPIA_CHAVE_PUBLICA: ${ECRX_CAIXA_COPIA_CHAVE_PUBLICA:-}
+    volumes:
+      - /var/log/ecrx-caixa/acessos:/acessos
+
   # Restaura uma cópia num banco vazio, por padrão o desta máquina, que é o caso da recriação. A
   # credencial de leitura do bucket e a chave privada são do mantenedor: entram só no comando, pelo
   # ambiente e por -v, e nunca ficam na máquina.

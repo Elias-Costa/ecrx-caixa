@@ -7,6 +7,7 @@ import br.com.caixasimples.contas.application.AutenticacaoService.MeusDados;
 import br.com.caixasimples.contas.application.ContaSuspensaException;
 import br.com.caixasimples.contas.application.EmailJaCadastradoException;
 import br.com.caixasimples.contas.internal.CredenciaisInvalidasException;
+import br.com.caixasimples.contas.internal.PortaDeOrigem;
 import br.com.caixasimples.contas.internal.SenhaRecusadaException;
 import br.com.caixasimples.shared.EventoDeSeguranca;
 import jakarta.servlet.http.HttpServletRequest;
@@ -53,12 +54,13 @@ class AutenticacaoController {
 
     /**
      * A origem é o endereço que o servidor já leu da direita da cadeia de proxies confiáveis, antes
-     * do Spring: o que o cliente escreve à esquerda do cabeçalho nunca chega aqui.
+     * do Spring: o que o cliente escreve à esquerda do cabeçalho nunca chega aqui. A porta de origem,
+     * que o login certo leva ao registro de acesso, segue a mesma confiança.
      */
     @PostMapping("/login")
     RespostaDeLogin login(@Valid @RequestBody PedidoDeLogin pedido, HttpServletRequest requisicao) {
-        return new RespostaDeLogin(
-                autenticacao.entrar(pedido.email(), pedido.senha(), requisicao.getRemoteAddr()));
+        return new RespostaDeLogin(autenticacao.entrar(pedido.email(), pedido.senha(),
+                requisicao.getRemoteAddr(), PortaDeOrigem.da(requisicao)));
     }
 
     /**

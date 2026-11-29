@@ -22,10 +22,16 @@ COPY copia/copia.sh copia/restaurar.sh copia/reaplicar-remocoes.sh /copia/
 COPY copia/reaplicar-cliente.sql copia/reaplicar-usuario.sql copia/reaplicar-nome-usuario.sql /copia/
 COPY copia/conferencia.sql /copia/
 COPY exclusao/apagar-conta.sql exclusao/encerrar-conta.sh /exclusao/
+# O fechamento dos dias do registro de acesso e a leitura dele para a consulta: a mesma imagem, porque
+# os dois precisam do age.
+COPY acessos/fechar-dias.sh acessos/ler-dias.sh /registro-de-acesso/
 
 # Pontos de montagem para os dois destinos locais do ensaio. Na hospedagem o destino é externo.
 # Um volume novo herda o dono da pasta da imagem, que precisa aceitar a escrita do usuário do job.
 RUN mkdir /copias /remocoes && chown postgres:postgres /copias /remocoes
+# O da pasta dos registros de acesso é do usuário da aplicação, que os escreve, e só dele; o serviço
+# que fecha os dias roda como ele.
+RUN mkdir /acessos && chown 10001:10001 /acessos && chmod 700 /acessos
 
 # Não precisa de root, e o usuário postgres já existe na imagem.
 USER postgres

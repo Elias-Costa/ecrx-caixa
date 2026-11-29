@@ -3,11 +3,15 @@
 #
 # O X-Forwarded-For que chega de um cliente é descartado, e no lugar vai o endereço de quem se
 # conectou ao proxy, junto do X-Forwarded-Proto. A aplicação lê os dois e confia na rede interna
-# dos contêineres, de onde o proxy fala com ela.
+# dos contêineres, de onde o proxy fala com ela. Pela mesma confiança, cada reverse_proxy escreve no
+# X-Ecrx-Caixa-Porta-De-Origem a porta de quem se conectou ao proxy, por cima do valor que vier do
+# cliente: com o IPv4 compartilhado entre muitos clientes de uma operadora, só a porta individualiza o
+# acesso no registro que a lei manda guardar. Não é o X-Forwarded-Port, que a aplicação lê como a
+# porta em que ela própria foi chamada.
 #
-# Sem access log: a aplicação não registra cada requisição, e o endereço de quem acessa só vai aos
-# logs nos eventos de segurança dela, como o login e a recusa de acesso. Para medir a borda, liga-se
-# o access log da própria aplicação, à mão, e desliga-se depois.
+# Sem access log: quem registra cada uso é a aplicação, no registro de acesso, só da requisição
+# autenticada e sem o caminho; o endereço de quem é recusado vai aos eventos de segurança dela. Para
+# medir a borda, liga-se o access log da própria aplicação, à mão, e desliga-se depois.
 {
 	# HTTP/1.1 e HTTP/2, pela porta TCP. O HTTP/3, que o proxy também ligaria por padrão, pediria a
 	# porta UDP publicada.
@@ -43,6 +47,8 @@
 		# de madrugada.
 		lb_try_duration 90s
 		lb_try_interval 1s
+
+		header_up X-Ecrx-Caixa-Porta-De-Origem {http.request.remote.port}
 
 		# Só os blocos do aviso Pix, abaixo, escrevem estes cabeçalhos, cada um depois de verificar o
 		# certificado do seu PSP. Vindos por aqui, seriam de quem fez a requisição, e a aplicação os
@@ -85,6 +91,7 @@
 			# proxy, é apagado.
 			header_up X-Ecrx-Caixa-Certificado-Efi {http.request.tls.client.fingerprint}
 			header_up -X-Ecrx-Caixa-Certificado-Inter
+			header_up X-Ecrx-Caixa-Porta-De-Origem {http.request.remote.port}
 		}
 	}
 
@@ -126,6 +133,7 @@
 			# é trocado por este, e o cabeçalho da Efí, que por aqui não vem do proxy, é apagado.
 			header_up X-Ecrx-Caixa-Certificado-Inter {http.request.tls.client.subject}
 			header_up -X-Ecrx-Caixa-Certificado-Efi
+			header_up X-Ecrx-Caixa-Porta-De-Origem {http.request.remote.port}
 		}
 	}
 

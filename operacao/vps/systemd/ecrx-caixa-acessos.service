@@ -1,0 +1,12 @@
+# Fecha os dias do registro de acesso: cifra cada dia anterior ao de hoje e apaga o que passou dos seis
+# meses. Roda o serviço da versão no ar. A falha fica no journald e em systemctl --failed; o dia que
+# não fechou continua em claro, e o que devia expirar continua, até a execução seguinte dar certo.
+[Unit]
+Description=Fechamento dos registros de acesso do ECRX Caixa
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/ecrx-caixa/repositorio/operacao/vps/compose.sh --profile acessos run --rm -T acessos
+TimeoutStartSec=30min
