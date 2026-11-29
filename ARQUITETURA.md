@@ -431,6 +431,22 @@ com o status, o método e o caminho, sem a query. O PWA relata o erro que escapa
 exceção sem tratamento e a promessa rejeitada sem quem a espere, só com o que localiza o defeito, até
 cinco por carga da página e cada um uma vez; a linha não leva Conta, usuário, origem nem a mensagem.
 
+Ao lado dos eventos de segurança fica o registro de acesso que o Marco Civil da Internet manda guardar
+por seis meses: uma linha por requisição autenticada e por login certo, com o instante em UTC, os ids
+de Conta e de Usuário, o IP e a porta lógica de origem, no mesmo formato chave=valor e com a mesma
+limpeza, sem nome, e-mail nem caminho. Com o IPv4 compartilhado entre muitos clientes de uma
+operadora, só a porta individualiza o acesso. O proxy escreve a porta de quem se conectou a ele num
+cabeçalho próprio, por cima do que o cliente mandar, e a aplicação só o lê quando o servidor marcou a
+requisição como vinda de proxy confiável, a mesma regra do `X-Forwarded-For`; fora disso, vale a porta
+da própria conexão. A linha vai para um arquivo por dia numa pasta da máquina só do usuário da
+aplicação, fora do log, do banco e das cópias, e não toca a regra de multi-tenancy. Uma tarefa diária
+cifra cada dia fechado para a chave pública das cópias, cuja chave privada não fica no servidor, e
+apaga o que passou de 184 dias, o maior período de seis meses; o encerramento da Conta não apaga antes
+disso. A leitura, só para atender ordem judicial, passa por um script que grava quem leu, quando, por
+quanto tempo, quais arquivos e por qual ordem, e o auditd registra toda leitura humana da pasta. A
+guarda liga pela pasta configurada: sem ela, nada é escrito, e com ela a aplicação não sobe se não puder
+escrever; de pé, a linha que não grava vai ao log como erro e a requisição segue.
+
 O corpo de cada requisição tem limite por rota, conferido antes de qualquer outro filtro: 4 KB no
 login, 256 KB no aviso de pagamento Pix, 2 KB no relato de erro do aplicativo e 512 KB no resto, o lote de sincronização incluído, quatro
 vezes o maior lote que os formulários do aplicativo produzem. Acima disso a resposta é 413, em
@@ -827,9 +843,9 @@ Um compose versionado descreve a máquina inteira, com os segredos só pelo nome
 obtém e renova o certificado do domínio e comprime as respostas com zstd ou gzip, e num subdomínio só
 do aviso Pix exige o certificado de cliente do PSP, a aplicação, o PostgreSQL 17 e as execuções avulsas do seed,
 da senha provisória para o administrador que perdeu o acesso, da suspensão imediata de uma Conta e do
-reverso dela, do cadastro do webhook Pix de uma Conta, da cópia, da restauração e do encerramento de Conta. Só o proxy publica porta, e só em IPv4. Um script
+reverso dela, do cadastro do webhook Pix de uma Conta, da cópia, da restauração, do encerramento de Conta e do fechamento diário dos registros de acesso. Só o proxy publica porta, e só em IPv4. Um script
 versionado prepara a máquina: atualização automática de segurança, firewall, SSH só por chave, swap,
-logs com prazo de sete dias, Docker e um limite de 50 conexões simultâneas por endereço de origem às
+logs com prazo de sete dias, a pasta dos registros de acesso com o auditd registrando quem a lê, Docker e um limite de 50 conexões simultâneas por endereço de origem às
 portas do proxy, contado pelo kernel antes de o proxy aceitar a conexão, para que uma única máquina
 não esgote a memória dele. As imagens de terceiros que vão ao ar, a do proxy e as bases da
 aplicação, do banco e da cópia, ficam presas por digest, e a verificação de avisos examina
@@ -894,6 +910,7 @@ Atalhos para avaliar o código sem percorrer o repositório inteiro.
 | Contenção de abuso no login | [ContencaoDeLogin.java](src/main/java/br/com/caixasimples/contas/internal/ContencaoDeLogin.java) | A tentativa é contada antes do banco e do BCrypt, num passo só para as duas contagens, e devolvida se não terminar em recusa de credencial: pedidos simultâneos não furam o limite e ninguém de outra origem bloqueia o usuário legítimo. [AutenticacaoService.java](src/main/java/br/com/caixasimples/contas/application/AutenticacaoService.java) confere o e-mail inexistente contra um hash sintético, para a recusa custar o mesmo que a senha errada |
 | Limite do corpo por rota | [LimiteDoCorpoFilter.java](src/main/java/br/com/caixasimples/shared/web/LimiteDoCorpoFilter.java) | O pedido que declara o tamanho é recusado pelo cabeçalho, sem ser lido, e o que chega em partes só é contado enquanto alguém o lê, sem leitura adiantada antes da recusa por falta de token; a rota sai do caminho que o servidor já decodificou, para uma letra codificada não trocar o limite do login |
 | Eventos de segurança sem dado pessoal | [EventoDeSeguranca.java](src/main/java/br/com/caixasimples/shared/EventoDeSeguranca.java) e [EventosDeSegurancaHttpTest.java](src/test/java/br/com/caixasimples/contas/web/EventosDeSegurancaHttpTest.java) | Uma linha chave=valor por evento, com os ids, o motivo numa palavra fixa e a origem; todo valor vindo do cliente é limpo antes de entrar, e o teste confere cada evento pela API e a ausência de e-mail, nome, contato e senha no log |
+| Registro de acesso por seis meses, com a porta de origem | [RegistroDeAcesso.java](src/main/java/br/com/caixasimples/contas/internal/RegistroDeAcesso.java), [PortaDeOrigem.java](src/main/java/br/com/caixasimples/contas/internal/PortaDeOrigem.java) e [RegistroDeAcessoNaBordaTest.java](src/test/java/br/com/caixasimples/contas/internal/RegistroDeAcessoNaBordaTest.java) | Um arquivo por dia, escrito sem buffer e em fila; a porta do cabeçalho do proxy só vale quando o servidor marcou a conexão como vinda de proxy confiável, e o teste prova pelo servidor numa porta real, por socket, de um endereço que é proxy e de outro que não é |
 | Gestão de usuários | [UsuarioService.java](src/main/java/br/com/caixasimples/contas/application/UsuarioService.java) | Criar usuário grava duas linhas numa transação, passa pela política de senha e pela unicidade global de e-mail; inativar nunca deixa a conta sem administrador, nem com duas inativações ao mesmo tempo, porque a linha da conta é travada antes da contagem; corrigir o nome lê o usuário com a trava da linha, para não gravar de volta a versão de acesso lida antes de uma troca de senha simultânea |
 | Pagamento do plano sem guardar o código | [PlanoService.java](src/main/java/br/com/caixasimples/contas/application/PlanoService.java) e [CicloDeVencimento.java](src/main/java/br/com/caixasimples/contas/internal/CicloDeVencimento.java) | O tipo do pedido sai do estado da Conta, e não do pedido; o código é a assinatura do pedido, recalculada para conferir e nunca gravada; o teste, o ciclo mensal e os dias úteis da tolerância são só data, testáveis sem relógio; e duas aplicações do mesmo código se ordenam pela linha da Conta |
 | Administração da Conta no PWA | [UsuarioController.java](src/main/java/br/com/caixasimples/contas/web/UsuarioController.java), [ConfiguracaoDaContaController.java](src/main/java/br/com/caixasimples/contas/web/ConfiguracaoDaContaController.java), [TelaDeUsuarios.tsx](frontend/src/telas/TelaDeUsuarios.tsx) e [TelaDeConfiguracao.tsx](frontend/src/telas/TelaDeConfiguracao.tsx) | A API usa a Conta do contexto e recusa o operador; o botão de ligar e desligar atualiza a identidade guardada e o menu sem recarga; o cadastro responde se a Conta já tem movimento antes de permitir desligar o controle |

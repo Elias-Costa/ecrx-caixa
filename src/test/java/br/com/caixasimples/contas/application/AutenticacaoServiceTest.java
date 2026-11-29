@@ -12,6 +12,7 @@ import br.com.caixasimples.contas.internal.ContencaoDeLogin;
 import br.com.caixasimples.contas.internal.CredencialRepository;
 import br.com.caixasimples.contas.internal.EmissorDeToken;
 import br.com.caixasimples.contas.internal.PoliticaDeSenha;
+import br.com.caixasimples.contas.internal.RegistroDeAcesso;
 import br.com.caixasimples.contas.internal.UsuarioRepository;
 import br.com.caixasimples.pagamentos.application.PixCobrancaService;
 import java.time.Instant;
@@ -46,11 +47,11 @@ class AutenticacaoServiceTest {
                 mock(EmissorDeToken.class), mock(ContaService.class), contencao,
                 mock(PoliticaDeSenha.class), mock(TermosDeUsoService.class),
                 mock(PixCobrancaService.class), mock(TransactionTemplate.class),
-                mock(MovimentosDeEstoqueDaConta.class));
+                mock(MovimentosDeEstoqueDaConta.class), mock(RegistroDeAcesso.class));
 
         // Mais que os dez do par e os trinta da origem.
         for (int i = 0; i < 31; i++) {
-            assertThatThrownBy(() -> autenticacao.entrar(EMAIL, "uma senha longa de teste", ORIGEM))
+            assertThatThrownBy(() -> autenticacao.entrar(EMAIL, "uma senha longa de teste", ORIGEM, null))
                     .isInstanceOf(DataAccessResourceFailureException.class);
         }
 

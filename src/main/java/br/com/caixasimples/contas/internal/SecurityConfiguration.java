@@ -78,7 +78,8 @@ class SecurityConfiguration {
     @Bean
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
     SecurityFilterChain filterChain(HttpSecurity http, IdentidadeDoTokenFilter identidadeDoToken,
-            RenovacaoDeTokenFilter renovacaoDeToken) throws Exception {
+            RenovacaoDeTokenFilter renovacaoDeToken, RegistroDeAcessoFilter registroDeAcesso)
+            throws Exception {
 
         return http
                 // API sem sessão e sem formulário: CSRF por token de sessão não se aplica.
@@ -109,9 +110,11 @@ class SecurityConfiguration {
                         .jwt(Customizer.withDefaults())
                         .authenticationEntryPoint(new RecusaDoTokenNaEntrada()))
                 // A identidade depende da autenticação já resolvida, então vem depois do filtro
-                // que a resolve; a renovação depende da identidade, então vem depois dela.
+                // que a resolve; a renovação e o registro de acesso dependem da identidade, então vêm
+                // depois dela.
                 .addFilterAfter(identidadeDoToken, BasicAuthenticationFilter.class)
                 .addFilterAfter(renovacaoDeToken, IdentidadeDoTokenFilter.class)
+                .addFilterAfter(registroDeAcesso, RenovacaoDeTokenFilter.class)
                 .build();
     }
 

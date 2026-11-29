@@ -71,7 +71,12 @@ public final class EventoDeSeguranca {
         log.warn("{}", linha);
     }
 
-    private static String limpo(String valor) {
+    /**
+     * A limpeza de todo valor que entra numa linha de log com campo=valor. Pública porque o registro
+     * de acesso escreve a origem pela mesma regra: um espaço ou uma quebra de linha num valor vindo do
+     * cliente forjaria outro campo ou outra linha.
+     */
+    public static String limpo(String valor) {
         String cortado = valor.length() > TAMANHO_MAXIMO
                 ? valor.substring(0, TAMANHO_MAXIMO)
                 : valor;
