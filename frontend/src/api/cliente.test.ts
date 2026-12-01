@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { fixarSessaoDaAba, gravarToken, lerToken, sessaoAtual } from '../sessao/armazenamento'
-import { CABECALHO_DO_TOKEN_RENOVADO, chamarApi, ErroDaApi, SemConexao, SessaoAlterada, TEMPO_LIMITE } from './cliente'
+import { CABECALHO_DO_TOKEN_RENOVADO, ChamadaInterrompida, chamarApi, ErroDaApi, SemConexao, SessaoAlterada, TEMPO_LIMITE } from './cliente'
 import { estadoDaConexao } from './conexao'
 
 function respostaJson(status: number, corpo: unknown, cabecalhos: Record<string, string> = {}) {
@@ -228,5 +228,44 @@ describe('chamada sem resposta', () => {
       .catch((erro: unknown) => erro)
     expect(falha).toBeInstanceOf(ErroDaApi)
     expect((falha as ErroDaApi).detalhe).toBe('O mês 11/2026 ainda não terminou. Escolha um mês anterior.')
+  })
+
+  it('o FormData vai como multipart, com o cabeçalho que o navegador escreve, e não como JSON', async () => {
+    gravarToken('token-guardado')
+    const fetchFalso = vi.fn().mockResolvedValue(respostaJson(200, { itens: [] }))
+    vi.stubGlobal('fetch', fetchFalso)
+    const corpo = new FormData()
+    corpo.append('foto', new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: 'image/jpeg' }), 'catalogo.jpg')
+
+    await chamarApi('/api/importacao/foto', { metodo: 'POST', corpo })
+
+    const [, opcoes] = fetchFalso.mock.calls[0] as [string, RequestInit]
+    expect(opcoes.body).toBe(corpo)
+    expect(new Headers(opcoes.headers).get('Content-Type')).toBeNull()
+    expect(new Headers(opcoes.headers).get('Authorization')).toBe('Bearer token-guardado')
+  })
+
+  it('a desistência de quem chamou interrompe a espera sem deixar o aparelho sem servidor', async () => {
+    vi.stubGlobal('fetch', vi.fn((_caminho: string, opcoes: RequestInit) => new Promise<Response>((_, recusar) => {
+      opcoes.signal?.addEventListener('abort', () => recusar(new DOMException('abortado', 'AbortError')))
+    })))
+    const desistencia = new AbortController()
+
+    const chamada = chamarApi('/api/importacao/texto', { metodo: 'POST', corpo: { texto: 'Café' }, sinal: desistencia.signal })
+    desistencia.abort()
+
+    await expect(chamada).rejects.toBeInstanceOf(ChamadaInterrompida)
+    expect(estadoDaConexao()).toBe('com-servidor')
+  })
+
+  it('o sinal já interrompido nem chega a chamar o servidor', async () => {
+    const fetchFalso = vi.fn()
+    vi.stubGlobal('fetch', fetchFalso)
+    const desistencia = new AbortController()
+    desistencia.abort()
+
+    await expect(chamarApi('/api/importacao/uso', { sinal: desistencia.signal })).rejects.toBeInstanceOf(ChamadaInterrompida)
+    expect(fetchFalso).not.toHaveBeenCalled()
+    expect(estadoDaConexao()).toBe('com-servidor')
   })
 })

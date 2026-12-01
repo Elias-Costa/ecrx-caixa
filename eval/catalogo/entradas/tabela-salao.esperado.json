@@ -1,0 +1,13 @@
+{
+  "descricao": "Tabela de serviços com um produto de revenda no meio.",
+  "observacao": "O tipo segue o sistema: SERVICO é o que não se conta na prateleira, serviço ou preparado na hora; PRODUTO é o que se compra pronto e se conta. Item sem tipo é ambíguo e não entra na taxa de tipo certo.",
+  "itens": [
+    {"nome": "Corte feminino", "preco": 60.0, "tipo": "SERVICO"},
+    {"nome": "Corte masculino", "preco": 35.0, "tipo": "SERVICO"},
+    {"nome": "Escova", "preco": 40.0, "tipo": "SERVICO"},
+    {"nome": "Manicure", "preco": 25.0, "tipo": "SERVICO"},
+    {"nome": "Pedicure", "preco": 30.0, "tipo": "SERVICO"},
+    {"nome": "Hidratação", "preco": 50.0, "tipo": "SERVICO"},
+    {"nome": "Shampoo profissional", "preco": 45.9, "tipo": "PRODUTO"}
+  ]
+}

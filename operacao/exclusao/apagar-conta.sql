@@ -10,6 +10,7 @@ DELETE FROM event_publication e WHERE EXISTS (
     SELECT 1 FROM conta_encerrada c WHERE position(c.id::text in e.serialized_event) > 0
 );
 DELETE FROM operacao_sincronizada WHERE conta_id IN (SELECT id FROM conta_encerrada);
+DELETE FROM uso_do_modelo WHERE conta_id IN (SELECT id FROM conta_encerrada);
 DELETE FROM movimento_caixa WHERE conta_id IN (SELECT id FROM conta_encerrada);
 DELETE FROM recebimento WHERE conta_id IN (SELECT id FROM conta_encerrada);
 DELETE FROM movimento_estoque WHERE conta_id IN (SELECT id FROM conta_encerrada);

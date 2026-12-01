@@ -18,6 +18,11 @@ export const AJUDA = {
     'O tipo não muda depois do cadastro.',
     'Inativar tira o item da venda e mantém o histórico; reativar o devolve.',
   ],
+  importacao: [
+    'Fotografe o cardápio ou o quadro de preços, ou cole a lista que você já tem.',
+    'Confira cada item antes de cadastrar: os que vêm com aviso precisam da sua atenção.',
+    'A foto e o texto não ficam guardados, e a leitura precisa de internet.',
+  ],
   clientes: [
     'O cliente é obrigatório no fiado e opcional nas outras vendas.',
     'Inativar tira o cliente das buscas, e reativar o devolve.',

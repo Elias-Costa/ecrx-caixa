@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { cadastro, type DadosDoProduto, type Produto, type TipoProduto } from '../api/cadastro'
 import { comServidor } from '../api/conexao'
+import { importacao, lembrarLigado, ligadoDaUltimaResposta } from '../api/importacao'
 import { contagem, lerDinheiro, moeda, valorNoCampo } from '../formatos'
 import { apagarRascunho, chaveDoRascunho, guardarRascunho, lerRascunho } from '../sessao/rascunhos'
 import { useSessao } from '../sessao/useSessao'
@@ -151,6 +153,9 @@ export function TelaDeProdutos() {
   const codigoRef = useRef<HTMLInputElement>(null)
   const categoriaRef = useRef<HTMLInputElement>(null)
   const [confirmar, dialogoDeConfirmacao] = useConfirmacao()
+  // O cadastro por foto ou texto só aparece onde o servidor o tem ligado; sem rede, vale a última resposta.
+  const chaveDaConta = identidade ? `${identidade.contaId}:${identidade.usuarioId}` : ''
+  const [leituraLigada, setLeituraLigada] = useState(() => ligadoDaUltimaResposta(chaveDaConta))
 
   const carregar = useCallback(async () => {
     try {
@@ -173,6 +178,15 @@ export function TelaDeProdutos() {
   }, [admin])
 
   useEffect(() => { queueMicrotask(() => void carregar()) }, [carregar])
+  useEffect(() => {
+    if (!admin || !comServidor()) return
+    let vivo = true
+    importacao.uso().then((uso) => {
+      lembrarLigado(chaveDaConta, uso.ligado)
+      if (vivo) setLeituraLigada(uso.ligado)
+    }).catch(() => undefined)
+    return () => { vivo = false }
+  }, [admin, chaveDaConta])
   // Enquanto o formulário está aberto, ele é o rascunho da tela; fechado, ao salvar ou em Cancelar, não há rascunho.
   useEffect(() => {
     if (aberto) guardarRascunho<RascunhoDoItem>(chaveDoItem, { editando, formulario })
@@ -342,7 +356,10 @@ export function TelaDeProdutos() {
       <div className="cadastro__topo">
         <div><TituloComAjuda titulo="Produtos e serviços" ajuda={AJUDA.produtos} />
           <p>{admin ? 'Itens da sua Conta. Os inativos ficam no fim da página.' : 'Itens ativos da sua Conta.'}</p></div>
-        {admin && <button className="botao" type="button" onClick={novo}>Novo item</button>}
+        {admin && <div className="cadastro__acoes">
+          {leituraLigada && <Link className="botao botao--secundario" to="/produtos/importar">Cadastrar por foto ou texto</Link>}
+          <button className="botao" type="button" onClick={novo}>Novo item</button>
+        </div>}
       </div>
 
       <Mensagem tipo="erro" texto={erro} />

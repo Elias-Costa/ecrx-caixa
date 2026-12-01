@@ -25,6 +25,7 @@ consumi-la, para o contrato HTTP ser exercitado pela interface.
 - [Plano e termos de uso](#plano-e-termos-de-uso)
 - [Estoque](#estoque)
 - [Sincronização](#sincronização)
+- [Cadastro por foto ou texto](#cadastro-por-foto-ou-texto)
 - [Concorrência](#concorrência)
 - [Erros do aplicativo](#erros-do-aplicativo)
 - [Saúde da aplicação](#saúde-da-aplicação)
@@ -58,7 +59,8 @@ O contrato de erro é o mesmo em todos os endpoints: toda resposta de erro é Pr
 cliente receber uma forma só venha o erro do framework ou da aplicação. A recusa por perfil vira
 403; argumento que o domínio rejeita, como o texto acima do tamanho da coluna, 400, o mesmo da
 validação de corpo, que ainda lista a mensagem por campo; estado que o agregado rejeita, 409;
-tentativas demais no login, 429 com `Retry-After`; corpo acima do limite da rota, 413; erro
+tentativas demais no login, 429 com `Retry-After`; o teto diário da leitura do catálogo, 429; corpo
+acima do limite da rota, 413, também no multipart; erro
 inesperado, 500 sem a mensagem interna; e o não encontrado de cada módulo é traduzido em 404 no
 pacote `web` do próprio módulo. O detalhe de toda recusa é texto de tela, em português, com
 dinheiro, quantidade e data como o aplicativo os mostra e o nome no lugar do id; o detalhe que o
@@ -237,6 +239,25 @@ dependências em ciclo. A lista do administrador usa `GET /api/sincronizacao/rev
 revisões e recusas não conferidas de qualquer dia e as conferidas no dia pedido, e
 `POST /api/sincronizacao/revisoes/{operacaoId}/conferencia` registra a conferência, que repetida
 mantém a primeira; operador recebe 403, operação aplicada sem pendência 409 e id de outra Conta 404.
+
+## Cadastro por foto ou texto
+
+As três rotas são do administrador; o operador recebe 403. `POST /api/importacao/foto` recebe
+`multipart/form-data` com a parte `foto`, um JPEG de até 512 KB, a única rota multipart do sistema;
+`POST /api/importacao/texto` recebe `{texto}`, de 1 a 10 mil caracteres depois de aparado. As duas
+respondem 200 com o rascunho, sem gravar produto: `itens`, até 100, cada um com `nome`, `preco`,
+`unidade`, `categoria`, `tipo` (`PRODUTO` ou `SERVICO`), `pendencias` e `avisos` em texto de tela, e
+`limiteAtingido`, verdadeiro quando o modelo chegou aos 100. O campo que o modelo não leu, ou o preço
+que fura a regra do cadastro, não vem. `GET /api/importacao/uso` responde `ligado`, `teto`,
+`restantesHoje` e `voltaEm`, o dia em que o teto recomeça.
+
+Antes do modelo, e sem contar no teto: 400 para a foto que falta ou não é JPEG e para o texto em
+branco ou longo demais; 413 para a foto acima do limite; 503 quando o servidor não tem provedor
+configurado, que é o caso do servidor publicado; 409 quando a Conta está só leitura ou quando outra
+leitura da mesma Conta reservou a mesma vez no mesmo instante; e 429 a partir da vigésima primeira
+leitura do dia do balcão, com o dia em que volta. Depois que o pedido chega ao modelo, a leitura
+conta no teto: o tempo esgotado em dois minutos, a recusa do provedor e a resposta fora do formato
+recebem 502 em Problem Details, que o aplicativo distingue da resposta do proxy sem a aplicação.
 
 ## Concorrência
 

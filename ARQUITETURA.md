@@ -40,12 +40,15 @@ em detalhe, em [FUNCIONALIDADES.md](FUNCIONALIDADES.md).
 
 Nem todo módulo tem as quatro: uma camada nasce quando há o que colocar nela. Hoje `contas`,
 `cadastro`, `caixa`, `vendas`, `estoque` e `relatorios` têm `web/` com os endpoints que suas telas
-consomem, `sincronizacao` tem o do lote e o da lista de revisões, e `shared` tem `web/` com o que é transversal, o
+consomem, `sincronizacao` tem o do lote e o da lista de revisões, `importacao` tem o das duas leituras do catálogo e o do uso
+do dia, e `shared` tem `web/` com o que é transversal, o
 tratamento de erro e a entrega do aplicativo; `cadastro` acomoda `Cliente` inteiro em `internal/`,
 porque um slice sem invariante não precisa de `domain/`; `relatorios` não tem `domain/` porque
 não tem regra a proteger: ele lê colunas, soma e lista, e o rateio do desconto no resumo mensal é
-uma conta do caso de uso, sem estado; e `sincronizacao` também não tem, porque a regra
-de cada gesto é do módulo dono: ele guarda a ordem, a transação e o registro do resultado.
+uma conta do caso de uso, sem estado; `sincronizacao` também não tem, porque a regra
+de cada gesto é do módulo dono: ele guarda a ordem, a transação e o registro do resultado; e
+`importacao` também não, porque transforma foto ou texto em rascunho, e o produto, com as regras
+dele, é do cadastro.
 
 A autorização por perfil mora na camada `application/`, como a primeira linha de cada caso de uso
 restrito, e lê quem chama de um contexto em `shared`, preenchido pelo mesmo filtro que resolve o
@@ -92,6 +95,13 @@ A sincronização em lote segue o mesmo desenho de dependência num sentido só.
 implementam no próprio `internal/`, chamando os próprios casos de uso: nenhum deles expõe a camada
 de aplicação por isso, e o módulo novo depende só de `shared`.
 
+A importação do catálogo pergunta só à camada de aplicação de `contas`, se a Conta está só leitura,
+e não depende do cadastro. Quem grava os produtos revisados é o aplicativo, pela rota de sempre e
+também sem rede, e o item repetido é marcado na tela, que tem o catálogo, inclusive o cadastrado no
+aparelho que ainda está na fila. As regras de campo do produto são copiadas no módulo, porque a raiz
+do agregado fica oculta, e um teste de contrato cria pela rota do cadastro o que a cópia aceita e
+confere que a rota recusa o que a cópia marca.
+
 O mesmo evento tem dois ouvintes, e o segundo mostra o outro lado da regra de ciclo. O estoque
 reage à venda concluída, mas o agregado que ele move, o produto com seu saldo, é do cadastro, e o
 cadastro não pode ouvir o evento sem fechar um ciclo com a venda, que já lhe pergunta o preço. A
@@ -111,7 +121,10 @@ move é do cadastro. Os ouvintes em `internal/` e os casos de uso em `applicatio
 pedem; quem executa é o dono do agregado. `relatorios` também não tem `domain/` nem tabela: ele
 lê as tabelas dos outros por mapeamentos próprios, toma dos módulos donos só os enums do
 pacote-base, e ninguém depende dele. `sincronizacao` também não tem `domain/`: a regra de cada
-gesto é do módulo dono, e são os donos que dependem dele, pela porta que ele declara. O
+gesto é do módulo dono, e são os donos que dependem dele, pela porta que ele declara.
+`importacao`, o mais novo, nasceu com a base de IA dentro dele, a porta do provedor do modelo, o
+registro de uso e o teto: uma abstração se justifica com dois usos reais, e a base ganha módulo
+próprio quando o segundo chegar. O
 `frontend/` fica na raiz, e não dentro de `src/`, para
 quem lê o repositório ver que existe um aplicativo sem entrar na árvore Java; o Maven o compila
 e testa na fase de empacotamento e copia o resultado para dentro do jar, então a suíte Java roda
@@ -138,6 +151,14 @@ uso hoje:
   ainda pendente e reconsulta antes de recusar a parcela; o PWA não reapresenta QR de cobrança
   removida. Pix pago continua confirmado e requer devolução fora do sistema.
   O webhook só fornece a correlação para a reconsulta.
+- **Adapter** de modelo de linguagem atrás de `ModeloDeLinguagem`, um por provedor, sem framework de
+  IA: o Ollama local, por `RestClient`, no desenvolvimento, e o Bedrock em São Paulo, pelo SDK da AWS,
+  pronto para quando o recurso for ligado. A instrução, o JSON Schema da saída e o limite de tokens
+  são os mesmos para todos, e o adaptador só sabe falar com o seu provedor; quem confere a resposta é
+  o caso de uso. O adaptador do Bedrock recusa, ao subir a aplicação, o cliente fora de São Paulo e o
+  id que não seja de modelo base, porque um perfil de inferência entre regiões mandaria a foto para
+  fora do país. A suíte usa um provedor falso, e o eval, rodado à mão, compara os modelos de verdade
+  pelos mesmos adaptadores.
 - **Value object** para dinheiro, com o arredondamento visível em quem o chama.
 - **Domain Events** para a venda concluída e a cancelada avisarem o caixa e o estoque sem acoplar
   os três, e para o fiado recebido avisar o caixa. Esses são ouvidos dentro da transação de quem
@@ -304,7 +325,9 @@ de uso, provada por teste negativo, e nunca dependente de um valor que o cliente
   também: a Conta B não o encontra por nenhuma consulta, e o código certo dele, aplicado pela Conta
   B, responde como pedido inexistente, sem gastar o código; o pedido que a Conta B faz não substitui
   o aberto da A nem esbarra nele, e o código da A continua valendo. O aceite dos termos da Conta A não
-tira a pendência da B, que não enxerga a linha, e o aceite da B grava a dela sem esbarrar na da A. O teste, o vencimento e o
+tira a pendência da B, que não enxerga a linha, e o aceite da B grava a dela sem esbarrar na da A.
+  O registro de uso do modelo de linguagem também: a Conta A no teto do dia não tira envio da B, e
+  a B não lê as linhas da A. O teste, o vencimento e o
   só leitura da Conta têm a prova por HTTP: a Conta em teste e a paga em dia não leem as datas de
   outra nem herdam o só leitura dela, que só a própria Conta recusa. O SQL do encerramento de Conta, que roda fora do filtro de
   tenant, é testado com uma linha em cada tabela da Conta nas duas pontas: a encerrada termina sem
@@ -354,6 +377,13 @@ tira a pendência da B, que não enxerga a linha, e o aceite da B grava a dela s
   HTTP de cancelamento recusa a tentativa da Conta B antes de chamar o PSP da Conta A. A Conta B
   que pede cobrança Pix com o id de uma parcela da Conta A é recusada pela chave primária, sem ler
   nem alterar a Conta A.
+- **O modelo de linguagem não decide nada.** Ele devolve um rascunho de no máximo cem itens, que o
+  administrador revisa antes de qualquer cadastro; não grava produto e não recebe a Conta nem o
+  usuário, e a instrução manda tratar o que está escrito na foto ou no texto como dado, não como
+  pedido. O eval tem um cardápio com uma instrução escondida, e o item que ela pede conta como
+  inventado. A foto e o texto ficam na memória da requisição, o multipart não os escreve em arquivo
+  temporário, e o log leva só o modelo, o resultado e as contagens. O provedor de produção processa no
+  país, e o adaptador recusa a região e o perfil de inferência que mandariam o pedido para fora.
 - **Os listeners da venda nunca trocam de conta.** Todos rodam na transação de quem publica e
   recusam o evento de outra conta, com teste para cada um que prova que a conta do evento não
   recebe nada quando ele é publicado sob outra. A conta vai dentro do evento, lida do contexto
@@ -665,6 +695,13 @@ editar um agregado através de outro.
   remoção de um Cliente anonimiza o payload dos gestos dele. O índice único pela Conta e pelo id da
   operação é o que torna o reenvio inofensivo. Não é agregado de domínio: não tem regra de negócio,
   só a memória do que já foi aplicado.
+- **O registro de uso do modelo de linguagem** guarda, por Conta, só o metadado de cada chamada:
+  funcionalidade, modelo, dia do balcão, ordem no dia, resultado, quantidade de itens, tokens, custo e
+  latência. Nunca a foto, o texto, os itens lidos nem quem pediu: o que não é gravado não precisa ser
+  apagado. A linha nasce antes da chamada, com a ordem do envio no dia, e o índice único pela Conta,
+  pelo dia e pela ordem é o que segura o teto de envios mesmo com pedidos simultâneos, sem trava: dois
+  pedidos que contaram o mesmo número disputam a mesma ordem, e o segundo é recusado. Como o registro
+  das operações, é entidade única sem regra de negócio, com repositório próprio.
 - **O NSU do cartão é anotação da parcela, e a exigência é da Conta.** O número do comprovante da
   maquininha não passa pela estratégia de pagamento, que decide status e troco; a parcela e o
   recebimento o guardam como texto livre de até 40 caracteres, sem os espaços das pontas, e o
@@ -825,6 +862,13 @@ Contas ao mesmo tempo, cem Vendas com rede e um lote de gestos sem rede enviado 
 conferidos contra a lista de Vendas, o relatório do dia e o fechamento do caixa, que tem de dar
 diferença zero.
 
+Também fora da suíte, rodado à mão, o eval da leitura do catálogo passa cada entrada de
+`eval/catalogo/entradas`, uma mensagem, uma tabela ou a foto de um cardápio com os itens esperados,
+pelo mesmo adaptador e pela mesma validação do recurso, e mede item encontrado, item inventado, preço
+exato, tipo, tokens, custo e tempo; a foto passa antes pela mesma redução do aplicativo. É o eval que
+escolhe o modelo e que deixa trocá-lo quando o atual for aposentado. O material de comércio real fica
+fora do repositório, e dele só o resultado agregado é publicado.
+
 ## Implantação
 
 Nenhum dado pessoal sai do Brasil: o banco, a aplicação e a cópia, mesmo cifrada, ficam em
@@ -909,6 +953,7 @@ Atalhos para avaliar o código sem percorrer o repositório inteiro.
 | Autorização explícita, sem anotação | [UsuarioContext.java](src/main/java/br/com/caixasimples/shared/UsuarioContext.java) | Quem chama vem do contexto, nunca de parâmetro, e cada caso de uso restrito pergunta na primeira linha se é o administrador ou o dono do caixa; o porquê de não haver `@PreAuthorize` nem tabela de rotas está escrito no lugar. [IdentidadeDoTokenFilter.java](src/main/java/br/com/caixasimples/contas/internal/IdentidadeDoTokenFilter.java) preenche os dois contextos e lê o usuário no banco a cada requisição, para inativar valer na hora e o token de versão de acesso antiga ser recusado |
 | Contenção de abuso no login | [ContencaoDeLogin.java](src/main/java/br/com/caixasimples/contas/internal/ContencaoDeLogin.java) | A tentativa é contada antes do banco e do BCrypt, num passo só para as duas contagens, e devolvida se não terminar em recusa de credencial: pedidos simultâneos não furam o limite e ninguém de outra origem bloqueia o usuário legítimo. [AutenticacaoService.java](src/main/java/br/com/caixasimples/contas/application/AutenticacaoService.java) confere o e-mail inexistente contra um hash sintético, para a recusa custar o mesmo que a senha errada |
 | Limite do corpo por rota | [LimiteDoCorpoFilter.java](src/main/java/br/com/caixasimples/shared/web/LimiteDoCorpoFilter.java) | O pedido que declara o tamanho é recusado pelo cabeçalho, sem ser lido, e o que chega em partes só é contado enquanto alguém o lê, sem leitura adiantada antes da recusa por falta de token; a rota sai do caminho que o servidor já decodificou, para uma letra codificada não trocar o limite do login |
+| Modelo de linguagem com o dado no país | [LeitorBedrock.java](src/main/java/br/com/caixasimples/importacao/internal/LeitorBedrock.java) e [LeituraDoCatalogoService.java](src/main/java/br/com/caixasimples/importacao/application/LeituraDoCatalogoService.java) | O adaptador recusa a região e o perfil que mandariam a foto para fora; o caso de uso recusa o que não custa nada antes de reservar o envio, chama o provedor sem transação aberta e guarda só o metadado da chamada |
 | Eventos de segurança sem dado pessoal | [EventoDeSeguranca.java](src/main/java/br/com/caixasimples/shared/EventoDeSeguranca.java) e [EventosDeSegurancaHttpTest.java](src/test/java/br/com/caixasimples/contas/web/EventosDeSegurancaHttpTest.java) | Uma linha chave=valor por evento, com os ids, o motivo numa palavra fixa e a origem; todo valor vindo do cliente é limpo antes de entrar, e o teste confere cada evento pela API e a ausência de e-mail, nome, contato e senha no log |
 | Registro de acesso por seis meses, com a porta de origem | [RegistroDeAcesso.java](src/main/java/br/com/caixasimples/contas/internal/RegistroDeAcesso.java), [PortaDeOrigem.java](src/main/java/br/com/caixasimples/contas/internal/PortaDeOrigem.java) e [RegistroDeAcessoNaBordaTest.java](src/test/java/br/com/caixasimples/contas/internal/RegistroDeAcessoNaBordaTest.java) | Um arquivo por dia, escrito sem buffer e em fila; a porta do cabeçalho do proxy só vale quando o servidor marcou a conexão como vinda de proxy confiável, e o teste prova pelo servidor numa porta real, por socket, de um endereço que é proxy e de outro que não é |
 | Gestão de usuários | [UsuarioService.java](src/main/java/br/com/caixasimples/contas/application/UsuarioService.java) | Criar usuário grava duas linhas numa transação, passa pela política de senha e pela unicidade global de e-mail; inativar nunca deixa a conta sem administrador, nem com duas inativações ao mesmo tempo, porque a linha da conta é travada antes da contagem; corrigir o nome lê o usuário com a trava da linha, para não gravar de volta a versão de acesso lida antes de uma troca de senha simultânea |

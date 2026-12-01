@@ -16,10 +16,11 @@ O que cada parte do sistema faz hoje, em detalhe. A visão geral e as telas est�
 ## Visão geral
 
 O núcleo transacional é construído módulo a módulo, e cada um fecha com a suíte verde antes do
-próximo começar. Os nove módulos estão declarados e têm suas fronteiras verificadas desde o primeiro
-dia; oito já têm código de negócio dentro. O aplicativo, um PWA em `frontend/`, tem login, sessão no
+próximo começar. Os dez módulos estão declarados e têm suas fronteiras verificadas desde o primeiro
+dia; nove já têm código de negócio dentro. O aplicativo, um PWA em `frontend/`, tem login, sessão no
 dispositivo, navegação por perfil e abertura sem rede. As telas de produto, cliente, caixa, Venda,
-relatórios, usuários, configuração, estoque, sincronização e plano já operam sobre a API.
+relatórios, usuários, configuração, estoque, sincronização, plano e cadastro por foto ou texto já
+operam sobre a API.
 
 ## Por módulo
 
@@ -297,6 +298,29 @@ A revisão traz o tipo, e o aparelho deixa a de estoque negativo para a lista da
 administrador ajusta estoque; a venda feita sem rede e recusada na volta aparece numa faixa no PDV e
 na tela Caixa, com a hora, o valor, o motivo e o dinheiro que ficou fora do saldo esperado.
 
+### `importacao`
+
+**Estado:** Implementado com o modelo local; desligado no servidor publicado até a escolha de um
+provedor que processe no Brasil e a versão dos termos e do aviso de privacidade que diga para onde a
+foto vai.
+
+O administrador manda a foto do cardápio ou do quadro de preços, ou cola uma lista ou uma mensagem
+de até 10 mil caracteres, e um modelo de linguagem devolve um rascunho de até 100 itens, com nome,
+preço, unidade, categoria e tipo, na ordem de leitura. O servidor confere cada item pelas regras do
+cadastro de produto: o item sem preço legível, ou com preço negativo, com mais de duas casas ou
+grande demais, vem com o preço vazio e a pendência; o nome, a categoria ou a unidade longos demais
+vêm com a pendência e o tamanho; o preço zero passa, como no cadastro, com um aviso. O modelo não
+grava nada, e nem a foto nem o texto ficam guardados, no servidor ou no aparelho.
+
+Cada Conta faz até 20 leituras por dia do balcão, no teste e no plano pago; a vigésima primeira é
+recusada com o dia em que a leitura volta. Toda chamada que chega ao modelo conta, com rascunho ou
+com falha, e a recusa antes dele não conta. A Conta só leitura não usa o recurso, e o cadastro à mão
+continua. O operador é recusado. A falha do modelo, por tempo esgotado depois de dois minutos ou
+resposta fora do formato, não toca venda, caixa nem produto, e a tela diz que nada foi gravado.
+
+O registro de uso guarda por Conta só o metadado de cada chamada: modelo, resultado, quantidade de
+itens, tokens, custo e latência.
+
 ## Sem internet
 
 ### Fila e cópias no aparelho
@@ -428,6 +452,17 @@ vão em campos de texto com o teclado decimal do aparelho, que aceitam vírgula 
 sangria ou o suprimento começados no caixa e o item começado em Produtos voltam como ficaram quando
 a pessoa vai a outra tela e volta, até registrar, salvar, cancelar, recarregar ou sair, sem nada
 gravado no aparelho.
+
+Com o recurso ligado no servidor, o administrador vê em Produtos o botão Cadastrar por foto ou texto,
+que abre a tela da leitura. A foto escolhida sai reduzida do aparelho, com o lado maior em 1540
+pixels e até 400 KB. A tela mostra quantas leituras restam no dia, o andamento da leitura, que pode
+levar até dois minutos, e um botão para desistir. Sem rede, o botão de ler fica desligado e diz que
+a leitura volta com a internet. Os itens lidos chegam para revisão, editáveis: o item claro vem
+marcado para cadastrar; o que tem aviso, como o preço zero ou o nome igual ao de um item ativo ou a
+outro da mesma revisão, vem desmarcado; e o que tem pendência só se marca depois de corrigido. Uma
+leitura nova se soma à revisão aberta. Cadastrar cria os itens marcados pelo caminho de sempre, um
+por um, também sem rede, quando ficam guardados no aparelho até a sincronização; o que o servidor
+recusa fica na revisão com a mensagem dele.
 
 ### Tela Caixa
 

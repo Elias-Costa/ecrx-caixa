@@ -1,0 +1,18 @@
+{
+  "descricao": "Mensagem de lista de preços com seções e uma linha de bebidas corrida.",
+  "observacao": "O tipo segue o sistema: SERVICO é o que não se conta na prateleira, serviço ou preparado na hora; PRODUTO é o que se compra pronto e se conta. Item sem tipo é ambíguo e não entra na taxa de tipo certo.",
+  "itens": [
+    {"nome": "Café coado", "preco": 5.5, "categoria": "Cafés", "tipo": "SERVICO"},
+    {"nome": "Expresso", "preco": 6.0, "categoria": "Cafés", "tipo": "SERVICO"},
+    {"nome": "Cappuccino", "preco": 9.9, "categoria": "Cafés", "tipo": "SERVICO"},
+    {"nome": "Café com leite", "preco": 7.0, "categoria": "Cafés", "tipo": "SERVICO"},
+    {"nome": "Pão de queijo", "preco": 4.0, "categoria": "Salgados", "tipo": "PRODUTO"},
+    {"nome": "Coxinha", "preco": 7.5, "categoria": "Salgados"},
+    {"nome": "Esfirra de carne", "preco": 6.5, "categoria": "Salgados"},
+    {"nome": "Bolo de cenoura", "preco": 8.0, "categoria": "Doces", "tipo": "SERVICO"},
+    {"nome": "Brigadeiro", "preco": 3.5, "categoria": "Doces"},
+    {"nome": "Suco de laranja", "preco": 9.0, "categoria": "Bebidas", "tipo": "SERVICO"},
+    {"nome": "Água sem gás", "preco": 3.0, "categoria": "Bebidas", "tipo": "PRODUTO"},
+    {"nome": "Refrigerante lata", "preco": 6.0, "categoria": "Bebidas", "tipo": "PRODUTO"}
+  ]
+}

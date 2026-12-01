@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cadastro } from '../api/cadastro'
 import { ErroDaApi } from '../api/cliente'
+import { importacao, lembrarLigado } from '../api/importacao'
+import { MemoryRouter } from 'react-router'
 import { gravarIdentidade, gravarToken, limparSessao } from '../sessao/armazenamento'
 import { SessaoContext } from '../sessao/contexto'
 import { tokenComExpiracao } from '../sessao/tokenDeTeste'
@@ -19,6 +21,9 @@ vi.mock('./leitorDeCodigo', async (original) => ({
 // Só o administrador lê os inativos; o teste que precisa deles troca a resposta.
 beforeEach(() => {
   vi.spyOn(cadastro, 'produtosInativos').mockResolvedValue([])
+  // O cadastro por foto ou texto começa desligado, como no servidor publicado; o teste do botão o liga.
+  lembrarLigado('c-1:u-1', false)
+  vi.spyOn(importacao, 'uso').mockResolvedValue({ ligado: false, teto: 20, restantesHoje: 20, voltaEm: '2026-12-02' })
   vi.mocked(temCamera).mockReset().mockResolvedValue(false)
   vi.mocked(lerPelaCamera).mockReset()
 })
@@ -40,6 +45,29 @@ function mostrarProdutos(perfil: 'ADMIN' | 'OPERADOR') {
 }
 
 describe('cadastro na tela', () => {
+  it('o botão do cadastro por foto ou texto só aparece com o recurso ligado no servidor', async () => {
+    vi.spyOn(cadastro, 'produtos').mockResolvedValue([produto])
+    vi.mocked(importacao.uso).mockResolvedValue({ ligado: true, teto: 20, restantesHoje: 20, voltaEm: '2026-12-02' })
+    render(<SessaoContext.Provider value={{
+      identidade: {
+        usuarioId: 'u-1', nome: 'Ana', perfil: 'ADMIN', contaId: 'c-1',
+        nomeNegocio: 'Cafeteria', estoqueHabilitado: false,
+      },
+      entrar: vi.fn(), sair: vi.fn(), atualizarIdentidade: vi.fn(), relerIdentidade: vi.fn(),
+    }}><MemoryRouter><TelaDeProdutos /></MemoryRouter></SessaoContext.Provider>)
+
+    expect(await screen.findByRole('link', { name: 'Cadastrar por foto ou texto' })).toHaveAttribute('href', '/produtos/importar')
+  })
+
+  it('desligado no servidor, o botão do cadastro por foto ou texto não aparece', async () => {
+    vi.spyOn(cadastro, 'produtos').mockResolvedValue([produto])
+    mostrarProdutos('ADMIN')
+
+    expect(await screen.findByText('Café')).toBeInTheDocument()
+    await waitFor(() => expect(importacao.uso).toHaveBeenCalled())
+    expect(screen.queryByRole('link', { name: 'Cadastrar por foto ou texto' })).not.toBeInTheDocument()
+  })
+
   it('ADMIN precifica item sugerido sem perder atributo numérico do catálogo', async () => {
     vi.spyOn(cadastro, 'produtos').mockResolvedValue([produto])
     const editar = vi.spyOn(cadastro, 'editarProduto').mockResolvedValue(undefined)
