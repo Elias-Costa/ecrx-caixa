@@ -46,6 +46,17 @@ export class SemConexao extends Error {
   }
 }
 
+/**
+ * Quem chamou desistiu da chamada antes da resposta, como na leitura do catálogo que demora. Não diz
+ * nada sobre o servidor: o aparelho continua com servidor, e o pedido pode ter chegado e ser atendido.
+ */
+export class ChamadaInterrompida extends Error {
+  constructor() {
+    super('A chamada foi interrompida por quem a fez')
+    this.name = 'ChamadaInterrompida'
+  }
+}
+
 /** Uma resposta iniciada em outra sessão não pode entregar dados nem renovar o token. */
 export class SessaoAlterada extends Error {
   constructor() {
@@ -70,7 +81,13 @@ export const TEMPO_LIMITE_LONGO = 45_000
 
 export type OpcoesDaChamada = {
   metodo?: 'GET' | 'POST' | 'PUT' | 'DELETE'
+  /**
+   * Vai como JSON. Um FormData vai como multipart, com a fronteira que o próprio navegador escreve no
+   * cabeçalho: é o caso da foto do catálogo, que em base64 dentro do JSON pesaria um terço a mais.
+   */
   corpo?: unknown
+  /** Para a tela desistir de uma chamada longa; a desistência vira {@link ChamadaInterrompida}. */
+  sinal?: AbortSignal
   /** Falso só no login, que ainda não tem token para enviar. */
   autenticado?: boolean
   /** Em milissegundos; sem ele, {@link TEMPO_LIMITE}. */
@@ -93,7 +110,8 @@ export type OpcoesDaChamada = {
  */
 export async function chamarApi<T>(caminho: string, opcoes: OpcoesDaChamada = {}): Promise<T> {
   const cabecalhos = new Headers()
-  if (opcoes.corpo !== undefined) cabecalhos.set('Content-Type', 'application/json')
+  const multipart = opcoes.corpo instanceof FormData
+  if (opcoes.corpo !== undefined && !multipart) cabecalhos.set('Content-Type', 'application/json')
   const autenticado = opcoes.autenticado ?? true
   const sessao = autenticado ? sessaoAtual() : null
   if (autenticado && sessao !== sessaoDaAba()) throw new SessaoAlterada()
@@ -107,19 +125,26 @@ export async function chamarApi<T>(caminho: string, opcoes: OpcoesDaChamada = {}
   // que demora a chegar já é de uma resposta.
   const prazo = new AbortController()
   const relogio = setTimeout(() => prazo.abort(), opcoes.tempoLimite ?? TEMPO_LIMITE)
+  const desistir = () => prazo.abort()
+  opcoes.sinal?.addEventListener('abort', desistir)
   let resposta: Response
   try {
+    if (opcoes.sinal?.aborted) throw new ChamadaInterrompida()
     resposta = await fetch(caminho, {
       method: opcoes.metodo ?? 'GET',
       headers: cabecalhos,
-      body: opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
+      body: opcoes.corpo === undefined ? undefined
+        : multipart ? opcoes.corpo as FormData : JSON.stringify(opcoes.corpo),
       signal: prazo.signal,
     })
   } catch {
+    // A desistência de quem chamou não é falta de servidor, e o aparelho não passa a operar pela fila.
+    if (opcoes.sinal?.aborted) throw new ChamadaInterrompida()
     registrarSemResposta()
     throw new SemConexao()
   } finally {
     clearTimeout(relogio)
+    opcoes.sinal?.removeEventListener('abort', desistir)
   }
   if (respostaDoProxySemAplicacao(resposta)) {
     registrarSemResposta()

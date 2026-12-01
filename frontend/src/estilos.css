@@ -904,6 +904,19 @@ main.cadastro {
 .cadastro__atributos { border: 1px solid var(--cor-borda); border-radius: var(--raio); margin: 0 0 var(--espaco); padding: var(--espaco); }
 .cadastro__par { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 8px; }
 
+/* Cadastro por foto ou texto: as duas entradas lado a lado quando há largura, uma embaixo da outra no
+   celular; na revisão, a caixa de cada item fica no alto, e os campos ocupam a largura toda. */
+.importacao__entradas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--espaco); }
+.importacao__entrada { margin-top: 0; }
+.importacao__texto { min-height: 9rem; resize: vertical; font: inherit; }
+.importacao__motivo:empty, .importacao__andamento:empty { display: none; }
+.importacao__item { display: block; }
+.importacao__marca { display: inline-flex; align-items: center; gap: 8px; min-height: var(--toque); font-weight: 600; }
+.importacao__marca input { width: 24px; height: 24px; }
+.importacao__campos { margin-top: 8px; }
+.importacao__observacoes { display: grid; gap: 4px; }
+.importacao__item > .mensagem-erro { margin: 8px 0 0; }
+
 /* Tabela de números, dos relatórios e do caixa: o rótulo à esquerda, os valores à direita com
    algarismos de largura igual, para as colunas se lerem de cima a baixo. A palavra nunca quebra no
    meio; só o NSU, que não tem espaço. */

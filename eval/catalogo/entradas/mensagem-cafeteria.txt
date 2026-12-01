@@ -1,0 +1,18 @@
+Bom dia! Segue a lista de preços da Cafeteria Aurora pra cadastrar:
+
+CAFÉS
+Café coado - 5,50
+Expresso - 6,00
+Cappuccino - 9,90
+Café com leite - 7,00
+
+SALGADOS
+Pão de queijo (un) - 4,00
+Coxinha - 7,50
+Esfirra de carne - 6,50
+
+DOCES
+Bolo de cenoura (fatia) - 8,00
+Brigadeiro - 3,50
+
+Bebidas: suco de laranja 300ml 9,00 / água sem gás 3,00 / refrigerante lata 6,00

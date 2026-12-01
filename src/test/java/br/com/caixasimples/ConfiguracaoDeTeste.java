@@ -8,6 +8,7 @@ import br.com.caixasimples.contas.internal.ContaRepository;
 import br.com.caixasimples.contas.internal.CredencialRepository;
 import br.com.caixasimples.contas.internal.UsuarioRepository;
 import br.com.caixasimples.contas.internal.VerificadorDeSenhaVazada;
+import br.com.caixasimples.importacao.ModeloDeLinguagemDeTeste;
 import br.com.caixasimples.shared.RegistroDeRemocoes;
 import br.com.caixasimples.vendas.CriadorDeVendaDeTeste;
 import br.com.caixasimples.vendas.internal.VendaRepository;
@@ -42,6 +43,17 @@ public class ConfiguracaoDeTeste {
     @Primary
     RegistroDeRemocoes registroDeRemocoes() {
         return new RegistroDeRemocoesDeTeste();
+    }
+
+    /**
+     * O modelo de linguagem falso, ligado, no lugar do provedor configurado, que nos testes fica
+     * desligado: a suíte não chama modelo de verdade. Os adaptadores reais têm testes de unidade sem
+     * rede.
+     */
+    @Bean
+    @Primary
+    ModeloDeLinguagemDeTeste modeloDeLinguagemDeTeste() {
+        return new ModeloDeLinguagemDeTeste();
     }
 
     /**

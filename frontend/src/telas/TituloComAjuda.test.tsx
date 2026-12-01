@@ -5,7 +5,7 @@ import { TituloComAjuda } from './TituloComAjuda'
 
 describe('ajuda por tela', () => {
   it('cada tela tem de uma a três linhas, e nenhuma linha vazia', () => {
-    expect(Object.keys(AJUDA)).toHaveLength(12)
+    expect(Object.keys(AJUDA)).toHaveLength(13)
     for (const [tela, linhas] of Object.entries(AJUDA)) {
       expect(linhas.length, tela).toBeGreaterThan(0)
       expect(linhas.length, tela).toBeLessThanOrEqual(3)

@@ -14,6 +14,7 @@ import br.com.caixasimples.caixa.application.SessaoCaixaService;
 import br.com.caixasimples.contas.CriadorDeContaDeTeste.ContaCriada;
 import br.com.caixasimples.contas.application.PlanoService;
 import br.com.caixasimples.contas.application.TermosDeUsoService;
+import br.com.caixasimples.importacao.application.LeituraDoCatalogoService;
 import br.com.caixasimples.pagamentos.FormaPagamento;
 import br.com.caixasimples.pagamentos.domain.SolicitacaoPagamento;
 import br.com.caixasimples.shared.Money;
@@ -45,7 +46,7 @@ class EncerramentoDaContaSqlTest extends TesteDeIntegracao {
     private static final List<String> TABELAS_DA_CONTA = List.of("usuario", "credencial",
             "cliente", "produto", "sessao_caixa", "movimento_caixa", "venda", "item_venda",
             "pagamento", "recebimento", "movimento_estoque", "operacao_sincronizada",
-            "pedido_de_plano", "aceite_dos_termos");
+            "pedido_de_plano", "aceite_dos_termos", "uso_do_modelo");
 
     @Autowired CriadorDeContaDeTeste criador;
     @Autowired ClienteService clientes;
@@ -58,6 +59,19 @@ class EncerramentoDaContaSqlTest extends TesteDeIntegracao {
     @Autowired SincronizacaoService sincronizacao;
     @Autowired ObjectMapper json;
     @Autowired EventSerializer serializador;
+    @Autowired LeituraDoCatalogoService leitura;
+
+    /**
+     * A lista acima é escrita à mão, e uma tabela nova fora dela passaria por este ensaio sem linha e
+     * sem conferência. Toda tabela do banco com a coluna da Conta tem de estar nela.
+     */
+    @Test
+    void listaTemTodaTabelaComAColunaDaConta() {
+        List<String> comAColuna = banco.queryForList("SELECT table_name FROM information_schema.columns"
+                + " WHERE table_schema = 'public' AND column_name = 'conta_id'", String.class);
+
+        assertThat(TABELAS_DA_CONTA).containsExactlyInAnyOrderElementsOf(comAColuna);
+    }
 
     @Test
     void encerraUmaContaSemApagarAOutra() throws Exception {
@@ -165,7 +179,7 @@ class EncerramentoDaContaSqlTest extends TesteDeIntegracao {
      * operação as grava. Usuário e credencial vêm da criação da Conta; a Venda fiada, concluída com
      * o estoque ligado, dá o item, a parcela e a baixa do produto; o recebimento em dinheiro dá o
      * movimento do caixa; o cliente criado pelo lote dá o registro da operação; e o administrador
-     * pede o plano e aceita os termos.
+     * pede o plano, aceita os termos e lê um catálogo colado.
      */
     private void darUmaLinhaEmCadaTabela(ContaCriada conta) {
         criador.habilitarEstoque(conta.contaId());
@@ -189,6 +203,8 @@ class EncerramentoDaContaSqlTest extends TesteDeIntegracao {
             planos.pedir(Plano.COMPLETO);
             // O aceite também aponta para o usuário.
             termos.aceitar(TermosDeUsoService.VERSAO_VIGENTE);
+            // Uma leitura do catálogo, pelo modelo falso da suíte, dá o registro de uso.
+            leitura.lerTexto("Café 10,00");
         });
     }
 

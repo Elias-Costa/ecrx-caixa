@@ -16,6 +16,7 @@ import { TelaDeRelatorios } from './telas/TelaDeRelatorios'
 import { TelaDeUsuarios } from './telas/TelaDeUsuarios'
 import { TelaDeConfiguracao } from './telas/TelaDeConfiguracao'
 import { TelaDoPlano } from './telas/TelaDoPlano'
+import { TelaDeImportacao } from './telas/TelaDeImportacao'
 import { TelaDeEstoque } from './telas/TelaDeEstoque'
 import { TelaDeFiado } from './telas/TelaDeFiado'
 import { TelaDeSincronizacao } from './telas/TelaDeSincronizacao'
@@ -55,6 +56,7 @@ export function App() {
             <Route path="usuarios" element={<Pagina titulo="Usuários"><TelaDeUsuarios /></Pagina>} />
             <Route path="configuracao" element={<Pagina titulo="Configuração"><TelaDeConfiguracao /></Pagina>} />
             <Route path="plano" element={<Pagina titulo="Plano"><TelaDoPlano /></Pagina>} />
+            <Route path="produtos/importar" element={<Pagina titulo="Cadastrar por foto ou texto"><TelaDeImportacao /></Pagina>} />
           </Route>
 
           <Route element={<ExigeAdmin recurso="RELATORIOS" />}>

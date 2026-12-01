@@ -23,6 +23,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
@@ -152,6 +153,10 @@ class TratamentoDeErrosHttp extends ResponseEntityExceptionHandler {
         }
         if (excecao instanceof HttpMessageNotReadableException) {
             return "Não foi possível ler o pedido; confira o que foi enviado.";
+        }
+        if (excecao instanceof MaxUploadSizeExceededException) {
+            // O limite do multipart é o mesmo do corpo, e a recusa diz o mesmo que a do filtro.
+            return LimiteDoCorpoFilter.recusa(LimiteDoCorpoFilter.LIMITE_PADRAO).getDetail();
         }
         return switch (status.value()) {
             case 400 -> "Falta um dado no pedido, ou ele veio num formato que o sistema não entende.";

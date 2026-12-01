@@ -124,6 +124,10 @@ As capturas são de uma conta de demonstração, com dados fictícios.
   parciais e comprovante de cada um (RF33).
 - **Cadastro.** Produtos e serviços com atributos que variam por tipo de negócio, clientes, e um
   catálogo sugerido copiado no primeiro acesso.
+- **Cadastro por foto ou texto.** Um modelo de linguagem lê a foto do cardápio ou do quadro de
+  preços, ou a lista colada, e devolve um rascunho que o administrador revisa antes de cadastrar; o
+  modelo não grava nada, e nem a foto nem o texto ficam guardados. Desligado no servidor publicado
+  até a escolha de um provedor que processe no Brasil.
 - **Estoque, opcional por Conta.** Baixa pela venda, devolução no cancelamento, entrada de
   mercadoria, ajuste com motivo, mínimo por produto e alerta de estoque baixo.
 - **Relatórios.** Faturamento, mais vendidos, fluxo de caixa da gaveta, conferências do cartão e do
@@ -169,7 +173,7 @@ Mais atalhos, por tema, no [guia de leitura do código](ARQUITETURA.md#guia-de-l
 
 ## Arquitetura
 
-**Monolito modular, não microsserviços.** Nove módulos, cada um um Bounded Context do DDD e um
+**Monolito modular, não microsserviços.** Dez módulos, cada um um Bounded Context do DDD e um
 pacote direto abaixo de `br.com.caixasimples`; o pacote e o artefato do Maven guardam o nome de
 trabalho do projeto, Caixa Simples. O Spring Modulith verifica as fronteiras em teste: quebrar a
 fronteira quebra o build.
@@ -184,6 +188,7 @@ fronteira quebra o build.
 | `estoque` | A política do estoque: decide a baixa, a devolução, o ajuste e o alerta, e pede ao cadastro |
 | `relatorios` | Consultas só de leitura e o resumo do caixa por e-mail |
 | `sincronizacao` | Recebe o lote de gestos feitos sem rede e aplica cada um uma vez, pelo módulo dono |
+| `importacao` | Lê o catálogo de uma foto ou de um texto por um modelo de linguagem e devolve o rascunho, com o teto de envios por dia |
 | `shared` | Dinheiro, a conta e o usuário em operação, o tratamento de erro e a entrega do aplicativo |
 
 Um módulo nunca importa de `internal/` de outro. Efeito colateral entre módulos é Domain Event, e
@@ -209,6 +214,7 @@ flowchart TB
     sincronizacao -->|AplicadorDeOperacoes| vendas
     sincronizacao -->|AplicadorDeOperacoes| caixa
     sincronizacao -->|AplicadorDeOperacoes| cadastro
+    importacao --> contas
 ```
 
 **Eventos**, de quem publica para quem ouve. Os ouvintes rodam na transação de quem publica, e por
@@ -245,7 +251,8 @@ Padrões em uso, cada um porque havia o problema que ele resolve:
 
 - **Repository** só para raiz de agregado: membro entra e sai pela raiz.
 - **Strategy** por forma de pagamento, resolvido por mapa e sem `switch`.
-- **Adapter** de Pix atrás de `PixGateway`, um por provedor, escolhido pela configuração da Conta.
+- **Adapter** de Pix atrás de `PixGateway`, um por provedor, escolhido pela configuração da Conta, e
+  de modelo de linguagem atrás de `ModeloDeLinguagem`, um por provedor, sem framework de IA.
 - **Value object** para dinheiro, com o arredondamento visível em quem o chama.
 - **Domain Events** síncronos entre venda, caixa e estoque, e **outbox** para o e-mail.
 - **Dependency inversion** entre módulos onde uma pergunta e um evento cruzariam em sentidos opostos.
@@ -381,6 +388,7 @@ O desenho completo está em [ARQUITETURA.md](ARQUITETURA.md#implantação), e o 
 | Segurança | Spring Security e OAuth2 Resource Server, sem biblioteca de JWT de terceiro |
 | Build | Maven, via wrapper versionado, que confere o checksum da distribuição |
 | E-mail | Amazon SES no Brasil, pela API do SDK da AWS, por HTTPS |
+| Modelo de linguagem | Chamado direto, sem framework de IA: o Ollama local no desenvolvimento e o Amazon Bedrock em São Paulo, pelo SDK da AWS, com a saída estruturada por JSON Schema |
 | Testes | JUnit 5, AssertJ e Testcontainers; Vitest no front-end |
 | Frontend | PWA em React 19, Vite 8 e TypeScript, com React Router, service worker gerado por Workbox, IndexedDB via `idb` e leitura de código de barras pela câmera com o ZXing em WebAssembly (`barcode-detector`); empacotado no jar pelo Maven, com o Node fixado no `pom.xml` |
 | Infraestrutura | Docker Compose numa VPS com AlmaLinux 9 e o proxy Caddy; GitHub Actions com Trivy e Dependabot; cópia cifrada com age, enviada pelo rclone ao S3 da AWS no Brasil |
@@ -400,6 +408,8 @@ Dockerfile                  imagem do jar único, com a API e o aplicativo
 ├── workflows/              CI a cada push no main, a cada pull request e uma vez por semana, publicação das imagens e deploy de urgência
 ├── dependabot.yml          uma vez por mês, as versões novas das Actions e das imagens presas
 └── imagens/                as capturas desta página
+eval
+└── catalogo/               o eval da leitura do catálogo: entradas com os itens esperados e os resultados
 operacao
 ├── copia/                  cópia cifrada de hora em hora, restauração e conferência
 ├── carga/                  carga de correção contra uma instalação
@@ -419,7 +429,8 @@ src
 │   │   ├── pagamentos/     domain, application, internal
 │   │   ├── estoque/        application, web, internal
 │   │   ├── relatorios/     application, web, internal
-│   │   └── sincronizacao/  a porta que os módulos donos implementam; application, web, internal
+│   │   ├── sincronizacao/  a porta que os módulos donos implementam; application, web, internal
+│   │   └── importacao/     a porta do provedor do modelo e os adaptadores; application, web, internal
 │   └── resources
 │       └── db/migration/   migrations Flyway, imutáveis depois de publicadas
 └── test/java/br/com/caixasimples

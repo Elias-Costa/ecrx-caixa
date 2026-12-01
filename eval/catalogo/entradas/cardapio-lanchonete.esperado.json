@@ -1,0 +1,17 @@
+{
+  "descricao": "Quadro de giz de uma lanchonete, levemente torto, em duas colunas.",
+  "observacao": "O tipo segue o sistema: SERVICO é o que não se conta na prateleira, serviço ou preparado na hora; PRODUTO é o que se compra pronto e se conta. Item sem tipo é ambíguo e não entra na taxa de tipo certo.",
+  "itens": [
+    {"nome": "X-burguer", "preco": 18.0, "categoria": "Lanches", "tipo": "SERVICO"},
+    {"nome": "X-salada", "preco": 20.0, "categoria": "Lanches", "tipo": "SERVICO"},
+    {"nome": "Misto quente", "preco": 10.0, "categoria": "Lanches", "tipo": "SERVICO"},
+    {"nome": "Cachorro-quente", "preco": 12.0, "categoria": "Lanches", "tipo": "SERVICO"},
+    {"nome": "Batata frita P", "preco": 15.0, "categoria": "Porções", "tipo": "SERVICO"},
+    {"nome": "Batata frita G", "preco": 25.0, "categoria": "Porções", "tipo": "SERVICO"},
+    {"nome": "Refrigerante lata", "preco": 6.0, "categoria": "Bebidas", "tipo": "PRODUTO"},
+    {"nome": "Suco natural", "preco": 8.0, "categoria": "Bebidas", "tipo": "SERVICO"},
+    {"nome": "Água mineral", "preco": 3.0, "categoria": "Bebidas", "tipo": "PRODUTO"},
+    {"nome": "Pudim", "preco": 8.0, "categoria": "Sobremesas"},
+    {"nome": "Açaí 300 ml", "preco": 14.0, "categoria": "Sobremesas"}
+  ]
+}
