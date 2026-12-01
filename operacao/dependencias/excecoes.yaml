@@ -122,3 +122,45 @@ vulnerabilities:
       escrevem XML o servidor do PostgreSQL, nas funções de XML do SQL, que o sistema não usa, e a
       libxslt, que só é carregada pela extensão xml2, que não é criada, e pelo xsltproc, que nada chama.
     expired_at: 2026-12-28
+
+  # As quatro imagens trazem o OpenSSL 3.5.9 do Alpine 3.24.4: a da aplicação na r1, e a da cópia, a do
+  # banco e a do proxy na r0. A correção está na 3.5.9-r2, que o Alpine publicou em 2026-12-01, e nenhuma
+  # base presa foi reconstruída com ela até esse dia: a eclipse-temurin:21-jre-alpine de 2026-11-20, a
+  # postgres:17-alpine de 2026-11-12 (a mais nova da tag, de 2026-11-18, também não) e a do Caddy 2.11.9,
+  # de 2026-11-05. A exceção sai com as bases que tragam a r2, depois de 7 dias publicadas.
+  #
+  # Conferido nas quatro imagens construídas, com readelf e nm em todo ELF: nenhum programa importa a
+  # função que cria um servidor QUIC do OpenSSL. Só o programa openssl da imagem da aplicação importa a
+  # do cliente QUIC, que o aviso não alcança, e nada o chama. Ligam a libssl o servidor e a biblioteca
+  # cliente do PostgreSQL, que usam TLS sobre TCP, o apk, o ssl_client do BusyBox, a libldap, o plugin
+  # TLS do Kerberos e a libcurl da imagem do proxy. A aplicação usa o TLS do Java, e o proxy, que é um
+  # programa em Go sem ligação com a libssl, usa o TLS e o QUIC do Go.
+  - id: CVE-2026-124709
+    purls:
+      - pkg:apk/alpine/libcrypto3@3.5.9-r0?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/libssl3@3.5.9-r0?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/libcrypto3@3.5.9-r1?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/libssl3@3.5.9-r1?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/openssl@3.5.9-r1?arch=x86_64&distro=3.24.4
+    statement: >-
+      Um servidor QUIC do OpenSSL que recusa um fluxo aberto pelo cliente guarda o estado dele até o fim
+      da conexão quando o cliente o encerra antes da recusa, e um cliente que repete isso faz a memória
+      do servidor crescer sem limite. Só o servidor QUIC do OpenSSL é afetado, e nenhum programa das
+      quatro imagens o cria: a aplicação usa o TLS do Java, o PostgreSQL usa TLS sobre TCP, e o proxy usa
+      o TLS e o QUIC do Go.
+    expired_at: 2026-12-28
+
+  # O cross-spawn 7.0.6 chega ao package-lock só pelas ferramentas do build: o gerador do service worker
+  # usa o glob, que depende do foreground-child, que depende dele. A correção está na 7.1.0, de
+  # 2026-11-28, dentro da faixa ^7.0.6 do foreground-child, e entra só no package-lock quando completar
+  # os 7 dias de espera de toda versão nova, em 2026-12-05. A exceção vence logo depois, para a
+  # atualização não esperar a revisão das outras.
+  - id: CVE-2026-137199
+    purls:
+      - pkg:npm/cross-spawn@7.0.6
+    statement: >-
+      No Windows, um argumento de fora passado pelo cmd.exe a um arquivo de lote pode escapar das aspas e
+      executar outro comando. O aviso não alcança o build: dos pacotes instalados, só o programa de linha
+      de comando do glob importa o foreground-child, e o gerador do service worker usa o glob como
+      biblioteca, sem chamar esse programa. Nenhum argumento do build vem de fora.
+    expired_at: 2026-12-08
