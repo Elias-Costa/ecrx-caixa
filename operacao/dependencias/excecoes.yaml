@@ -150,6 +150,30 @@ vulnerabilities:
       o TLS e o QUIC do Go.
     expired_at: 2026-12-28
 
+  # O mesmo OpenSSL 3.5.9 das quatro imagens tem um segundo aviso da pilha QUIC, com a correção na
+  # 3.5.10-r0, que já estava no Alpine 3.24 em 2026-12-02, quando o aviso chegou à base da ferramenta.
+  # Nenhuma base presa tinha sido reconstruída com ela até esse dia. A exceção sai com as bases que
+  # tragam a 3.5.10-r0, depois de 7 dias publicadas.
+  #
+  # Conferido de novo em 2026-12-02 nas quatro imagens construídas, com readelf e nm em todo ELF: nenhum
+  # programa importa a função que cria um servidor QUIC do OpenSSL nem as do ouvinte, e só o programa
+  # openssl da imagem da aplicação importa a do cliente QUIC. Nenhum script das imagens chama esse
+  # programa, e a aplicação roda pelo comando java, sem o ponto de entrada da imagem base.
+  - id: CVE-2026-107494
+    purls:
+      - pkg:apk/alpine/libcrypto3@3.5.9-r0?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/libssl3@3.5.9-r0?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/libcrypto3@3.5.9-r1?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/libssl3@3.5.9-r1?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/openssl@3.5.9-r1?arch=x86_64&distro=3.24.4
+    statement: >-
+      Um par QUIC malicioso faz a pilha QUIC do OpenSSL enfileirar sem limite os quadros que aposentam
+      identificadores de conexão, até faltar memória. Só a pilha QUIC é afetada, e nenhum programa das
+      quatro imagens a usa: a aplicação usa o TLS do Java, o PostgreSQL usa TLS sobre TCP, e o proxy usa o
+      TLS e o QUIC do Go. O programa openssl da imagem da aplicação é o único que poderia abrir uma
+      conexão QUIC, como cliente, e nada o chama.
+    expired_at: 2026-12-28
+
   # O cross-spawn 7.0.6 chega ao package-lock só pelas ferramentas do build: o gerador do service worker
   # usa o glob, que depende do foreground-child, que depende dele. A correção está na 7.1.0, de
   # 2026-11-28, dentro da faixa ^7.0.6 do foreground-child, e entra só no package-lock quando completar
