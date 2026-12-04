@@ -1,6 +1,7 @@
 {
   "descricao": "Quantidades por extenso e no plural.",
   "catalogo": "lanchonete",
+  "tipo": "por-extenso",
   "itens": [
     {
       "nome": "Pão de queijo",

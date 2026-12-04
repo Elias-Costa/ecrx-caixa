@@ -1,6 +1,7 @@
 {
   "descricao": "Abreviação e observação de preparo, que fica só no trecho.",
   "catalogo": "lanchonete",
+  "tipo": "abreviacao",
   "itens": [
     {
       "nome": "X-Tudo",

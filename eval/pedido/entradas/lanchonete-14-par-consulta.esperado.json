@@ -1,0 +1,6 @@
+{
+  "descricao": "A consulta do par: pergunta o preço dos mesmos itens da encomenda, sem encomendar.",
+  "catalogo": "lanchonete",
+  "tipo": "consulta",
+  "encomenda": "lanchonete-13-par-encomenda"
+}

@@ -1,6 +1,7 @@
 {
   "descricao": "Frios e fruta a quilo, em gramas e em quilo.",
   "catalogo": "mercearia",
+  "tipo": "quilo-e-grama",
   "itens": [
     {
       "nome": "Queijo minas",

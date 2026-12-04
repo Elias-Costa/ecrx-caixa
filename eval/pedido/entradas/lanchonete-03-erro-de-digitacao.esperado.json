@@ -1,6 +1,7 @@
 {
   "descricao": "Erro de digitação em cada item.",
   "catalogo": "lanchonete",
+  "tipo": "erro-de-digitacao",
   "itens": [
     {
       "nome": "Hambúrguer artesanal",

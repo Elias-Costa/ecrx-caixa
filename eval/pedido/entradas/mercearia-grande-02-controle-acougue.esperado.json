@@ -1,0 +1,23 @@
+{
+  "descricao": "Controle no catálogo grande: açougue em quilo e em grama e a compra do mês, com o texto comum.",
+  "catalogo": "mercearia-grande",
+  "tipo": "quilo-e-grama",
+  "itens": [
+    {
+      "nome": "Alcatra",
+      "quantidade": 1
+    },
+    {
+      "nome": "Linguiça toscana",
+      "quantidade": 0.5
+    },
+    {
+      "nome": "Arroz tipo 1 5 kg",
+      "quantidade": 1
+    },
+    {
+      "nome": "Óleo de soja 900 ml",
+      "quantidade": 2
+    }
+  ]
+}

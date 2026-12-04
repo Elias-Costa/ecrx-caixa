@@ -1,6 +1,7 @@
 {
   "descricao": "Pedido de empresa, com e-mail, endereço e telefone fixo.",
   "catalogo": "lanchonete",
+  "tipo": "simples",
   "itens": [
     {
       "nome": "Marmitex P",

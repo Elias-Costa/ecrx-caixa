@@ -1,6 +1,7 @@
 {
   "descricao": "Carne em meio quilo, frango em quilo com vírgula e tomate em gramas.",
   "catalogo": "mercearia",
+  "tipo": "quilo-e-grama",
   "itens": [
     {
       "nome": "Carne moída",

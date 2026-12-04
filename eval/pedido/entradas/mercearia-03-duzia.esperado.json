@@ -1,6 +1,7 @@
 {
   "descricao": "O ovo por dúzia e o pão por unidade, pedido em meia dúzia.",
   "catalogo": "mercearia",
+  "tipo": "duzia",
   "itens": [
     {
       "nome": "Ovo branco",

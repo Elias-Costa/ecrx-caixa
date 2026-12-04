@@ -1,0 +1,19 @@
+{
+  "descricao": "Erro de digitação nas três primeiras letras de cada item, com unidade e quilo.",
+  "catalogo": "mercearia-grande",
+  "tipo": "erro-de-digitacao",
+  "itens": [
+    {
+      "nome": "Esponja de louça",
+      "quantidade": 2
+    },
+    {
+      "nome": "Quiabo",
+      "quantidade": 1
+    },
+    {
+      "nome": "Jiló",
+      "quantidade": 0.5
+    }
+  ]
+}
