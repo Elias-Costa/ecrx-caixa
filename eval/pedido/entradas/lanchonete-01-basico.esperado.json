@@ -1,0 +1,14 @@
+{
+  "descricao": "O pedido curto de todo dia, com o nome e o telefone no fim.",
+  "catalogo": "lanchonete",
+  "itens": [
+    {
+      "nome": "X-Bacon",
+      "quantidade": 2
+    },
+    {
+      "nome": "Coca-Cola lata",
+      "quantidade": 1
+    }
+  ]
+}

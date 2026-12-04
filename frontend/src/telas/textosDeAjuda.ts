@@ -23,6 +23,11 @@ export const AJUDA = {
     'Confira cada item antes de cadastrar: os que vêm com aviso precisam da sua atenção.',
     'A foto e o texto não ficam guardados, e a leitura precisa de internet.',
   ],
+  pedido: [
+    'Cole o pedido como chegou, pelo WhatsApp ou por mensagem: a leitura propõe os itens do catálogo e as quantidades.',
+    'Confira cada item antes de criar a comanda; o que não foi achado você lança pela busca do Vender.',
+    'O texto do pedido não fica guardado, e a leitura precisa de internet; a comanda criada funciona também sem ela.',
+  ],
   clientes: [
     'O cliente é obrigatório no fiado e opcional nas outras vendas.',
     'Inativar tira o cliente das buscas, e reativar o devolve.',

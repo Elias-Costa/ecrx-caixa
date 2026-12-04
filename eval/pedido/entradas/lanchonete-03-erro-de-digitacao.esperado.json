@@ -1,0 +1,18 @@
+{
+  "descricao": "Erro de digitação em cada item.",
+  "catalogo": "lanchonete",
+  "itens": [
+    {
+      "nome": "Hambúrguer artesanal",
+      "quantidade": 1
+    },
+    {
+      "nome": "Batata frita G",
+      "quantidade": 1
+    },
+    {
+      "nome": "Suco de maracujá 500 ml",
+      "quantidade": 1
+    }
+  ]
+}

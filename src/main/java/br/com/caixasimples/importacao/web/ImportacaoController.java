@@ -1,7 +1,7 @@
 package br.com.caixasimples.importacao.web;
 
+import br.com.caixasimples.ia.application.UsoDoModeloService.UsoDeHoje;
 import br.com.caixasimples.importacao.application.LeituraDoCatalogoService;
-import br.com.caixasimples.importacao.application.LeituraDoCatalogoService.UsoDeHoje;
 import br.com.caixasimples.importacao.application.ValidacaoDoRascunho.Rascunho;
 import java.io.IOException;
 import org.springframework.http.MediaType;

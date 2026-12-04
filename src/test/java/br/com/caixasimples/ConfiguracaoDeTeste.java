@@ -8,7 +8,7 @@ import br.com.caixasimples.contas.internal.ContaRepository;
 import br.com.caixasimples.contas.internal.CredencialRepository;
 import br.com.caixasimples.contas.internal.UsuarioRepository;
 import br.com.caixasimples.contas.internal.VerificadorDeSenhaVazada;
-import br.com.caixasimples.importacao.ModeloDeLinguagemDeTeste;
+import br.com.caixasimples.ia.ModeloDeLinguagemDeTeste;
 import br.com.caixasimples.shared.RegistroDeRemocoes;
 import br.com.caixasimples.vendas.CriadorDeVendaDeTeste;
 import br.com.caixasimples.vendas.internal.VendaRepository;

@@ -76,6 +76,19 @@ function abrir(caminho: string, identidade: Identidade = ana) {
 
 const faixa = () => screen.findByText(/feita sem rede/)
 
+/**
+ * A montagem do Shell dispara uma rodada de envio que não chega ao fetch, porque nenhum gesto está na fila: ela
+ * termina sozinha, depois de algumas leituras do IndexedDB simulado. Desmontado o Shell antes disso, o fim dela
+ * fica para depois do teste; no último do arquivo, para depois de o Vitest desmontar o jsdom, e o setEnviando do
+ * fim da rodada, já sem window, vira uma rejeição solta que reprova a suíte com todos os testes verdes.
+ * O cabeçalho diz Enviando até o fim da rodada. A volta pela fila de tarefas desenha esse aviso quando a rodada
+ * já começou e a tela ainda não foi desenhada de novo, para a espera não passar antes de ele aparecer.
+ */
+async function semRodadaEmCurso() {
+  await new Promise((fim) => setTimeout(fim))
+  await waitFor(() => expect(within(screen.getByRole('banner')).queryByText('Enviando')).not.toBeInTheDocument())
+}
+
 beforeEach(async () => {
   await deleteDB('ecrx-caixa-offline')
   gravarToken(tokenComExpiracao(new Date(Date.now() + 60 * 60 * 1000)))
@@ -86,7 +99,9 @@ beforeEach(async () => {
   registrarResposta()
 })
 
-afterEach(() => {
+afterEach(async () => {
+  // Antes de devolver os simulados: o fim da rodada relê a lista da Conta.
+  await semRodadaEmCurso()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
@@ -101,6 +116,7 @@ describe('a faixa da venda recusada', () => {
     expect(texto).toContain('Esta venda já está cancelada e não aceita mais alteração.')
     expect(texto).not.toContain('parou no passo anterior')
     expect(texto).toContain('O dinheiro dela, R$ 12,40, está na gaveta e fora do saldo esperado: avise o administrador.')
+    await semRodadaEmCurso()
     noPdv.unmount()
 
     abrir('/caixa')

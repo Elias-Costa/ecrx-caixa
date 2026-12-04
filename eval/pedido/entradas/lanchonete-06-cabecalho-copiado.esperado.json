@@ -1,0 +1,18 @@
+{
+  "descricao": "Mensagens copiadas do aplicativo, com a hora, o nome e o telefone no cabeçalho de cada uma.",
+  "catalogo": "lanchonete",
+  "itens": [
+    {
+      "nome": "Esfiha de carne",
+      "quantidade": 3
+    },
+    {
+      "nome": "Esfiha de queijo",
+      "quantidade": 2
+    },
+    {
+      "nome": "Guaraná lata",
+      "quantidade": 1
+    }
+  ]
+}

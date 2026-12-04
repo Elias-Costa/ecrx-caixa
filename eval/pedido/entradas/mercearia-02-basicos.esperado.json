@@ -1,0 +1,22 @@
+{
+  "descricao": "A compra do mês, com o tamanho no nome do item.",
+  "catalogo": "mercearia",
+  "itens": [
+    {
+      "nome": "Arroz tipo 1 5 kg",
+      "quantidade": 2
+    },
+    {
+      "nome": "Feijão carioca 1 kg",
+      "quantidade": 3
+    },
+    {
+      "nome": "Óleo de soja 900 ml",
+      "quantidade": 1
+    },
+    {
+      "nome": "Leite integral 1 litro",
+      "quantidade": 2
+    }
+  ]
+}

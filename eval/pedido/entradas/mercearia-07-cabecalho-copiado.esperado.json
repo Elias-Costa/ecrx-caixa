@@ -1,0 +1,22 @@
+{
+  "descricao": "Mensagens copiadas com o telefone no cabeçalho e um recado no meio.",
+  "catalogo": "mercearia",
+  "itens": [
+    {
+      "nome": "Açúcar cristal 1 kg",
+      "quantidade": 2
+    },
+    {
+      "nome": "Sal refinado 1 kg",
+      "quantidade": 1
+    },
+    {
+      "nome": "Sabonete 90 g",
+      "quantidade": 4
+    },
+    {
+      "nome": "Papel higiênico 12 rolos",
+      "quantidade": 1
+    }
+  ]
+}

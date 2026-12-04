@@ -17,6 +17,7 @@ import { TelaDeUsuarios } from './telas/TelaDeUsuarios'
 import { TelaDeConfiguracao } from './telas/TelaDeConfiguracao'
 import { TelaDoPlano } from './telas/TelaDoPlano'
 import { TelaDeImportacao } from './telas/TelaDeImportacao'
+import { TelaDoPedido } from './telas/TelaDoPedido'
 import { TelaDeEstoque } from './telas/TelaDeEstoque'
 import { TelaDeFiado } from './telas/TelaDeFiado'
 import { TelaDeSincronizacao } from './telas/TelaDeSincronizacao'
@@ -44,6 +45,7 @@ export function App() {
         <Route element={<Shell />}>
           <Route index element={<Pagina><Inicio /></Pagina>} />
           <Route path="vender" element={<Pagina titulo="Vender"><TelaDeVenda /></Pagina>} />
+          <Route path="vender/pedido" element={<Pagina titulo="Ler pedido colado"><TelaDoPedido /></Pagina>} />
           <Route path="caixa" element={<Pagina titulo="Caixa"><TelaDeCaixa /></Pagina>} />
           <Route path="produtos" element={<Pagina titulo="Produtos"><TelaDeProdutos /></Pagina>} />
           <Route path="clientes" element={<Pagina titulo="Clientes"><TelaDeClientes /></Pagina>} />

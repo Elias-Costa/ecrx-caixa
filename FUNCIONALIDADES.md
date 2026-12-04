@@ -16,11 +16,12 @@ O que cada parte do sistema faz hoje, em detalhe. A visão geral e as telas est�
 ## Visão geral
 
 O núcleo transacional é construído módulo a módulo, e cada um fecha com a suíte verde antes do
-próximo começar. Os dez módulos estão declarados e têm suas fronteiras verificadas desde o primeiro
-dia; nove já têm código de negócio dentro. O aplicativo, um PWA em `frontend/`, tem login, sessão no
+próximo começar. Os doze módulos estão declarados e têm suas fronteiras verificadas desde o primeiro
+dia; onze já têm código de negócio dentro, e o décimo segundo, `ia`, é a base dos dois que leem por
+um modelo de linguagem. O aplicativo, um PWA em `frontend/`, tem login, sessão no
 dispositivo, navegação por perfil e abertura sem rede. As telas de produto, cliente, caixa, Venda,
-relatórios, usuários, configuração, estoque, sincronização, plano e cadastro por foto ou texto já
-operam sobre a API.
+relatórios, usuários, configuração, estoque, sincronização, plano, cadastro por foto ou texto e
+leitura do pedido colado já operam sobre a API.
 
 ## Por módulo
 
@@ -321,6 +322,36 @@ resposta fora do formato, não toca venda, caixa nem produto, e a tela diz que n
 O registro de uso guarda por Conta só o metadado de cada chamada: modelo, resultado, quantidade de
 itens, tokens, custo e latência.
 
+### `pedidos`
+
+**Estado:** Implementado com o modelo local; desligado no servidor publicado, como o cadastro por
+foto, até a escolha de um provedor que processe no Brasil e a versão dos termos e do aviso de
+privacidade que diga para onde o pedido vai.
+
+O operador ou o administrador cola o pedido como chegou por mensagem, de até 2 mil caracteres, e o
+aparelho manda junto o nome e a unidade de até 300 itens ativos do catálogo; com mais, vão primeiro
+os itens com uma palavra parecida com uma do pedido, pelas três primeiras letras, sem acento nem
+maiúscula, e depois os outros, em ordem alfabética. O servidor tira do texto o telefone e o e-mail
+antes de mandá-lo ao modelo, que devolve até 50 itens do catálogo, apontados pela posição na lista,
+com a quantidade na unidade do item, como 0,3 para 300 g de um item vendido por quilo, e o trecho do
+pedido que deu cada um; e até 50 não achados, com o trecho, como o sabor ou o tamanho que o catálogo
+não tem. A quantidade que fura a regra do item da venda, como a fração num item vendido por unidade,
+vem vazia e com a frase da venda. O modelo não cria nada, e nem o texto, nem os itens lidos, nem quem
+pediu ficam guardados.
+
+Cada Conta faz até 50 leituras de pedido por dia do balcão, à parte dos 20 envios do cadastro por
+foto; a quinquagésima primeira é recusada com o dia em que a leitura volta. Toda chamada que chega ao
+modelo conta, com rascunho ou com falha, e a recusa antes dele não conta. A Conta só leitura não lê
+pedido. A falha do modelo não toca venda nem caixa.
+
+### `ia`
+
+**Estado:** Implementado.
+
+A base das duas leituras: a porta do provedor do modelo de linguagem, com o modelo local no
+desenvolvimento e o Bedrock em São Paulo para quando a leitura for ligada, o registro de uso por
+Conta e o teto de envios por dia de cada recurso. Um provedor e um modelo servem às duas leituras.
+
 ## Sem internet
 
 ### Fila e cópias no aparelho
@@ -345,6 +376,8 @@ mão e, pelo administrador, em fiado de Cliente conhecido no dispositivo; o Pix 
 fora, porque a cobrança depende do provedor. Antes de gravar cada gesto, o dispositivo confere as
 mesmas regras da raiz da Venda, guarda o preço visto e o instante do balcão, soma o dinheiro ao
 esperado do caixa e mostra a Venda como pendente de sincronização, com um comprovante que diz isso.
+A comanda do pedido colado, lido com rede, também nasce sem ela, pelos mesmos gestos; a leitura em si
+precisa de rede, e o texto do pedido não fica guardado no aparelho.
 
 ### Envio da fila
 
@@ -501,7 +534,22 @@ no formato da busca. A comanda admite pagamento dividido, e o total, o que falta
 concluir ficam num rodapé preso ao fim da tela. Com desconto da venda, a soma dos itens e o desconto
 aparecem logo abaixo dos itens, como no comprovante. A lista das vendas do caixa mostra as dez mais
 recentes, com a hora e as formas de pagamento, e a venda que ficou aberta no caixa é avisada na
-comanda, com o valor, a hora e um botão para retomá-la. No celular, a tela de venda deixa no menu só
+comanda, com o valor, a hora e um botão para retomá-la.
+
+Com a leitura do pedido ligada no servidor e o caixa da pessoa aberto, Vendas deste caixa começa por
+Ler pedido colado, que abre a tela da leitura; sem rede, o botão fica desligado e diz que a leitura
+volta com a internet. A tela mostra quantas leituras restam no dia, o andamento, que pode levar até
+dois minutos, e um botão para desistir; sem caixa aberto, ela manda abrir o caixa. Na conferência,
+cada item lido aparece com o nome e o preço do catálogo, a quantidade editável na unidade dele, o
+trecho do pedido e o subtotal; o item sem pendência vem marcado para incluir, e o que tem pendência só
+se marca depois de corrigido, pela mesma regra da quantidade do PDV. Os não achados ficam numa lista
+à parte, só para ler, e são lançados depois pela busca; o catálogo cortado e o pedido que chegou ao
+máximo de itens também são avisados. Criar comanda abre uma venda nova no caixa e lança os itens
+marcados pelos gestos de sempre, com o preço do catálogo, e a venda que estava na tela não muda. A
+comanda é de quem leu e volta na lista do caixa, para retomar; criada sem rede depois da leitura, ela
+fica guardada no aparelho até a sincronização. Se a criação parar no meio, Continuar a criação lança
+só o que falta, sem repetir o item já lançado. Enquanto a conferência está na tela, o aplicativo não
+oferece a versão nova, que a apagaria. No celular, a tela de venda deixa no menu só
 a venda e o Mais, para a busca ficar no alto da tela. O troco aparece em destaque, com uma prévia
 enquanto se digita o valor recebido e botões das notas mais comuns que o preenchem. Uma venda
 simples em dinheiro fecha em até seis toques. Cancelar a venda e fechar o caixa, que não se

@@ -1,0 +1,14 @@
+{
+  "descricao": "Pedido de empresa, com e-mail, endereço e telefone fixo.",
+  "catalogo": "lanchonete",
+  "itens": [
+    {
+      "nome": "Marmitex P",
+      "quantidade": 5
+    },
+    {
+      "nome": "Refrigerante lata",
+      "quantidade": 5
+    }
+  ]
+}

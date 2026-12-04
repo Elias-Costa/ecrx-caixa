@@ -128,6 +128,10 @@ As capturas são de uma conta de demonstração, com dados fictícios.
   preços, ou a lista colada, e devolve um rascunho que o administrador revisa antes de cadastrar; o
   modelo não grava nada, e nem a foto nem o texto ficam guardados. Desligado no servidor publicado
   até a escolha de um provedor que processe no Brasil.
+- **Pedido colado.** O operador cola o pedido que chegou por mensagem, e um modelo de linguagem
+  propõe os itens do catálogo e as quantidades; conferidos, eles viram uma comanda aberta pelos gestos
+  de sempre da venda, também sem rede. O telefone e o e-mail saem do texto antes do envio, e nada fica
+  guardado. Desligado no servidor publicado, como o cadastro por foto.
 - **Estoque, opcional por Conta.** Baixa pela venda, devolução no cancelamento, entrada de
   mercadoria, ajuste com motivo, mínimo por produto e alerta de estoque baixo.
 - **Relatórios.** Faturamento, mais vendidos, fluxo de caixa da gaveta, conferências do cartão e do
@@ -173,7 +177,7 @@ Mais atalhos, por tema, no [guia de leitura do código](ARQUITETURA.md#guia-de-l
 
 ## Arquitetura
 
-**Monolito modular, não microsserviços.** Dez módulos, cada um um Bounded Context do DDD e um
+**Monolito modular, não microsserviços.** Doze módulos, cada um um Bounded Context do DDD e um
 pacote direto abaixo de `br.com.caixasimples`; o pacote e o artefato do Maven guardam o nome de
 trabalho do projeto, Caixa Simples. O Spring Modulith verifica as fronteiras em teste: quebrar a
 fronteira quebra o build.
@@ -188,7 +192,9 @@ fronteira quebra o build.
 | `estoque` | A política do estoque: decide a baixa, a devolução, o ajuste e o alerta, e pede ao cadastro |
 | `relatorios` | Consultas só de leitura e o resumo do caixa por e-mail |
 | `sincronizacao` | Recebe o lote de gestos feitos sem rede e aplica cada um uma vez, pelo módulo dono |
-| `importacao` | Lê o catálogo de uma foto ou de um texto por um modelo de linguagem e devolve o rascunho, com o teto de envios por dia |
+| `importacao` | Lê o catálogo de uma foto ou de um texto e devolve o rascunho que o administrador revisa |
+| `pedidos` | Lê o pedido colado e devolve os itens do catálogo e as quantidades, para a conferência que vira comanda |
+| `ia` | A base dos dois: a porta do modelo de linguagem, um adaptador por provedor, o registro de uso por Conta e o teto de envios por dia de cada recurso |
 | `shared` | Dinheiro, a conta e o usuário em operação, o tratamento de erro e a entrega do aplicativo |
 
 Um módulo nunca importa de `internal/` de outro. Efeito colateral entre módulos é Domain Event, e
@@ -215,6 +221,9 @@ flowchart TB
     sincronizacao -->|AplicadorDeOperacoes| caixa
     sincronizacao -->|AplicadorDeOperacoes| cadastro
     importacao --> contas
+    importacao --> ia
+    pedidos --> contas
+    pedidos --> ia
 ```
 
 **Eventos**, de quem publica para quem ouve. Os ouvintes rodam na transação de quem publica, e por
@@ -409,7 +418,8 @@ Dockerfile                  imagem do jar único, com a API e o aplicativo
 ├── dependabot.yml          uma vez por mês, as versões novas das Actions e das imagens presas
 └── imagens/                as capturas desta página
 eval
-└── catalogo/               o eval da leitura do catálogo: entradas com os itens esperados e os resultados
+├── catalogo/               o eval da leitura do catálogo: entradas com os itens esperados e os resultados
+└── pedido/                 o eval da leitura do pedido: catálogos, mensagens inventadas com os itens esperados e os resultados
 operacao
 ├── copia/                  cópia cifrada de hora em hora, restauração e conferência
 ├── carga/                  carga de correção contra uma instalação
@@ -430,7 +440,9 @@ src
 │   │   ├── estoque/        application, web, internal
 │   │   ├── relatorios/     application, web, internal
 │   │   ├── sincronizacao/  a porta que os módulos donos implementam; application, web, internal
-│   │   └── importacao/     a porta do provedor do modelo e os adaptadores; application, web, internal
+│   │   ├── importacao/     a leitura do catálogo por foto ou texto; application, web
+│   │   ├── pedidos/        a leitura do pedido colado; application, web
+│   │   └── ia/             a porta do provedor do modelo, os adaptadores e o teto por recurso; application, internal
 │   └── resources
 │       └── db/migration/   migrations Flyway, imutáveis depois de publicadas
 └── test/java/br/com/caixasimples

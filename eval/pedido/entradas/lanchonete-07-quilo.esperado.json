@@ -1,0 +1,14 @@
+{
+  "descricao": "O sorvete a quilo pedido em fração, e outro item por unidade.",
+  "catalogo": "lanchonete",
+  "itens": [
+    {
+      "nome": "Sorvete a quilo",
+      "quantidade": 0.5
+    },
+    {
+      "nome": "Brigadeiro",
+      "quantidade": 2
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "descricao": "Uma ração de tamanho que o catálogo não tem.",
+  "catalogo": "mercearia",
+  "itens": [
+    {
+      "nome": "Sabão em pó 1 kg",
+      "quantidade": 2
+    },
+    {
+      "nome": "Amaciante 2 litros",
+      "quantidade": 1
+    }
+  ],
+  "naoAchados": [
+    "10kg"
+  ]
+}

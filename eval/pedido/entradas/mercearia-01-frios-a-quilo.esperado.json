@@ -1,0 +1,18 @@
+{
+  "descricao": "Frios e fruta a quilo, em gramas e em quilo.",
+  "catalogo": "mercearia",
+  "itens": [
+    {
+      "nome": "Queijo minas",
+      "quantidade": 0.3
+    },
+    {
+      "nome": "Presunto cozido",
+      "quantidade": 0.2
+    },
+    {
+      "nome": "Banana prata",
+      "quantidade": 1
+    }
+  ]
+}

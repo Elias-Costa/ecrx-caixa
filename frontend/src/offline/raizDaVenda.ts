@@ -138,7 +138,12 @@ function milesimos(quantidade: number): number {
  * inteiro exato do JavaScript; por isso a conta é feita em BigInt.
  */
 export function valorBruto(item: ItemNoDispositivo): number {
-  const milesimosDeCentavo = BigInt(item.milesimos) * BigInt(item.precoCentavos)
+  return valorBrutoEmCentavos(item.milesimos, item.precoCentavos)
+}
+
+/** A mesma conta do item, para quem mostra um valor antes de o item existir, como a conferência do pedido. */
+export function valorBrutoEmCentavos(milesimosDaQuantidade: number, precoCentavos: number): number {
+  const milesimosDeCentavo = BigInt(milesimosDaQuantidade) * BigInt(precoCentavos)
   return Number((milesimosDeCentavo + 500n) / 1000n)
 }
 

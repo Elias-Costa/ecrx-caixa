@@ -1,0 +1,14 @@
+{
+  "descricao": "O ovo por dúzia e o pão por unidade, pedido em meia dúzia.",
+  "catalogo": "mercearia",
+  "itens": [
+    {
+      "nome": "Ovo branco",
+      "quantidade": 1
+    },
+    {
+      "nome": "Pão francês",
+      "quantidade": 6
+    }
+  ]
+}
