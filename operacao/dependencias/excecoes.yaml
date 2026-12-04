@@ -174,11 +174,36 @@ vulnerabilities:
       conexão QUIC, como cliente, e nada o chama.
     expired_at: 2026-12-28
 
+  # As quatro imagens trazem o BusyBox 1.37.0-r31 do Alpine 3.24.4, e o aviso marca os três pacotes
+  # instalados que saem da mesma origem: o busybox, o busybox-binsh e o ssl_client. A correção está na
+  # 1.37.0-r32, que o Alpine publicou em 2026-12-01, e nenhuma base presa a traz: a última imagem de cada
+  # tag é anterior a ela, a eclipse-temurin:21-jre-alpine de 2026-11-20, a postgres:17-alpine de
+  # 2026-11-21 e a caddy:2.11.9-alpine de 2026-11-13. A exceção sai com as bases que tragam a r32, depois
+  # de 7 dias publicadas.
+  #
+  # Conferido em 2026-12-04 nas quatro imagens construídas: o defeito está no script de inicialização do
+  # httpd para o OpenRC, que vem no pacote busybox-extras-openrc. Nenhuma imagem tem esse pacote, nem o
+  # busybox-extras, que traz o httpd, nem o OpenRC; não existe /etc/init.d, o BusyBox instalado não tem o
+  # httpd entre os seus comandos, e nenhum arquivo com httpd no nome existe nelas.
+  - id: CVE-2026-140044
+    purls:
+      - pkg:apk/alpine/busybox@1.37.0-r31?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/busybox-binsh@1.37.0-r31?arch=x86_64&distro=3.24.4
+      - pkg:apk/alpine/ssl_client@1.37.0-r31?arch=x86_64&distro=3.24.4
+    statement: >-
+      O script de inicialização do httpd do BusyBox para o OpenRC sobe o servidor HTTP como root, com a
+      raiz do sistema de arquivos como pasta servida, e expõe pela rede o que esse processo consegue
+      abrir. O script vem no pacote busybox-extras-openrc, que nenhuma das quatro imagens instala, assim
+      como o busybox-extras, que traz o httpd, e o OpenRC. O aviso marca o busybox, o busybox-binsh e o
+      ssl_client só por saírem da mesma origem, e nenhum deles contém o script nem o httpd.
+    expired_at: 2026-12-28
+
   # O cross-spawn 7.0.6 chega ao package-lock só pelas ferramentas do build: o gerador do service worker
-  # usa o glob, que depende do foreground-child, que depende dele. A correção está na 7.1.0, de
-  # 2026-11-28, dentro da faixa ^7.0.6 do foreground-child, e entra só no package-lock quando completar
-  # os 7 dias de espera de toda versão nova, em 2026-12-05. A exceção vence logo depois, para a
-  # atualização não esperar a revisão das outras.
+  # usa o glob, que depende do foreground-child, que depende dele. A correção dos dois avisos abaixo está
+  # na 7.1.0, de 2026-11-28, dentro da faixa ^7.0.6 do foreground-child, e entra só no package-lock quando
+  # completar os 7 dias de espera de toda versão nova, em 2026-12-05; a 7.1.2, a mais nova da faixa,
+  # completa a espera em 2026-12-06. As exceções vencem logo depois, para a atualização não esperar a
+  # revisão das outras.
   - id: CVE-2026-137199
     purls:
       - pkg:npm/cross-spawn@7.0.6
@@ -187,4 +212,15 @@ vulnerabilities:
       executar outro comando. O aviso não alcança o build: dos pacotes instalados, só o programa de linha
       de comando do glob importa o foreground-child, e o gerador do service worker usa o glob como
       biblioteca, sem chamar esse programa. Nenhum argumento do build vem de fora.
+    expired_at: 2026-12-08
+
+  - id: CVE-2026-137198
+    purls:
+      - pkg:npm/cross-spawn@7.0.6
+    statement: >-
+      No Windows, barras invertidas antes de aspas num argumento de fora passado pelo cmd.exe podem fechar
+      as aspas antes da hora e transformar o resto em argumentos extras. O aviso não alcança o build: dos
+      pacotes instalados, só o programa de linha de comando do glob importa o foreground-child, e o
+      gerador do service worker usa o glob como biblioteca, sem chamar esse programa. Nenhum argumento do
+      build vem de fora.
     expired_at: 2026-12-08
