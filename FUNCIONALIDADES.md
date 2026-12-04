@@ -329,10 +329,13 @@ foto, até a escolha de um provedor que processe no Brasil e a versão dos termo
 privacidade que diga para onde o pedido vai.
 
 O operador ou o administrador cola o pedido como chegou por mensagem, de até 2 mil caracteres, e o
-aparelho manda junto o nome e a unidade de até 300 itens ativos do catálogo; com mais, vão primeiro
-os itens com uma palavra parecida com uma do pedido, pelas três primeiras letras, sem acento nem
-maiúscula, e depois os outros, em ordem alfabética. O servidor tira do texto o telefone e o e-mail
-antes de mandá-lo ao modelo, que devolve até 50 itens do catálogo, apontados pela posição na lista,
+aparelho manda junto o nome e a unidade de até 300 itens ativos do catálogo. Com mais, as palavras do
+pedido se revezam, em rodadas, na escolha dos itens parecidos com cada uma: primeiro a mesma palavra
+ou o plural, depois o mesmo começo de três letras, sem acento nem maiúscula, e por fim o mesmo começo
+pela grafia simplificada, que acha cebola em sebola e chuchu em xuxu. Assim o item do fim do alfabeto
+não perde vaga para o do começo; acabados os parecidos, o resto completa em ordem alfabética, e a
+conferência avisa que o catálogo foi cortado. O servidor tira do texto o telefone e o e-mail antes de
+mandá-lo ao modelo, que devolve até 50 itens do catálogo, apontados pela posição na lista,
 com a quantidade na unidade do item, como 0,3 para 300 g de um item vendido por quilo, e o trecho do
 pedido que deu cada um; e até 50 não achados, com o trecho, como o sabor ou o tamanho que o catálogo
 não tem. A quantidade que fura a regra do item da venda, como a fração num item vendido por unidade,

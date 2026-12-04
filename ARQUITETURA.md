@@ -891,9 +891,12 @@ custo e tempo. Ao lado do modelo, a mesma mensagem passa por uma referência sem
 que casa as palavras do pedido com o nome do item e pega o número ao lado, para mostrar em que tipo de
 pedido o modelo paga o custo e a espera. A seleção do catálogo é medida à parte da leitura: o item
 esperado que o corte deixou fora dos enviados é erro do corte, não do modelo, e uma mercearia inventada
-de uns 1.500 itens faz o corte deixar item de fora. As consultas, que perguntam sem encomendar, ficam
-fora do agregado. O agregado diz se o modelo passaria no patamar que a escolha do provedor de produção
-exige.
+de uns 1.500 itens faz o corte deixar item de fora. O corte roda no aparelho, e o eval o repete em Java;
+um arquivo de casos ao lado do corte do aplicativo é lido pelo teste dele e por um teste da suíte Java,
+para as duas cópias darem a mesma lista, na mesma ordem. O máximo do catálogo é uma propriedade do
+eval, para medir outro antes de mudá-lo no aparelho e no servidor. As consultas, que perguntam sem
+encomendar, ficam fora do agregado. O agregado diz se o modelo passaria no patamar que a escolha do
+provedor de produção exige.
 
 ## Implantação
 

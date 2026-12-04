@@ -1,0 +1,97 @@
+{
+  "descricao": "Casos do corte do catálogo do pedido, lidos pelo teste do aplicativo e pelo teste do eval, que repete o corte em Java: os dois lados têm de dar o mesmo resultado. Cada grafia prende uma troca da grafia simplificada; cada corte prende uma parte da regra, com um máximo pequeno para a lista enviada caber no caso.",
+  "grafias": [
+    {"troca": "o ç vira s antes de sair o acento, e o c restante vira k", "palavra": "Açúcar", "grafia": "asukar"},
+    {"troca": "sai o acento", "palavra": "Jiló", "grafia": "jilo"},
+    {"troca": "a maiúscula vira minúscula, também no Ç", "palavra": "MUÇARELA", "grafia": "musarela"},
+    {"troca": "o ç decomposto em c e cedilha vale o mesmo", "palavra": "Muc\u0327arela", "grafia": "musarela"},
+    {"troca": "ch vira x", "palavra": "Chuchu", "grafia": "xuxu"},
+    {"troca": "sh vira x, e y vira i", "palavra": "Shoyu", "grafia": "xoiu"},
+    {"troca": "ph vira f", "palavra": "Pharma", "grafia": "farma"},
+    {"troca": "lh vira li", "palavra": "Milho", "grafia": "milio"},
+    {"troca": "nh vira ni", "palavra": "Vinho", "grafia": "vinio"},
+    {"troca": "qu antes de e ou i vira k", "palavra": "Queijo", "grafia": "keijo"},
+    {"troca": "o qu restante vira k", "palavra": "Quarto", "grafia": "karto"},
+    {"troca": "o q sem u vira k", "palavra": "Qatar", "grafia": "katar"},
+    {"troca": "gu antes de e ou i vira g, e esse g vira j", "palavra": "Guisado", "grafia": "jisado"},
+    {"troca": "g antes de e ou i vira j", "palavra": "Gelatina", "grafia": "jelatina"},
+    {"troca": "g antes de outra letra fica", "palavra": "Goiaba", "grafia": "goiaba"},
+    {"troca": "sc antes de e ou i vira s", "palavra": "Piscina", "grafia": "pisina"},
+    {"troca": "xc antes de e ou i vira s", "palavra": "Excelente", "grafia": "eselente"},
+    {"troca": "c antes de e ou i vira s", "palavra": "Cebola", "grafia": "sebola"},
+    {"troca": "c antes de outra letra vira k", "palavra": "Coco", "grafia": "koko"},
+    {"troca": "ss vira s", "palavra": "Mussarela", "grafia": "musarela"},
+    {"troca": "z vira s", "palavra": "Azeite", "grafia": "aseite"},
+    {"troca": "y vira i", "palavra": "Yakisoba", "grafia": "iakisoba"},
+    {"troca": "w vira v", "palavra": "Kiwi", "grafia": "kivi"},
+    {"troca": "o h que sobra some", "palavra": "Hortelã", "grafia": "ortela"},
+    {"troca": "a letra repetida em seguida vira uma", "palavra": "Pizza", "grafia": "pisa"},
+    {"troca": "o dígito repetido fica", "palavra": "1000", "grafia": "1000"}
+  ],
+  "cortes": [
+    {
+      "caso": "até o máximo, vão todos em ordem alfabética, sem acento nem maiúscula, com o espaço antes da letra e o nome no empate",
+      "maximo": 6,
+      "pedido": "um abacaxi",
+      "catalogo": ["Bananada", "banana prata", "Banana da terra", "Água mineral", "Banana Prata", "Abacaxi"],
+      "enviados": ["Abacaxi", "Água mineral", "Banana da terra", "Banana Prata", "banana prata", "Bananada"],
+      "cortado": false
+    },
+    {
+      "caso": "acima do máximo, cada palavra tem a sua vez, e a do fim do alfabeto não perde para a do começo",
+      "maximo": 4,
+      "pedido": "2 arroz e 1 xampu",
+      "catalogo": ["Arroz tipo 1 1 kg", "Arroz integral 1 kg", "Arroz parboilizado 5 kg", "Arroz tipo 1 5 kg", "Xampu 350 ml", "Biscoito maisena", "Café em pó 500 g"],
+      "enviados": ["Arroz integral 1 kg", "Xampu 350 ml", "Arroz parboilizado 5 kg", "Arroz tipo 1 1 kg"],
+      "cortado": true
+    },
+    {
+      "caso": "na vez da palavra, a mesma palavra ou o plural vem antes do mesmo começo, que vem antes da mesma grafia, e o resto completa em ordem alfabética",
+      "maximo": 5,
+      "pedido": "3 cebolas",
+      "catalogo": ["Abacate", "Cebolinha", "Sebo bovino", "Cenoura", "Cebola roxa", "Cebola"],
+      "enviados": ["Cebola", "Cebola roxa", "Cebolinha", "Sebo bovino", "Abacate"],
+      "cortado": true
+    },
+    {
+      "caso": "a palavra que começa pela outra só vale como a mesma palavra quando a mais curta tem quatro letras ou mais",
+      "maximo": 2,
+      "pedido": "1 sal e 1 mant",
+      "catalogo": ["Salame", "Biscoito salgado", "Sal grosso", "Mandioca", "Manga", "Manteiga 200 g", "Abacaxi"],
+      "enviados": ["Sal grosso", "Manteiga 200 g"],
+      "cortado": true
+    },
+    {
+      "caso": "no mesmo grau, vem antes o item parecido com mais palavras do pedido",
+      "maximo": 2,
+      "pedido": "2 molho de tomate",
+      "catalogo": ["Molho de pimenta", "Molho de tomate 340 g", "Molho shoyu", "Tomate", "Extrato de tomate", "Abacaxi"],
+      "enviados": ["Molho de tomate 340 g", "Molho de pimenta"],
+      "cortado": true
+    },
+    {
+      "caso": "a palavra cujo item da rodada já entrou perde a vez, e no mesmo grau e com as mesmas palavras vale a ordem alfabética",
+      "maximo": 4,
+      "pedido": "2 molho de tomate",
+      "catalogo": ["Molho de pimenta", "Molho de tomate 340 g", "Molho shoyu", "Tomate", "Extrato de tomate", "Abacaxi"],
+      "enviados": ["Molho de tomate 340 g", "Molho de pimenta", "Extrato de tomate", "Molho shoyu"],
+      "cortado": true
+    },
+    {
+      "caso": "o erro no começo da palavra acha o item pela grafia simplificada, e a palavra sem parecido não ocupa vaga",
+      "maximo": 3,
+      "pedido": "1 kg de sebola e meio de xuxu",
+      "catalogo": ["Abacaxi", "Banana", "Cebola", "Chuchu", "Melancia", "Xarope de groselha"],
+      "enviados": ["Cebola", "Chuchu", "Abacaxi"],
+      "cortado": true
+    },
+    {
+      "caso": "a palavra de menos de três letras não puxa item nenhum, e a lista sai em ordem alfabética",
+      "maximo": 2,
+      "pedido": "2 ov",
+      "catalogo": ["Ovo branco", "Banana", "Abacaxi"],
+      "enviados": ["Abacaxi", "Banana"],
+      "cortado": true
+    }
+  ]
+}
