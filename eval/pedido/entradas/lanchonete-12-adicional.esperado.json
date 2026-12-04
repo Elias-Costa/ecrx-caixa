@@ -1,6 +1,7 @@
 {
   "descricao": "O adicional cobrado à parte é item; a observação sem preço fica no trecho.",
   "catalogo": "lanchonete",
+  "tipo": "adicional",
   "itens": [
     {
       "nome": "X-Burguer",

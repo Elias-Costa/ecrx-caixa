@@ -1,0 +1,19 @@
+{
+  "descricao": "Duas abreviações que mudam as três primeiras letras e uma que guarda a palavra principal.",
+  "catalogo": "mercearia-grande",
+  "tipo": "abreviacao",
+  "itens": [
+    {
+      "nome": "Detergente 500 ml",
+      "quantidade": 2
+    },
+    {
+      "nome": "Creme de leite",
+      "quantidade": 1
+    },
+    {
+      "nome": "Leite condensado",
+      "quantidade": 1
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "descricao": "Controle no catálogo grande: cada item escrito quase como no catálogo, entre muitas variações de sabor, fragrância e tamanho.",
+  "catalogo": "mercearia-grande",
+  "tipo": "simples",
+  "itens": [
+    {
+      "nome": "Desinfetante 2 litros eucalipto",
+      "quantidade": 2
+    },
+    {
+      "nome": "Xampu anticaspa 350 ml",
+      "quantidade": 1
+    },
+    {
+      "nome": "Iogurte integral morango 170 g",
+      "quantidade": 3
+    },
+    {
+      "nome": "Ração para gatos castrados sabor frango 3 kg",
+      "quantidade": 1
+    }
+  ]
+}

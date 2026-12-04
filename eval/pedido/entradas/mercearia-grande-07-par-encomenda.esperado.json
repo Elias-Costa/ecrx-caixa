@@ -1,0 +1,15 @@
+{
+  "descricao": "A encomenda do par: os mesmos itens da consulta, separados para buscar.",
+  "catalogo": "mercearia-grande",
+  "tipo": "simples",
+  "itens": [
+    {
+      "nome": "Refrigerante cola 2 litros",
+      "quantidade": 2
+    },
+    {
+      "nome": "Sabão em pó 1 kg",
+      "quantidade": 1
+    }
+  ]
+}

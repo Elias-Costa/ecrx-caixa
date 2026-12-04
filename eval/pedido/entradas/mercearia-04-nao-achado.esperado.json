@@ -1,6 +1,7 @@
 {
   "descricao": "Uma ração de tamanho que o catálogo não tem.",
   "catalogo": "mercearia",
+  "tipo": "variacao",
   "itens": [
     {
       "nome": "Sabão em pó 1 kg",

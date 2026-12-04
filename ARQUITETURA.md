@@ -886,8 +886,14 @@ fora do repositório, e dele só o resultado agregado é publicado.
 O eval da leitura do pedido passa cada mensagem inventada de `eval/pedido/entradas` pela mesma
 remoção do contato, pela mesma instrução, pelo mesmo adaptador e pela mesma validação do recurso, com
 o catálogo de `eval/pedido/catalogos` cortado como o aplicativo corta, e mede item certo, quantidade
-certa, item inventado, não achado certo, item vindo da instrução escondida, tokens, custo e tempo. O
-agregado diz se o modelo passaria no patamar que a escolha do provedor de produção exige.
+certa, item inventado, não achado certo, item vindo da instrução escondida, pedido inteiro certo, tokens,
+custo e tempo. Ao lado do modelo, a mesma mensagem passa por uma referência sem IA, simples e congelada,
+que casa as palavras do pedido com o nome do item e pega o número ao lado, para mostrar em que tipo de
+pedido o modelo paga o custo e a espera. A seleção do catálogo é medida à parte da leitura: o item
+esperado que o corte deixou fora dos enviados é erro do corte, não do modelo, e uma mercearia inventada
+de uns 1.500 itens faz o corte deixar item de fora. As consultas, que perguntam sem encomendar, ficam
+fora do agregado. O agregado diz se o modelo passaria no patamar que a escolha do provedor de produção
+exige.
 
 ## Implantação
 

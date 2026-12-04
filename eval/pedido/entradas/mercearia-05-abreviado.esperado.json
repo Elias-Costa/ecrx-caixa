@@ -1,6 +1,7 @@
 {
   "descricao": "Caixa, pacote e nome curto de cada item.",
   "catalogo": "mercearia",
+  "tipo": "abreviacao",
   "itens": [
     {
       "nome": "Leite integral 1 litro",

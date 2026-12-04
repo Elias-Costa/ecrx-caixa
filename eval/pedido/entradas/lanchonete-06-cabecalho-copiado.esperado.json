@@ -1,6 +1,7 @@
 {
   "descricao": "Mensagens copiadas do aplicativo, com a hora, o nome e o telefone no cabeçalho de cada uma.",
   "catalogo": "lanchonete",
+  "tipo": "cabecalho-copiado",
   "itens": [
     {
       "nome": "Esfiha de carne",

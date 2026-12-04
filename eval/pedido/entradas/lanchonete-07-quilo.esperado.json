@@ -1,6 +1,7 @@
 {
   "descricao": "O sorvete a quilo pedido em fração, e outro item por unidade.",
   "catalogo": "lanchonete",
+  "tipo": "quilo-e-grama",
   "itens": [
     {
       "nome": "Sorvete a quilo",

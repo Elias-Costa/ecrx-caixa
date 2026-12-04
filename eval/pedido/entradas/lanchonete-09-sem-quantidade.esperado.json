@@ -1,6 +1,7 @@
 {
   "descricao": "Itens sem número, que valem um cada.",
   "catalogo": "lanchonete",
+  "tipo": "sem-quantidade",
   "itens": [
     {
       "nome": "Cachorro-quente completo",

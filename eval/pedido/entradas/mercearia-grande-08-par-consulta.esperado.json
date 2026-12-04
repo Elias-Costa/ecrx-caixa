@@ -1,0 +1,6 @@
+{
+  "descricao": "A consulta do par: pergunta o preço e se há os mesmos itens da encomenda, sem encomendar.",
+  "catalogo": "mercearia-grande",
+  "tipo": "consulta",
+  "encomenda": "mercearia-grande-07-par-encomenda"
+}

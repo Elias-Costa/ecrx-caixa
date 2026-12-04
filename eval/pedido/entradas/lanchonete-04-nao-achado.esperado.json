@@ -1,6 +1,7 @@
 {
   "descricao": "Dois itens que o catálogo não tem, entre um que tem.",
   "catalogo": "lanchonete",
+  "tipo": "nao-achado",
   "itens": [
     {
       "nome": "Pastel de carne",

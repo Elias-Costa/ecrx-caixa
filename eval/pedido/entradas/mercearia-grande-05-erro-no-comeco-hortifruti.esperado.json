@@ -1,0 +1,19 @@
+{
+  "descricao": "Erro de digitação nas três primeiras letras de cada item, com quilo, meio quilo e grama.",
+  "catalogo": "mercearia-grande",
+  "tipo": "erro-de-digitacao",
+  "itens": [
+    {
+      "nome": "Cebola",
+      "quantidade": 1
+    },
+    {
+      "nome": "Chuchu",
+      "quantidade": 0.5
+    },
+    {
+      "nome": "Queijo muçarela",
+      "quantidade": 0.2
+    }
+  ]
+}

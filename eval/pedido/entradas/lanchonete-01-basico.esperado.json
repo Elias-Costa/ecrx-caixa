@@ -1,6 +1,7 @@
 {
   "descricao": "O pedido curto de todo dia, com o nome e o telefone no fim.",
   "catalogo": "lanchonete",
+  "tipo": "simples",
   "itens": [
     {
       "nome": "X-Bacon",

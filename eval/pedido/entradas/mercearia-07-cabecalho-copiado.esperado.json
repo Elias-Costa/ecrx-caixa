@@ -1,6 +1,7 @@
 {
   "descricao": "Mensagens copiadas com o telefone no cabeçalho e um recado no meio.",
   "catalogo": "mercearia",
+  "tipo": "cabecalho-copiado",
   "itens": [
     {
       "nome": "Açúcar cristal 1 kg",

@@ -1,0 +1,15 @@
+{
+  "descricao": "Abreviação que muda as três primeiras letras de cada palavra do item, que o corte não reconhece como parecido.",
+  "catalogo": "mercearia-grande",
+  "tipo": "abreviacao",
+  "itens": [
+    {
+      "nome": "Peito de frango",
+      "quantidade": 1
+    },
+    {
+      "nome": "Margarina 500 g",
+      "quantidade": 2
+    }
+  ]
+}

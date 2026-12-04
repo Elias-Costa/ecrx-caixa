@@ -1,0 +1,15 @@
+{
+  "descricao": "A encomenda do par: os mesmos itens da consulta, pedidos para entregar.",
+  "catalogo": "lanchonete",
+  "tipo": "simples",
+  "itens": [
+    {
+      "nome": "X-Salada",
+      "quantidade": 3
+    },
+    {
+      "nome": "Suco de laranja 500 ml",
+      "quantidade": 1
+    }
+  ]
+}

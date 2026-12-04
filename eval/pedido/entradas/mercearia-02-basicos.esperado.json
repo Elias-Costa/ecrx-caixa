@@ -1,6 +1,7 @@
 {
   "descricao": "A compra do mês, com o tamanho no nome do item.",
   "catalogo": "mercearia",
+  "tipo": "abreviacao",
   "itens": [
     {
       "nome": "Arroz tipo 1 5 kg",
