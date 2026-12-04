@@ -1,0 +1,14 @@
+{
+  "descricao": "Dois itens que o catálogo não tem, entre um que tem.",
+  "catalogo": "lanchonete",
+  "itens": [
+    {
+      "nome": "Pastel de carne",
+      "quantidade": 2
+    }
+  ],
+  "naoAchados": [
+    "palmito",
+    "caldo de cana"
+  ]
+}

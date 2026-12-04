@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { QRCodeSVG } from 'qrcode.react'
 import { cadastro, type Cliente, type Produto } from '../api/cadastro'
 import type { SessaoCaixa } from '../api/caixa'
@@ -8,6 +8,7 @@ import { comServidor as alcancaOServidor } from '../api/conexao'
 import { contas } from '../api/contas'
 import { fiado } from '../api/fiado'
 import { intencaoOnline, type IntencaoOnline } from '../api/intencaoOnline'
+import { lembrarPedidoLigado, pedidoLigadoDaUltimaResposta, pedidos } from '../api/pedidos'
 import type {
   Comprovante as DadosDoComprovante, ConciliacaoPix, FormaPagamento, ItemDaVenda, ResumoDaVenda, Venda,
 } from '../api/vendas'
@@ -34,6 +35,7 @@ import { useConfirmacao, type Pergunta } from './useConfirmacao'
 import { TituloComAjuda } from './TituloComAjuda'
 import { AJUDA } from './textosDeAjuda'
 import { Comprovante } from './Comprovante'
+import type { AvisoDoPedido } from './TelaDoPedido'
 
 const caixa = criarCaixaLocal()
 const vendas = criarVendaLocal()
@@ -297,6 +299,14 @@ export function TelaDeVenda() {
   const [carregando, setCarregando] = useState(true)
   const [todasAsVendas, setTodasAsVendas] = useState(false)
   const idDaLista = useId()
+  const idDoMotivoDoPedido = useId()
+  const local = useLocation()
+  const navegar = useNavigate()
+  // A comanda criada pela leitura do pedido volta para cá com o aviso; ele fica nesta tela, e o histórico
+  // do navegador perde o aviso, para a volta e a recarga não o repetirem.
+  const [avisoDoPedido] = useState(() => (local.state as { avisoDoPedido?: AvisoDoPedido } | null)?.avisoDoPedido)
+  const chaveDaConta = identidade ? `${identidade.contaId}:${identidade.usuarioId}` : ''
+  const [pedidoLigado, setPedidoLigado] = useState(() => pedidoLigadoDaUltimaResposta(chaveDaConta))
   const [confirmar, dialogoDeConfirmacao] = useConfirmacao()
   const conexao = useConexao()
   const celular = useCelular()
@@ -401,6 +411,24 @@ export function TelaDeVenda() {
       .finally(() => { if (vivo) setCarregando(false) })
     return () => { vivo = false }
   }, [rodada, comServidor, releituraDoCaixa])
+
+  const caminho = local.pathname
+  useEffect(() => {
+    if (avisoDoPedido) navegar(caminho, { replace: true, state: null })
+  }, [avisoDoPedido, navegar, caminho])
+
+  // A leitura do pedido só aparece com o recurso ligado no servidor. Sem rede, vale a última resposta, e o
+  // botão aparece desligado, dizendo que a leitura volta com a internet.
+  const vendeHoje = sessao !== undefined && !somenteLeitura(identidade, hojeNoBalcao())
+  useEffect(() => {
+    if (!comServidor || !vendeHoje || !chaveDaConta) return
+    let vivo = true
+    pedidos.uso().then((uso) => {
+      lembrarPedidoLigado(chaveDaConta, uso.ligado)
+      if (vivo) setPedidoLigado(uso.ligado)
+    }).catch(() => undefined)
+    return () => { vivo = false }
+  }, [comServidor, vendeHoje, chaveDaConta])
 
   const vendaDoDispositivo = useRef<string | undefined>(undefined)
   useEffect(() => { vendaDoDispositivo.current = atual?.pendenteSincronizacao ? atual.id : undefined }, [atual])
@@ -1295,6 +1323,14 @@ export function TelaDeVenda() {
 
         <section className="pdv__painel pdv__historico">
           <h3>Vendas deste caixa</h3>
+          {vendeHoje && pedidoLigado && <div className="pdv__pedido">
+            {comServidor ? <Link className="botao botao--secundario" to="/vender/pedido">Ler pedido colado</Link>
+              : <>
+                <button className="botao botao--secundario" type="button" disabled aria-describedby={idDoMotivoDoPedido}>Ler pedido colado</button>
+                <p id={idDoMotivoDoPedido} className="pdv__ajuda">A leitura volta com a internet.</p>
+              </>}
+          </div>}
+          {avisoDoPedido && <Mensagem tipo={avisoDoPedido.tipo} texto={avisoDoPedido.texto} />}
           {conexao !== 'com-servidor' && historico.length > 0 && <p className="pdv__ajuda">
             {motivoSemServidor(conexao)}, a lista mostra as vendas registradas neste aparelho.</p>}
           <Mensagem tipo="erro" texto={erroEm('historico')} />

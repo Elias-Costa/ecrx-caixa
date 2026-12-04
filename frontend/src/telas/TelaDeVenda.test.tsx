@@ -6,6 +6,7 @@ import { caixa } from '../api/caixa'
 import { ErroDaApi, SemConexao } from '../api/cliente'
 import { comServidor as alcancaOServidor, registrarResposta, registrarSemResposta } from '../api/conexao'
 import { fiado } from '../api/fiado'
+import { lembrarPedidoLigado, pedidos } from '../api/pedidos'
 import { vendas, type Comprovante, type Venda } from '../api/vendas'
 import type { VendaDaFila } from '../offline/registrosDaFila'
 import { SessaoContext } from '../sessao/contexto'
@@ -22,11 +23,13 @@ vi.mock('./leitorDeCodigo', async (original) => ({
 }))
 
 afterEach(() => { vi.restoreAllMocks(); sessionStorage.clear() })
-// A lista de clientes vem do servidor; sem a resposta simulada, a chamada falharia, e o aparelho
-// passaria a operar como sem servidor, com a comanda só para leitura.
+// A lista de clientes e o uso da leitura do pedido vêm do servidor; sem a resposta simulada, a chamada
+// falharia, e o aparelho passaria a operar como sem servidor, com a comanda só para leitura.
 beforeEach(() => {
   vi.spyOn(vendas, 'conciliacoesPix').mockResolvedValue([])
   vi.spyOn(cadastro, 'clientes').mockResolvedValue([])
+  vi.spyOn(pedidos, 'uso').mockResolvedValue({ ligado: false, teto: 50, restantesHoje: 50, voltaEm: '2026-09-23' })
+  lembrarPedidoLigado('conta-1:usuario-1', false)
   vi.mocked(temCamera).mockReset().mockResolvedValue(false)
   vi.mocked(lerPelaCamera).mockReset()
 })
@@ -2625,5 +2628,80 @@ describe('a tela parada no caixa que outro aparelho fechou', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Pedido inválido.')
     expect(abertaNoServidor.mock.calls.length).toBe(leituras)
     expect(screen.getByLabelText('Produto por nome ou código')).toBeInTheDocument()
+  })
+})
+
+describe('a leitura do pedido colado no Vender', () => {
+  const ligada = { ligado: true, teto: 50, restantesHoje: 50, voltaEm: '2026-09-23' }
+
+  beforeEach(() => {
+    registrarResposta()
+    vi.spyOn(vendas, 'daSessao').mockResolvedValue([])
+  })
+
+  it('com o caixa aberto e a leitura ligada, Vendas deste caixa oferece Ler pedido colado', async () => {
+    vi.spyOn(caixa, 'abertaDoOperadorAtual').mockResolvedValue(aberta)
+    vi.mocked(pedidos.uso).mockResolvedValue(ligada)
+    mostrar()
+
+    const historico = (await screen.findByRole('heading', { name: 'Vendas deste caixa' })).closest('section') as HTMLElement
+    expect(await within(historico).findByRole('link', { name: 'Ler pedido colado' })).toHaveAttribute('href', '/vender/pedido')
+  })
+
+  it('com a leitura desligada no servidor, o botão não aparece', async () => {
+    vi.spyOn(caixa, 'abertaDoOperadorAtual').mockResolvedValue(aberta)
+    mostrar()
+
+    await screen.findByRole('heading', { name: 'Vendas deste caixa' })
+    await waitFor(() => expect(pedidos.uso).toHaveBeenCalled())
+    expect(screen.queryByRole('link', { name: 'Ler pedido colado' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ler pedido colado' })).not.toBeInTheDocument()
+  })
+
+  it('sem resposta do servidor, o botão fica desligado e diz que a leitura volta com a internet', async () => {
+    vi.spyOn(caixa, 'abertaDoOperadorAtual').mockResolvedValue(aberta)
+    vi.mocked(pedidos.uso).mockResolvedValue(ligada)
+    mostrar()
+    await screen.findByRole('link', { name: 'Ler pedido colado' })
+
+    act(() => registrarSemResposta())
+
+    const botao = await screen.findByRole('button', { name: 'Ler pedido colado' })
+    expect(botao).toBeDisabled()
+    expect(botao).toHaveAccessibleDescription('A leitura volta com a internet.')
+    act(() => registrarResposta())
+  })
+
+  it('sem o caixa aberto e com a Conta só leitura, o botão não aparece nem pergunta ao servidor', async () => {
+    vi.spyOn(caixa, 'abertaDoOperadorAtual').mockResolvedValue(undefined)
+    vi.mocked(pedidos.uso).mockResolvedValue(ligada)
+    const { unmount } = render(<MemoryRouter><SessaoContext.Provider value={{
+      identidade: { usuarioId: 'usuario-1', nome: 'Ana', perfil: 'OPERADOR', contaId: 'conta-1',
+        nomeNegocio: 'Loja da Esquina', estoqueHabilitado: false },
+      entrar: vi.fn(), sair: vi.fn(), atualizarIdentidade: vi.fn(), relerIdentidade: vi.fn(),
+    }}><TelaDeVenda /></SessaoContext.Provider></MemoryRouter>)
+    expect(await screen.findByText('Abra o seu caixa para vender.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ler pedido colado' })).not.toBeInTheDocument()
+    unmount()
+
+    vi.mocked(caixa.abertaDoOperadorAtual).mockResolvedValue(aberta)
+    mostrar('OPERADOR', SO_LEITURA)
+    await screen.findByRole('heading', { name: 'Vendas deste caixa' })
+    expect(screen.queryByRole('link', { name: 'Ler pedido colado' })).not.toBeInTheDocument()
+    expect(pedidos.uso).not.toHaveBeenCalled()
+  })
+
+  it('a comanda criada pela leitura volta ao Vender com o aviso', async () => {
+    vi.spyOn(caixa, 'abertaDoOperadorAtual').mockResolvedValue(aberta)
+    const texto = 'Comanda do pedido criada com 2 itens. Ela está em Vendas deste caixa, para retomar.'
+    render(<MemoryRouter initialEntries={[{ pathname: '/vender', state: { avisoDoPedido: { tipo: 'sucesso', texto } } }]}>
+      <SessaoContext.Provider value={{
+        identidade: { usuarioId: 'usuario-1', nome: 'Ana', perfil: 'OPERADOR', contaId: 'conta-1',
+          nomeNegocio: 'Loja da Esquina', estoqueHabilitado: false },
+        entrar: vi.fn(), sair: vi.fn(), atualizarIdentidade: vi.fn(), relerIdentidade: vi.fn(),
+      }}><TelaDeVenda /></SessaoContext.Provider></MemoryRouter>)
+
+    const aviso = await screen.findByText(texto)
+    expect(aviso).toHaveClass('mensagem-sucesso')
   })
 })

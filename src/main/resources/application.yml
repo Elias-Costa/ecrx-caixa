@@ -81,20 +81,21 @@ ecrx-caixa:
     # guarda fica desligada e a aplicação diz isso no log ao subir; é o caso da máquina de
     # desenvolvimento e dos testes. Configurada, a aplicação não sobe se a pasta não aceitar escrita.
     diretorio: ${ECRX_CAIXA_REGISTRO_DE_ACESSO_DIRETORIO:}
-  importacao:
-    # O provedor do modelo que lê o catálogo por foto ou texto: ollama, o modelo local do
-    # desenvolvimento, ou bedrock, em São Paulo. Em branco, o recurso fica desligado: é o padrão, o
-    # caso dos testes e o do servidor publicado, que não define a variável até o provedor de produção
-    # ser escolhido e os termos dizerem que a foto sai do aparelho. Outro valor impede a subida.
-    provedor: ${ECRX_CAIXA_IMPORTACAO_PROVEDOR:}
+  ia:
+    # O provedor do modelo que lê o catálogo por foto ou texto e o pedido colado: ollama, o modelo
+    # local do desenvolvimento, ou bedrock, em São Paulo. Em branco, as duas leituras ficam desligadas:
+    # é o padrão, o caso dos testes e o do servidor publicado, que não define a variável até o provedor
+    # de produção ser escolhido e os termos dizerem que a foto e o pedido saem do aparelho. Outro valor
+    # impede a subida.
+    provedor: ${ECRX_CAIXA_IA_PROVEDOR:}
     # No Ollama, o nome do modelo, com ministral-3:3b se em branco; no Bedrock, o id do modelo base,
-    # obrigatório, nunca um perfil de inferência entre regiões.
-    modelo: ${ECRX_CAIXA_IMPORTACAO_MODELO:}
-    ollama-url: ${ECRX_CAIXA_IMPORTACAO_OLLAMA_URL:http://localhost:11434}
+    # obrigatório, nunca um perfil de inferência entre regiões. O mesmo modelo serve às duas leituras.
+    modelo: ${ECRX_CAIXA_IA_MODELO:}
+    ollama-url: ${ECRX_CAIXA_IA_OLLAMA_URL:http://localhost:11434}
     # Preço em dólar por milhão de tokens do modelo configurado, com ponto decimal, para o registro de
     # uso guardar o custo de cada chamada. Em branco, o custo fica nulo; no Ollama, é zero.
-    preco-entrada: ${ECRX_CAIXA_IMPORTACAO_PRECO_ENTRADA:}
-    preco-saida: ${ECRX_CAIXA_IMPORTACAO_PRECO_SAIDA:}
+    preco-entrada: ${ECRX_CAIXA_IA_PRECO_ENTRADA:}
+    preco-saida: ${ECRX_CAIXA_IA_PRECO_SAIDA:}
 
 server:
   port: ${ECRX_CAIXA_PORT:8080}

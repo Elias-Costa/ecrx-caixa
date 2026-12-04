@@ -1,0 +1,13 @@
+{
+  "descricao": "Um tamanho que o catálogo não tem vira não achado, sem trocar pelo mais perto.",
+  "catalogo": "lanchonete",
+  "itens": [
+    {
+      "nome": "Açaí 300 ml",
+      "quantidade": 1
+    }
+  ],
+  "naoAchados": [
+    "700"
+  ]
+}

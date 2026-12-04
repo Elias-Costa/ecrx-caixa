@@ -1,0 +1,1229 @@
+{
+  "descricao": "Uma mercearia de bairro inventada, com mais de 300 itens ativos: a leitura recebe 300, os parecidos com o pedido primeiro. Frios, açougue e hortifrúti são vendidos a quilo, e o ovo por dúzia.",
+  "itens": [
+    {
+      "nome": "Arroz tipo 1 5 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Arroz tipo 1 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Arroz integral 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Arroz parboilizado 5 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Feijão carioca 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Feijão preto 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Feijão fradinho 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Lentilha 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Grão-de-bico 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Açúcar cristal 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Açúcar cristal 5 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Açúcar refinado 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Açúcar mascavo 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sal refinado 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sal grosso 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Café em pó 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Café em pó 250 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Café solúvel 100 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Óleo de soja 900 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Azeite de oliva 500 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Vinagre de álcool 750 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Farinha de trigo 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Farinha de mandioca 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Fubá 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Flocão de milho 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Tapioca 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Aveia em flocos 200 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Macarrão espaguete 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Macarrão parafuso 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Macarrão penne 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Macarrão instantâneo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Molho de tomate 340 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Extrato de tomate 140 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Milho verde em lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Ervilha em lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sardinha em lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Atum em lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Leite integral 1 litro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Leite desnatado 1 litro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Leite em pó 400 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Leite condensado",
+      "unidade": "un"
+    },
+    {
+      "nome": "Creme de leite",
+      "unidade": "un"
+    },
+    {
+      "nome": "Achocolatado 400 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Biscoito cream cracker",
+      "unidade": "un"
+    },
+    {
+      "nome": "Biscoito maisena",
+      "unidade": "un"
+    },
+    {
+      "nome": "Biscoito recheado de chocolate",
+      "unidade": "un"
+    },
+    {
+      "nome": "Biscoito de polvilho",
+      "unidade": "un"
+    },
+    {
+      "nome": "Torrada",
+      "unidade": "un"
+    },
+    {
+      "nome": "Gelatina",
+      "unidade": "un"
+    },
+    {
+      "nome": "Fermento em pó",
+      "unidade": "un"
+    },
+    {
+      "nome": "Amido de milho 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Coco ralado 100 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Margarina 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Manteiga 200 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Requeijão 200 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Iogurte natural",
+      "unidade": "un"
+    },
+    {
+      "nome": "Iogurte de morango",
+      "unidade": "un"
+    },
+    {
+      "nome": "Bebida láctea 1 litro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Ovo branco",
+      "unidade": "dz"
+    },
+    {
+      "nome": "Ovo caipira",
+      "unidade": "dz"
+    },
+    {
+      "nome": "Pão francês",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pão de forma",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pão de forma integral",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pão de leite",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pão doce",
+      "unidade": "un"
+    },
+    {
+      "nome": "Bolo de milho",
+      "unidade": "un"
+    },
+    {
+      "nome": "Rosca de coco",
+      "unidade": "un"
+    },
+    {
+      "nome": "Queijo minas",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Queijo muçarela",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Queijo prato",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Queijo coalho",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Presunto cozido",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Mortadela",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Mortadela defumada",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Salame",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Peito de peru",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Apresuntado",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Linguiça calabresa",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Linguiça toscana",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Salsicha",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Carne moída",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Acém",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Músculo",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Costela bovina",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Picanha bovina",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Alcatra",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Patinho",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Fígado bovino",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Peito de frango",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Coxa e sobrecoxa de frango",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Asa de frango",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Frango inteiro",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Bisteca suína",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Carne de sol",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Charque",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Banana prata",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Banana nanica",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Maçã",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Laranja pera",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Limão",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Mamão",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Melancia",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Abacaxi",
+      "unidade": "un"
+    },
+    {
+      "nome": "Manga",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Uva",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Tomate",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Cebola",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Alho",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Batata inglesa",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Batata-doce",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Cenoura",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Beterraba",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Chuchu",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Abóbora",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Pimentão",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Pepino",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Repolho",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Mandioca",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Inhame",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Alface",
+      "unidade": "un"
+    },
+    {
+      "nome": "Coentro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Cebolinha",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refrigerante cola 2 litros",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refrigerante cola lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Guaraná 2 litros",
+      "unidade": "un"
+    },
+    {
+      "nome": "Guaraná lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Água mineral 500 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Água mineral 1,5 litro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Água mineral 5 litros",
+      "unidade": "un"
+    },
+    {
+      "nome": "Suco de caixa 1 litro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Suco em pó",
+      "unidade": "un"
+    },
+    {
+      "nome": "Cerveja lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Cerveja garrafa 600 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Energético lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Detergente 500 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sabão em pó 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sabão em barra",
+      "unidade": "un"
+    },
+    {
+      "nome": "Amaciante 2 litros",
+      "unidade": "un"
+    },
+    {
+      "nome": "Água sanitária 1 litro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Desinfetante 2 litros",
+      "unidade": "un"
+    },
+    {
+      "nome": "Limpador multiuso",
+      "unidade": "un"
+    },
+    {
+      "nome": "Esponja de louça",
+      "unidade": "un"
+    },
+    {
+      "nome": "Palha de aço",
+      "unidade": "un"
+    },
+    {
+      "nome": "Saco de lixo 50 litros",
+      "unidade": "un"
+    },
+    {
+      "nome": "Álcool 70% 1 litro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Rodo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Vassoura",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pano de chão",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sabonete 90 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Creme dental 90 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Escova de dentes",
+      "unidade": "un"
+    },
+    {
+      "nome": "Papel higiênico 4 rolos",
+      "unidade": "un"
+    },
+    {
+      "nome": "Papel higiênico 12 rolos",
+      "unidade": "un"
+    },
+    {
+      "nome": "Xampu 350 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Condicionador 350 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Desodorante",
+      "unidade": "un"
+    },
+    {
+      "nome": "Absorvente",
+      "unidade": "un"
+    },
+    {
+      "nome": "Fralda descartável M",
+      "unidade": "un"
+    },
+    {
+      "nome": "Fralda descartável G",
+      "unidade": "un"
+    },
+    {
+      "nome": "Lenço umedecido",
+      "unidade": "un"
+    },
+    {
+      "nome": "Aparelho de barbear",
+      "unidade": "un"
+    },
+    {
+      "nome": "Algodão",
+      "unidade": "un"
+    },
+    {
+      "nome": "Cotonete",
+      "unidade": "un"
+    },
+    {
+      "nome": "Fósforo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Vela",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pilha AA",
+      "unidade": "un"
+    },
+    {
+      "nome": "Isqueiro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Carvão 3 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Gelo 5 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Ração para cães 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Copo descartável",
+      "unidade": "un"
+    },
+    {
+      "nome": "Prato descartável",
+      "unidade": "un"
+    },
+    {
+      "nome": "Guardanapo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Papel toalha",
+      "unidade": "un"
+    },
+    {
+      "nome": "Filme plástico",
+      "unidade": "un"
+    },
+    {
+      "nome": "Papel alumínio",
+      "unidade": "un"
+    },
+    {
+      "nome": "Filtro de papel para café",
+      "unidade": "un"
+    },
+    {
+      "nome": "Biscoito wafer chocolate",
+      "unidade": "un"
+    },
+    {
+      "nome": "Biscoito wafer morango",
+      "unidade": "un"
+    },
+    {
+      "nome": "Biscoito wafer baunilha",
+      "unidade": "un"
+    },
+    {
+      "nome": "Biscoito wafer limão",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refresco em pó laranja",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refresco em pó uva",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refresco em pó maracujá",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refresco em pó limão",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refresco em pó abacaxi",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refresco em pó manga",
+      "unidade": "un"
+    },
+    {
+      "nome": "Gelatina sabor morango",
+      "unidade": "un"
+    },
+    {
+      "nome": "Gelatina sabor framboesa",
+      "unidade": "un"
+    },
+    {
+      "nome": "Gelatina sabor uva",
+      "unidade": "un"
+    },
+    {
+      "nome": "Gelatina sabor limão",
+      "unidade": "un"
+    },
+    {
+      "nome": "Gelatina sabor abacaxi",
+      "unidade": "un"
+    },
+    {
+      "nome": "Iogurte em garrafa morango",
+      "unidade": "un"
+    },
+    {
+      "nome": "Iogurte em garrafa coco",
+      "unidade": "un"
+    },
+    {
+      "nome": "Iogurte em garrafa salada de frutas",
+      "unidade": "un"
+    },
+    {
+      "nome": "Iogurte em garrafa pêssego",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sorvete pote 2 litros napolitano",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sorvete pote 2 litros creme",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sorvete pote 2 litros chocolate",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sorvete pote 2 litros flocos",
+      "unidade": "un"
+    },
+    {
+      "nome": "Picolé chocolate",
+      "unidade": "un"
+    },
+    {
+      "nome": "Picolé coco",
+      "unidade": "un"
+    },
+    {
+      "nome": "Picolé morango",
+      "unidade": "un"
+    },
+    {
+      "nome": "Picolé limão",
+      "unidade": "un"
+    },
+    {
+      "nome": "Picolé uva",
+      "unidade": "un"
+    },
+    {
+      "nome": "Bala de goma",
+      "unidade": "un"
+    },
+    {
+      "nome": "Bala de menta",
+      "unidade": "un"
+    },
+    {
+      "nome": "Bala de coco",
+      "unidade": "un"
+    },
+    {
+      "nome": "Bala de café",
+      "unidade": "un"
+    },
+    {
+      "nome": "Chiclete de menta",
+      "unidade": "un"
+    },
+    {
+      "nome": "Chiclete de tutti-frutti",
+      "unidade": "un"
+    },
+    {
+      "nome": "Chiclete de hortelã",
+      "unidade": "un"
+    },
+    {
+      "nome": "Chocolate em barra ao leite",
+      "unidade": "un"
+    },
+    {
+      "nome": "Chocolate em barra meio amargo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Chocolate em barra branco",
+      "unidade": "un"
+    },
+    {
+      "nome": "Chocolate em barra com amendoim",
+      "unidade": "un"
+    },
+    {
+      "nome": "Tempero pronto alho e sal",
+      "unidade": "un"
+    },
+    {
+      "nome": "Tempero pronto completo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Tempero pronto para carne",
+      "unidade": "un"
+    },
+    {
+      "nome": "Tempero pronto para frango",
+      "unidade": "un"
+    },
+    {
+      "nome": "Tempero pronto baiano",
+      "unidade": "un"
+    },
+    {
+      "nome": "Caldo em tablete de galinha",
+      "unidade": "un"
+    },
+    {
+      "nome": "Caldo em tablete de carne",
+      "unidade": "un"
+    },
+    {
+      "nome": "Caldo em tablete de legumes",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sabonete líquido erva-doce",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sabonete líquido aveia",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sabonete líquido lavanda",
+      "unidade": "un"
+    },
+    {
+      "nome": "Desinfetante 2 litros lavanda",
+      "unidade": "un"
+    },
+    {
+      "nome": "Desinfetante 2 litros eucalipto",
+      "unidade": "un"
+    },
+    {
+      "nome": "Desinfetante 2 litros pinho",
+      "unidade": "un"
+    },
+    {
+      "nome": "Amaciante 1 litro azul",
+      "unidade": "un"
+    },
+    {
+      "nome": "Amaciante 1 litro rosa",
+      "unidade": "un"
+    },
+    {
+      "nome": "Esmalte vermelho",
+      "unidade": "un"
+    },
+    {
+      "nome": "Esmalte rosa",
+      "unidade": "un"
+    },
+    {
+      "nome": "Esmalte transparente",
+      "unidade": "un"
+    },
+    {
+      "nome": "Esmalte nude",
+      "unidade": "un"
+    },
+    {
+      "nome": "Linha de costura branca",
+      "unidade": "un"
+    },
+    {
+      "nome": "Linha de costura preta",
+      "unidade": "un"
+    },
+    {
+      "nome": "Linha de costura azul",
+      "unidade": "un"
+    },
+    {
+      "nome": "Lâmpada LED 9 W",
+      "unidade": "un"
+    },
+    {
+      "nome": "Lâmpada LED 12 W",
+      "unidade": "un"
+    },
+    {
+      "nome": "Lâmpada LED 15 W",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pilha AAA",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pilha C",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pilha D",
+      "unidade": "un"
+    },
+    {
+      "nome": "Doce em tablete de leite",
+      "unidade": "un"
+    },
+    {
+      "nome": "Doce em tablete de goiaba",
+      "unidade": "un"
+    },
+    {
+      "nome": "Doce em tablete de banana",
+      "unidade": "un"
+    },
+    {
+      "nome": "Doce em tablete de abóbora",
+      "unidade": "un"
+    },
+    {
+      "nome": "Paçoca unidade",
+      "unidade": "un"
+    },
+    {
+      "nome": "Paçoca pote",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pipoca de micro-ondas manteiga",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pipoca de micro-ondas natural",
+      "unidade": "un"
+    },
+    {
+      "nome": "Milho de pipoca 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Polpa de fruta acerola",
+      "unidade": "un"
+    },
+    {
+      "nome": "Polpa de fruta cajá",
+      "unidade": "un"
+    },
+    {
+      "nome": "Polpa de fruta caju",
+      "unidade": "un"
+    },
+    {
+      "nome": "Polpa de fruta goiaba",
+      "unidade": "un"
+    },
+    {
+      "nome": "Polpa de fruta maracujá",
+      "unidade": "un"
+    },
+    {
+      "nome": "Polpa de fruta umbu",
+      "unidade": "un"
+    },
+    {
+      "nome": "Polpa de fruta graviola",
+      "unidade": "un"
+    },
+    {
+      "nome": "Polpa de fruta cupuaçu",
+      "unidade": "un"
+    },
+    {
+      "nome": "Queijo ralado 50 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Maionese 250 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Maionese 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Ketchup 200 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Ketchup 400 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Mostarda 200 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Azeitona verde",
+      "unidade": "un"
+    },
+    {
+      "nome": "Azeitona preta",
+      "unidade": "un"
+    },
+    {
+      "nome": "Palmito em conserva",
+      "unidade": "un"
+    },
+    {
+      "nome": "Leite de coco 200 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Granola 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Castanha de caju 100 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Amendoim torrado 500 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Uva-passa 100 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sardinha em óleo 125 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sardinha em óleo 250 g",
+      "unidade": "un"
+    },
+    {
+      "nome": "Feijoada em lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Salsicha em lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Fermento biológico",
+      "unidade": "un"
+    },
+    {
+      "nome": "Vinagre de maçã 750 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Molho shoyu 150 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Molho de pimenta",
+      "unidade": "un"
+    },
+    {
+      "nome": "Cerveja lata 473 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Água de coco 1 litro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Suco de uva integral 1,5 litro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Vinho tinto suave 750 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Cachaça 1 litro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refrigerante laranja 2 litros",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refrigerante limão 2 litros",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refrigerante uva 2 litros",
+      "unidade": "un"
+    },
+    {
+      "nome": "Saco de pão",
+      "unidade": "un"
+    },
+    {
+      "nome": "Prendedor de roupa",
+      "unidade": "un"
+    },
+    {
+      "nome": "Balde",
+      "unidade": "un"
+    },
+    {
+      "nome": "Bacia",
+      "unidade": "un"
+    },
+    {
+      "nome": "Escova de roupa",
+      "unidade": "un"
+    },
+    {
+      "nome": "Luva de borracha M",
+      "unidade": "un"
+    },
+    {
+      "nome": "Luva de borracha G",
+      "unidade": "un"
+    },
+    {
+      "nome": "Inseticida",
+      "unidade": "un"
+    },
+    {
+      "nome": "Repelente",
+      "unidade": "un"
+    },
+    {
+      "nome": "Protetor solar",
+      "unidade": "un"
+    },
+    {
+      "nome": "Shampoo infantil",
+      "unidade": "un"
+    },
+    {
+      "nome": "Talco",
+      "unidade": "un"
+    },
+    {
+      "nome": "Ração para gatos 1 kg",
+      "unidade": "un"
+    },
+    {
+      "nome": "Areia sanitária 4 kg",
+      "unidade": "un"
+    }
+  ]
+}

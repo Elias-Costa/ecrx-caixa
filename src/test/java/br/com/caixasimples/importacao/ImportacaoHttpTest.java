@@ -12,12 +12,14 @@ import br.com.caixasimples.caixa.application.SessaoCaixaService;
 import br.com.caixasimples.contas.AutenticadorDeTeste;
 import br.com.caixasimples.contas.CriadorDeContaDeTeste;
 import br.com.caixasimples.contas.CriadorDeContaDeTeste.ContaCriada;
+import br.com.caixasimples.ia.ModeloDeLinguagemDeTeste;
+import br.com.caixasimples.ia.application.Funcionalidade;
+import br.com.caixasimples.ia.application.ModeloDeLinguagem.FalhaDoModelo;
+import br.com.caixasimples.ia.application.Recurso;
+import br.com.caixasimples.ia.internal.UsoDoModelo;
+import br.com.caixasimples.ia.internal.UsoDoModelo.Resultado;
+import br.com.caixasimples.ia.internal.UsoDoModeloRepository;
 import br.com.caixasimples.importacao.application.LeituraDoCatalogoService;
-import br.com.caixasimples.importacao.application.ModeloDeLinguagem.FalhaDoModelo;
-import br.com.caixasimples.importacao.internal.UsoDoModelo;
-import br.com.caixasimples.importacao.internal.UsoDoModelo.Funcionalidade;
-import br.com.caixasimples.importacao.internal.UsoDoModelo.Resultado;
-import br.com.caixasimples.importacao.internal.UsoDoModeloRepository;
 import br.com.caixasimples.shared.FormatoDeTela;
 import br.com.caixasimples.shared.FusoDeReferencia;
 import br.com.caixasimples.shared.Money;
@@ -91,6 +93,7 @@ class ImportacaoHttpTest extends TesteDeIntegracao {
         assertThat(modelo.pedidos()).singleElement()
                 .satisfies(pedido -> assertThat(pedido.jpeg()).isEqualTo(JPEG));
         UsoDoModelo uso = conta.comoUsuario(() -> usos.findByDiaOrderByOrdemNoDia(hoje())).getFirst();
+        assertThat(uso.getRecurso()).isEqualTo(Recurso.CATALOGO);
         assertThat(uso.getFuncionalidade()).isEqualTo(Funcionalidade.CATALOGO_POR_FOTO);
         assertThat(uso.getModelo()).isEqualTo("teste:modelo-falso");
         assertThat(uso.getOrdemNoDia()).isEqualTo(1);
@@ -187,7 +190,7 @@ class ImportacaoHttpTest extends TesteDeIntegracao {
                 .andExpect(jsonPath("$.ligado").value(false))
                 .andExpect(jsonPath("$.restantesHoje").value(20));
 
-        assertThat(conta.comoUsuario(() -> usos.countByDia(hoje()))).isZero();
+        assertThat(conta.comoUsuario(() -> usos.countByRecursoAndDia(Recurso.CATALOGO, hoje()))).isZero();
     }
 
     @Test
@@ -204,7 +207,7 @@ class ImportacaoHttpTest extends TesteDeIntegracao {
                         + " continua em Produtos."));
 
         assertThat(modelo.pedidos()).isEmpty();
-        assertThat(conta.comoUsuario(() -> usos.countByDia(hoje()))).isZero();
+        assertThat(conta.comoUsuario(() -> usos.countByRecursoAndDia(Recurso.CATALOGO, hoje()))).isZero();
     }
 
     @Test
@@ -312,9 +315,9 @@ class ImportacaoHttpTest extends TesteDeIntegracao {
         Set<String> colunas = jdbc.queryForList("SELECT column_name FROM information_schema.columns"
                 + " WHERE table_name = 'uso_do_modelo'", String.class).stream().collect(Collectors.toSet());
 
-        assertThat(colunas).containsExactlyInAnyOrder("id", "conta_id", "funcionalidade", "modelo", "dia",
-                "ordem_no_dia", "resultado", "itens", "tokens_de_entrada", "tokens_de_saida",
-                "custo_em_dolar", "latencia_ms", "criado_em");
+        assertThat(colunas).containsExactlyInAnyOrder("id", "conta_id", "recurso", "funcionalidade",
+                "modelo", "dia", "ordem_no_dia", "resultado", "itens", "tokens_de_entrada",
+                "tokens_de_saida", "custo_em_dolar", "latencia_ms", "criado_em");
     }
 
     @Test

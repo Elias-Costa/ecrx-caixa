@@ -8,13 +8,12 @@
  * Não guarda a foto nem o texto, nem no banco, nem em arquivo, nem no log. O cadastro não conhece este
  * módulo, e este não depende do cadastro: o núcleo do balcão não ganha fornecedor externo.
  *
- * <p><strong>A base de IA mora aqui</strong> enquanto este for o único uso dela: a porta do provedor,
- * com um adaptador para o modelo local e outro para o Bedrock em São Paulo, o registro de uso por
- * Conta, sem conteúdo, e o teto de envios por dia. Uma abstração se justifica com dois usos reais;
- * quando o segundo chegar, a base sai para um módulo próprio.
+ * <p>A chamada ao modelo, o registro de uso e o teto de envios por dia do catálogo ficam na base de
+ * IA, que a leitura do pedido também usa; aqui ficam a instrução, a conferência do rascunho e o texto de
+ * cada recusa.
  *
- * <p>Depende de {@code shared} e da API de contas, para recusar a Conta só leitura. Nenhum módulo
- * depende dele.
+ * <p>Depende de {@code shared}, da API de contas, para recusar a Conta só leitura, e da API da base de
+ * IA. Nenhum módulo depende dele.
  */
 @ApplicationModule(displayName = "Importacao")
 package br.com.caixasimples.importacao;

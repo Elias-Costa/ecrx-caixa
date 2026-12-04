@@ -1,0 +1,22 @@
+{
+  "descricao": "Abreviação e observação de preparo, que fica só no trecho.",
+  "catalogo": "lanchonete",
+  "itens": [
+    {
+      "nome": "X-Tudo",
+      "quantidade": 2
+    },
+    {
+      "nome": "X-Salada",
+      "quantidade": 1
+    },
+    {
+      "nome": "Coxinha de frango com catupiry",
+      "quantidade": 3
+    },
+    {
+      "nome": "Refrigerante lata",
+      "quantidade": 2
+    }
+  ]
+}

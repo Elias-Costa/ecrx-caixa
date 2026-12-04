@@ -1,0 +1,22 @@
+{
+  "descricao": "Caixa, pacote e nome curto de cada item.",
+  "catalogo": "mercearia",
+  "itens": [
+    {
+      "nome": "Leite integral 1 litro",
+      "quantidade": 2
+    },
+    {
+      "nome": "Café em pó 500 g",
+      "quantidade": 1
+    },
+    {
+      "nome": "Macarrão espaguete 500 g",
+      "quantidade": 3
+    },
+    {
+      "nome": "Molho de tomate 340 g",
+      "quantidade": 1
+    }
+  ]
+}

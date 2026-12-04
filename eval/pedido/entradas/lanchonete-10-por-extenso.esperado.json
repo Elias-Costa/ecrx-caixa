@@ -1,0 +1,18 @@
+{
+  "descricao": "Quantidades por extenso e no plural.",
+  "catalogo": "lanchonete",
+  "itens": [
+    {
+      "nome": "Pão de queijo",
+      "quantidade": 3
+    },
+    {
+      "nome": "Coxinha de frango",
+      "quantidade": 2
+    },
+    {
+      "nome": "Kibe",
+      "quantidade": 1
+    }
+  ]
+}

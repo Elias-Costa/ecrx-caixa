@@ -1,0 +1,18 @@
+{
+  "descricao": "Carne em meio quilo, frango em quilo com vírgula e tomate em gramas.",
+  "catalogo": "mercearia",
+  "itens": [
+    {
+      "nome": "Carne moída",
+      "quantidade": 0.5
+    },
+    {
+      "nome": "Coxa e sobrecoxa de frango",
+      "quantidade": 1.5
+    },
+    {
+      "nome": "Tomate",
+      "quantidade": 0.8
+    }
+  ]
+}

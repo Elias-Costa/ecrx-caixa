@@ -26,6 +26,7 @@ consumi-la, para o contrato HTTP ser exercitado pela interface.
 - [Estoque](#estoque)
 - [Sincronização](#sincronização)
 - [Cadastro por foto ou texto](#cadastro-por-foto-ou-texto)
+- [Leitura do pedido colado](#leitura-do-pedido-colado)
 - [Concorrência](#concorrência)
 - [Erros do aplicativo](#erros-do-aplicativo)
 - [Saúde da aplicação](#saúde-da-aplicação)
@@ -258,6 +259,27 @@ leitura da mesma Conta reservou a mesma vez no mesmo instante; e 429 a partir da
 leitura do dia do balcão, com o dia em que volta. Depois que o pedido chega ao modelo, a leitura
 conta no teto: o tempo esgotado em dois minutos, a recusa do provedor e a resposta fora do formato
 recebem 502 em Problem Details, que o aplicativo distingue da resposta do proxy sem a aplicação.
+
+## Leitura do pedido colado
+
+As duas rotas valem para o administrador e o operador. `POST /api/pedidos/texto` recebe `{texto,
+catalogo}`: o texto do pedido, de 1 a 2 mil caracteres depois de aparado, e o catálogo, de 1 a 300
+itens com `nome`, de até 120 caracteres, e `unidade`, de até 60 ou nula, na ordem que a resposta usa.
+Antes do envio ao modelo, o servidor troca no texto o telefone por `[telefone]` e o e-mail por
+`[e-mail]`. Responde 200 com o rascunho, sem criar venda: `itens`, até 50, cada um com `posicao`, de 1
+ao tamanho do catálogo enviado, `quantidade`, na unidade do item, nula quando o modelo não a converteu
+ou ela fura a regra do item da venda, `trecho`, as palavras do pedido que deram o item, e
+`pendencias`, em texto de tela; `naoAchados`, até 50, cada um com o `trecho`; e `limiteAtingido`,
+verdadeiro quando o modelo chegou ao máximo de uma das listas. O número que o modelo devolve fora do
+catálogo enviado vira não achado. `GET /api/pedidos/uso` responde `ligado`, `teto`, `restantesHoje` e
+`voltaEm`, contados à parte do cadastro por foto.
+
+Antes do modelo, e sem contar no teto: 400 para o texto em branco ou longo demais e para o catálogo
+vazio, acima de 300 itens ou com item sem nome ou longo demais; 503 quando o servidor não tem
+provedor configurado; 409 quando a Conta está só leitura ou quando outra leitura da mesma Conta
+reservou a mesma vez no mesmo instante; e 429 a partir da quinquagésima primeira leitura do dia do
+balcão, com o dia em que volta. Depois que o pedido chega ao modelo, a leitura conta no teto, e o
+tempo esgotado, a recusa do provedor e a resposta fora do formato recebem 502 em Problem Details.
 
 ## Concorrência
 

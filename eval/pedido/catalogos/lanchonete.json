@@ -1,0 +1,249 @@
+{
+  "descricao": "Uma lanchonete de bairro inventada, com lanches, salgados, porções, bebidas e sobremesas; o sorvete é vendido a quilo.",
+  "itens": [
+    {
+      "nome": "X-Burguer",
+      "unidade": "un"
+    },
+    {
+      "nome": "X-Salada",
+      "unidade": "un"
+    },
+    {
+      "nome": "X-Bacon",
+      "unidade": "un"
+    },
+    {
+      "nome": "X-Egg",
+      "unidade": "un"
+    },
+    {
+      "nome": "X-Tudo",
+      "unidade": "un"
+    },
+    {
+      "nome": "X-Frango",
+      "unidade": "un"
+    },
+    {
+      "nome": "X-Calabresa",
+      "unidade": "un"
+    },
+    {
+      "nome": "Misto quente",
+      "unidade": "un"
+    },
+    {
+      "nome": "Cachorro-quente simples",
+      "unidade": "un"
+    },
+    {
+      "nome": "Cachorro-quente completo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Hambúrguer artesanal",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sanduíche natural de frango",
+      "unidade": "un"
+    },
+    {
+      "nome": "Bauru",
+      "unidade": "un"
+    },
+    {
+      "nome": "Americano",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pastel de carne",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pastel de queijo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pastel de frango com catupiry",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pastel de pizza",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pastel de calabresa",
+      "unidade": "un"
+    },
+    {
+      "nome": "Coxinha de frango",
+      "unidade": "un"
+    },
+    {
+      "nome": "Coxinha de frango com catupiry",
+      "unidade": "un"
+    },
+    {
+      "nome": "Kibe",
+      "unidade": "un"
+    },
+    {
+      "nome": "Esfiha de carne",
+      "unidade": "un"
+    },
+    {
+      "nome": "Esfiha de queijo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Enroladinho de salsicha",
+      "unidade": "un"
+    },
+    {
+      "nome": "Empada de frango",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pão de queijo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Batata frita P",
+      "unidade": "un"
+    },
+    {
+      "nome": "Batata frita G",
+      "unidade": "un"
+    },
+    {
+      "nome": "Batata com cheddar e bacon",
+      "unidade": "un"
+    },
+    {
+      "nome": "Mandioca frita",
+      "unidade": "un"
+    },
+    {
+      "nome": "Calabresa acebolada",
+      "unidade": "un"
+    },
+    {
+      "nome": "Frango a passarinho",
+      "unidade": "un"
+    },
+    {
+      "nome": "Isca de peixe",
+      "unidade": "un"
+    },
+    {
+      "nome": "Prato feito",
+      "unidade": "un"
+    },
+    {
+      "nome": "Marmitex P",
+      "unidade": "un"
+    },
+    {
+      "nome": "Marmitex G",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refrigerante lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Refrigerante 2 litros",
+      "unidade": "un"
+    },
+    {
+      "nome": "Guaraná lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Coca-Cola lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Coca-Cola 600 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Água mineral",
+      "unidade": "un"
+    },
+    {
+      "nome": "Água com gás",
+      "unidade": "un"
+    },
+    {
+      "nome": "Suco de laranja 500 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Suco de maracujá 500 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Suco de abacaxi 500 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Cerveja lata",
+      "unidade": "un"
+    },
+    {
+      "nome": "Cerveja long neck",
+      "unidade": "un"
+    },
+    {
+      "nome": "Energético",
+      "unidade": "un"
+    },
+    {
+      "nome": "Pudim",
+      "unidade": "un"
+    },
+    {
+      "nome": "Mousse de maracujá",
+      "unidade": "un"
+    },
+    {
+      "nome": "Açaí 300 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Açaí 500 ml",
+      "unidade": "un"
+    },
+    {
+      "nome": "Sorvete a quilo",
+      "unidade": "kg"
+    },
+    {
+      "nome": "Fatia de bolo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Brigadeiro",
+      "unidade": "un"
+    },
+    {
+      "nome": "Adicional de bacon",
+      "unidade": "un"
+    },
+    {
+      "nome": "Adicional de queijo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Adicional de ovo",
+      "unidade": "un"
+    },
+    {
+      "nome": "Molho extra",
+      "unidade": null
+    }
+  ]
+}

@@ -6,10 +6,12 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import br.com.caixasimples.TesteDeIntegracao;
 import br.com.caixasimples.contas.CriadorDeContaDeTeste;
 import br.com.caixasimples.contas.CriadorDeContaDeTeste.ContaCriada;
+import br.com.caixasimples.ia.ModeloDeLinguagemDeTeste;
+import br.com.caixasimples.ia.application.Recurso;
+import br.com.caixasimples.ia.internal.UsoDoModelo;
+import br.com.caixasimples.ia.internal.UsoDoModeloRepository;
 import br.com.caixasimples.importacao.application.LeituraDoCatalogoService;
 import br.com.caixasimples.importacao.application.LeituraDoCatalogoService.TetoDeEnviosException;
-import br.com.caixasimples.importacao.internal.UsoDoModelo;
-import br.com.caixasimples.importacao.internal.UsoDoModeloRepository;
 import br.com.caixasimples.shared.FusoDeReferencia;
 import br.com.caixasimples.shared.TenantContext;
 import br.com.caixasimples.shared.UsuarioContext;
@@ -49,17 +51,17 @@ class IsolamentoDoUsoDoModeloTest extends TesteDeIntegracao {
     void tetoERegistroFicamNaPropriaConta() {
         ContaCriada contaA = criador.criar("Cafeteria Aurora", SENHA);
         ContaCriada contaB = criador.criar("Loja da Esquina", SENHA);
-        for (int envio = 1; envio <= LeituraDoCatalogoService.TETO_POR_DIA; envio++) {
+        for (int envio = 1; envio <= Recurso.CATALOGO.tetoPorDia(); envio++) {
             contaA.comoUsuario(() -> leitura.lerTexto("Café 5,00"));
         }
         assertThatExceptionOfType(TetoDeEnviosException.class)
                 .isThrownBy(() -> contaA.comoUsuario(() -> leitura.lerTexto("Café 5,00")));
         List<UUID> daA = contaA.comoUsuario(() -> usos.findAll().stream().map(UsoDoModelo::getId)
                 .toList());
-        assertThat(daA).hasSize(LeituraDoCatalogoService.TETO_POR_DIA);
+        assertThat(daA).hasSize(Recurso.CATALOGO.tetoPorDia());
 
         contaB.comoUsuario(() -> {
-            assertThat(usos.countByDia(hoje())).as("contagem do teto da conta B").isZero();
+            assertThat(usos.countByRecursoAndDia(Recurso.CATALOGO, hoje())).as("contagem do teto da conta B").isZero();
             assertThat(usos.findAll()).as("registro de uso da conta B").isEmpty();
             assertThat(usos.findAllById(daA)).as("ids da conta A, lidos como B").isEmpty();
             assertThat(leitura.consultarUso().restantesHoje()).isEqualTo(20);
@@ -72,7 +74,7 @@ class IsolamentoDoUsoDoModeloTest extends TesteDeIntegracao {
                 .satisfies(uso -> assertThat(uso.getOrdemNoDia())
                         .as("a ordem da B começa em 1, ao lado das vinte da A no mesmo dia")
                         .isEqualTo(1)));
-        contaA.comoUsuario(() -> assertThat(usos.countByDia(hoje())).isEqualTo(20));
+        contaA.comoUsuario(() -> assertThat(usos.countByRecursoAndDia(Recurso.CATALOGO, hoje())).isEqualTo(20));
     }
 
     private static LocalDate hoje() {

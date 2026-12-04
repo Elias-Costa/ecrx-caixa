@@ -917,6 +917,17 @@ main.cadastro {
 .importacao__observacoes { display: grid; gap: 4px; }
 .importacao__item > .mensagem-erro { margin: 8px 0 0; }
 
+/* Leitura do pedido colado: na conferência, cada item é um bloco com a caixa no alto, o produto, a
+   quantidade num campo estreito e o trecho do pedido em texto secundário, para comparar sem procurar. */
+.pedido__item { display: block; }
+.pedido__produto { margin: 4px 0 8px; }
+.pedido__quantidade { max-width: 14rem; }
+.pedido__trecho, .pedido__subtotal { color: var(--cor-texto-secundario); }
+.pedido__nao-achados { padding-left: 1.25rem; }
+.pedido__total { font-weight: 600; }
+.pdv__pedido { margin-bottom: 12px; }
+.pdv__pedido .pdv__ajuda { margin: 4px 0 0; }
+
 /* Tabela de números, dos relatórios e do caixa: o rótulo à esquerda, os valores à direita com
    algarismos de largura igual, para as colunas se lerem de cima a baixo. A palavra nunca quebra no
    meio; só o NSU, que não tem espaço. */

@@ -1,0 +1,18 @@
+{
+  "descricao": "Itens sem número, que valem um cada.",
+  "catalogo": "lanchonete",
+  "itens": [
+    {
+      "nome": "Cachorro-quente completo",
+      "quantidade": 1
+    },
+    {
+      "nome": "Batata com cheddar e bacon",
+      "quantidade": 1
+    },
+    {
+      "nome": "Água com gás",
+      "quantidade": 1
+    }
+  ]
+}
