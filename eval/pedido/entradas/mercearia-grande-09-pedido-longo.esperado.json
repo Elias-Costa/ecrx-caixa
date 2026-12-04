@@ -1,0 +1,131 @@
+{
+  "descricao": "Pedido longo no catálogo grande: uns 30 itens do começo ao fim do alfabeto, escritos como no catálogo, com o número ao lado e sem erro. Mede se o corte deixa item fora quando os parecidos passam do máximo.",
+  "catalogo": "mercearia-grande",
+  "tipo": "simples",
+  "itens": [
+    {
+      "nome": "Açúcar cristal 5 kg",
+      "quantidade": 1
+    },
+    {
+      "nome": "Feijão carioca 1 kg",
+      "quantidade": 3
+    },
+    {
+      "nome": "Café em pó 500 g",
+      "quantidade": 2
+    },
+    {
+      "nome": "Leite integral 1 litro",
+      "quantidade": 12
+    },
+    {
+      "nome": "Macarrão espaguete 500 g",
+      "quantidade": 4
+    },
+    {
+      "nome": "Molho de tomate 340 g",
+      "quantidade": 4
+    },
+    {
+      "nome": "Farinha de mandioca 1 kg",
+      "quantidade": 2
+    },
+    {
+      "nome": "Sal refinado 1 kg",
+      "quantidade": 1
+    },
+    {
+      "nome": "Óleo de soja 900 ml",
+      "quantidade": 3
+    },
+    {
+      "nome": "Biscoito cream cracker",
+      "quantidade": 2
+    },
+    {
+      "nome": "Manteiga 200 g",
+      "quantidade": 1
+    },
+    {
+      "nome": "Requeijão 200 g",
+      "quantidade": 2
+    },
+    {
+      "nome": "Sardinha em lata",
+      "quantidade": 4
+    },
+    {
+      "nome": "Extrato de tomate 140 g",
+      "quantidade": 2
+    },
+    {
+      "nome": "Ketchup 400 g",
+      "quantidade": 1
+    },
+    {
+      "nome": "Maionese 500 g",
+      "quantidade": 1
+    },
+    {
+      "nome": "Tempero pronto completo",
+      "quantidade": 2
+    },
+    {
+      "nome": "Vinagre de álcool 750 ml",
+      "quantidade": 1
+    },
+    {
+      "nome": "Uva-passa 100 g",
+      "quantidade": 1
+    },
+    {
+      "nome": "Guaraná 2 litros",
+      "quantidade": 2
+    },
+    {
+      "nome": "Refrigerante laranja 2 litros",
+      "quantidade": 1
+    },
+    {
+      "nome": "Cerveja lata 473 ml",
+      "quantidade": 12
+    },
+    {
+      "nome": "Papel higiênico 12 rolos",
+      "quantidade": 1
+    },
+    {
+      "nome": "Água sanitária 1 litro",
+      "quantidade": 2
+    },
+    {
+      "nome": "Limpador multiuso",
+      "quantidade": 1
+    },
+    {
+      "nome": "Palha de aço",
+      "quantidade": 1
+    },
+    {
+      "nome": "Saco de lixo 50 litros",
+      "quantidade": 1
+    },
+    {
+      "nome": "Sabonete 90 g",
+      "quantidade": 6
+    },
+    {
+      "nome": "Creme dental 90 g",
+      "quantidade": 2
+    },
+    {
+      "nome": "Xampu 350 ml",
+      "quantidade": 1
+    },
+    {
+      "nome": "Inseticida",
+      "quantidade": 1
+    }
+  ]
+}

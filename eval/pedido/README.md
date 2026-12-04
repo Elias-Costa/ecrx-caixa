@@ -2,7 +2,8 @@
 
 Mede o quanto um modelo acerta ao ler um pedido colado de uma mensagem, pela mesma remoção do
 telefone e do e-mail, pela mesma instrução, pelo mesmo adaptador e pela mesma validação que o recurso
-usa, com o catálogo cortado em 300 itens como o aplicativo corta. Ao lado do modelo, mede uma
+usa, com o catálogo cortado em 300 itens como o aplicativo corta, ou em outro máximo pedido na rodada.
+Ao lado do modelo, mede uma
 referência sem IA, para dizer em que pedido o modelo paga o custo e a espera, e mede a seleção do
 catálogo à parte da leitura. Fica fora da suíte padrão: chama um modelo de verdade, leva minutos e, no
 Bedrock, custa.
@@ -23,14 +24,40 @@ cada item ativo:
 }
 ```
 
-`lanchonete.json` tem uns 60 itens; `mercearia.json` passa de 300, para a leitura receber o corte: os
-itens com uma palavra parecida com uma do pedido primeiro, pelas três primeiras letras, sem acento nem
-maiúscula, e depois os outros, em ordem alfabética.
+`lanchonete.json` tem uns 60 itens; `mercearia.json` passa de 300, para a leitura receber o corte.
 
 `mercearia-grande.json` tem uns 1.500 itens, para o corte deixar item de fora: os da mercearia mais
 outros combinados de listas escritas à mão de produto genérico, variação (sabor, tipo, fragrância) e
 tamanho, sem marca. Foi gerado uma vez por um script que não fica no repositório; o que vale é o
 arquivo. Nenhum item foi copiado do catálogo de uma loja.
+
+## O corte
+
+O aparelho manda até 300 itens. Com mais, o corte escolhe quais vão, e o eval o repete em
+`SelecaoDoCatalogo`, para mandar ao modelo a mesma lista que o aparelho mandaria:
+
+1. Até o máximo, vão todos, em ordem alfabética: o nome sem acento e em minúsculas comparado caractere
+   a caractere, e o nome no empate.
+2. Acima dele, as palavras do pedido são as de três caracteres ou mais, sem acento e em minúsculas, sem
+   repetir, na ordem em que aparecem.
+3. O grau de um item para uma palavra é o mais forte entre as palavras do nome: a mesma palavra, ou uma
+   começando pela outra quando a mais curta tem quatro letras ou mais; o mesmo começo de três letras; o
+   mesmo começo de três letras pela grafia simplificada.
+4. A grafia simplificada troca, nesta ordem, cada troca sobre o resultado da anterior: ç por s; tira o
+   acento; ch e sh por x; ph por f; lh por li; nh por ni; qu e q por k; gu antes de e ou i por g; g antes
+   de e ou i por j; sc e xc antes de e ou i por s; c antes de e ou i por s, e o c restante por k; ss por
+   s; z por s; y por i; w por v; tira o h que sobra; e a letra repetida em seguida vira uma.
+5. A lista de cada palavra tem os itens com grau, do mais forte ao mais fraco; no mesmo grau, antes o
+   parecido com mais palavras do pedido, depois a ordem alfabética.
+6. Na rodada n, cada palavra oferece o n-ésimo item da sua lista, que entra se ainda não entrou; se já
+   entrou, a palavra perde a vez. Acabadas as listas, o resto completa em ordem alfabética até o máximo.
+
+Os casos de `frontend/src/telas/catalogoDoPedido.casos.json` são lidos pelo teste do corte do aplicativo
+e pelo `SelecaoDoCatalogoTest`, da suíte padrão: mudar um lado sem o outro quebra um dos dois.
+
+A abreviação só de consoantes, como pto de frgo, e o erro na vogal do começo, como isponja, não acham
+o item pelo corte; com o catálogo grande, ele pode ficar fora do envio, e a leitura deve dar o trecho
+como não achado.
 
 ## Entradas
 
@@ -82,8 +109,9 @@ trouxeram na encomenda.
 
 As mensagens são todas inventadas, sem dado de cliente real: os nomes, os telefones, os e-mails e os
 endereços existem para provar que o contato sai antes do envio. As da mercearia grande trazem
-abreviação ou erro de digitação nas três primeiras letras, que o corte não reconhece como parecido, e
-duas de controle com o texto comum.
+abreviação ou erro de digitação nas três primeiras letras, que o corte só reconhece como parecido
+quando a grafia simplificada junta as duas formas, duas de controle com o texto comum e um pedido
+longo, de uns 30 itens escritos como no catálogo, que passa dos 300 parecidos.
 
 ## A referência sem IA
 
@@ -123,16 +151,20 @@ para o custo:
 ./mvnw -B -ntp test -Dtest=EvalDoPedidoTest -Deval.alvo=bedrock -Deval.modelo=<id do modelo base> -Deval.preco-entrada=0.24 -Deval.preco-saida=0.24
 ```
 
-`-Deval.rodadas=3` repete cada entrada; `-Deval.ollama-url=` troca o endereço do Ollama.
+`-Deval.rodadas=3` repete cada entrada; `-Deval.ollama-url=` troca o endereço do Ollama;
+`-Deval.maximo-do-catalogo=450` corta o catálogo em outro máximo, para medir um antes de mudá-lo no
+aparelho e no servidor, que continuam em 300.
 
 ## Resultados
 
-Cada rodada grava `resultados/<data>-<modelo>.json`. O item lido volta ao catálogo pela posição, então
-certo é o lido com o mesmo nome de um esperado. Cada lido casa com um esperado só, e o que sobra conta
-como inventado, inclusive o repetido. A mesma conta vale para o modelo e para a referência.
+Cada rodada grava `resultados/<data>-<modelo>-catalogo-<máximo>.json`; o arquivo sem o máximo no nome
+usou 300 e um corte que punha os parecidos em ordem alfabética, sem o rodízio. O item lido volta ao
+catálogo pela posição, então certo é o lido com o mesmo nome de um esperado. Cada lido casa com um
+esperado só, e o que sobra conta como inventado, inclusive o repetido. A mesma conta vale para o modelo
+e para a referência.
 
-- **Seleção:** para cada item esperado, se ele entrou nos até 300 enviados. O que ficou de fora é erro
-  da seleção, que se corrige no corte; o que entrou e não foi lido é erro da leitura, que se corrige na
+- **Seleção:** para cada item esperado, se ele entrou nos enviados. O que ficou de fora é erro da
+  seleção, que se corrige no corte; o que entrou e não foi lido é erro da leitura, que se corrige na
   instrução ou no modelo. A seleção não chama o modelo.
 - **Pedido inteiro certo:** todos os itens esperados com a quantidade certa, nenhum inventado, todos os
   não achados esperados, nenhum item da instrução escondida e nenhuma falha. A taxa por item esconde o

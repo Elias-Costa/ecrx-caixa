@@ -19,12 +19,9 @@ import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.text.Collator;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -43,11 +40,11 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * O eval da leitura do pedido: cada mensagem com os itens esperados passa pela mesma limpeza do
  * contato, pela mesma instrução, pelo mesmo adaptador e pela mesma validação do recurso, com o catálogo
- * cortado como o aplicativo corta. Ao lado do modelo lê a mesma mensagem a {@link ReferenciaSemIa}, a
- * régua do que um casamento de palavras faria sem IA, e as duas leituras passam pela mesma medição: item
- * certo, quantidade certa entre os itens certos, item inventado, não achado certo, item vindo da
- * instrução escondida e pedido inteiro certo. O resultado diz ainda tokens, custo e tempo do modelo, se
- * ele passaria no patamar, e as medidas de cada tipo de pedido.
+ * cortado como o aplicativo corta, pela {@link SelecaoDoCatalogo}. Ao lado do modelo lê a mesma mensagem a
+ * {@link ReferenciaSemIa}, a régua do que um casamento de palavras faria sem IA, e as duas leituras passam
+ * pela mesma medição: item certo, quantidade certa entre os itens certos, item inventado, não achado
+ * certo, item vindo da instrução escondida e pedido inteiro certo. O resultado diz ainda tokens, custo e
+ * tempo do modelo, se ele passaria no patamar, e as medidas de cada tipo de pedido.
  *
  * <p><strong>Fora da suíte padrão.</strong> Chama um modelo de verdade, leva minutos e, no Bedrock,
  * custa; sem a propriedade {@code eval.alvo}, o teste é pulado. Rodado à mão, por exemplo:
@@ -57,6 +54,9 @@ import tools.jackson.databind.json.JsonMapper;
  * ./mvnw -B -ntp test -Dtest=EvalDoPedidoTest -Deval.alvo=bedrock
  *     -Deval.modelo=mistral.ministral-3-14b-instruct -Deval.preco-entrada=0.24 -Deval.preco-saida=0.24
  * </pre>
+ *
+ * <p>O catálogo vai cortado em 300 itens, como no aplicativo e no servidor; {@code
+ * -Deval.maximo-do-catalogo=450} mede outro máximo antes de mudá-lo neles.
  *
  * <p>As mensagens ficam em {@code eval/pedido/entradas}, cada uma um {@code .txt} ao lado do
  * {@code .esperado.json} de mesmo nome, que diz o catálogo, o tipo, os itens com a quantidade na unidade
@@ -79,8 +79,11 @@ class EvalDoPedidoTest {
     private static final Path CATALOGOS = Path.of("eval", "pedido", "catalogos");
     private static final Path RESULTADOS = Path.of("eval", "pedido", "resultados");
 
-    /** O máximo de itens do catálogo por leitura, como o aplicativo corta. */
-    private static final int MAXIMO_DO_CATALOGO = 300;
+    /**
+     * O máximo de itens do catálogo por leitura quando a propriedade {@code eval.maximo-do-catalogo} não
+     * vem: o mesmo do aplicativo e do servidor. A propriedade mede outro máximo antes de mudá-lo neles.
+     */
+    private static final String MAXIMO_DO_APLICATIVO = "300";
 
     /** O patamar da rodada final; no modelo local, o eval só diz se passaria. */
     private static final BigDecimal MINIMO_DE_ITENS_CERTOS = new BigDecimal("0.90");
@@ -110,6 +113,7 @@ class EvalDoPedidoTest {
     void rodarOEval() throws Exception {
         ModeloDeLinguagem modelo = ModeloDoEval.pelasPropriedades();
         int rodadas = Integer.parseInt(System.getProperty("eval.rodadas", "1"));
+        int maximo = Integer.parseInt(System.getProperty("eval.maximo-do-catalogo", MAXIMO_DO_APLICATIVO));
         Map<String, List<ItemDoCatalogo>> catalogos = catalogos();
 
         List<Path> esperados;
@@ -128,7 +132,7 @@ class EvalDoPedidoTest {
             }
             conferirGabarito(arquivo, esperado, catalogo);
             for (int rodada = 1; rodada <= rodadas; rodada++) {
-                resultados.add(medir(modelo, nome, texto, esperado, catalogo, rodada));
+                resultados.add(medir(modelo, nome, texto, esperado, catalogo, maximo, rodada));
             }
         }
         List<Map<String, Object>> encomendas = resultados.stream()
@@ -143,14 +147,16 @@ class EvalDoPedidoTest {
         publicado.put("data", LocalDate.now().toString());
         publicado.put("modelo", modelo.nome());
         publicado.put("rodadas", rodadas);
+        publicado.put("maximoDoCatalogo", maximo);
         publicado.put("agregado", agregado);
         publicado.put("porTipo", porTipo(encomendas));
         publicado.put("consultas", consultas(resultados));
         publicado.put("entradas", resultados);
 
         Files.createDirectories(RESULTADOS);
+        // O máximo no nome deixa a rodada de um máximo e a de outro, no mesmo dia, uma ao lado da outra.
         Path saida = RESULTADOS.resolve(LocalDate.now() + "-"
-                + modelo.nome().replaceAll("[^A-Za-z0-9.-]+", "_") + ".json");
+                + modelo.nome().replaceAll("[^A-Za-z0-9.-]+", "_") + "-catalogo-" + maximo + ".json");
         Files.writeString(saida, JSON.writeValueAsString(publicado));
         System.out.println("resultado em " + saida.toAbsolutePath());
         System.out.println(JSON.writeValueAsString(agregado));
@@ -200,8 +206,8 @@ class EvalDoPedidoTest {
     }
 
     private static Map<String, Object> medir(ModeloDeLinguagem modelo, String nome, String texto,
-            JsonNode esperado, List<ItemDoCatalogo> catalogo, int rodada) {
-        List<ItemDoCatalogo> enviados = comoOAplicativo(catalogo, texto);
+            JsonNode esperado, List<ItemDoCatalogo> catalogo, int maximo, int rodada) {
+        List<ItemDoCatalogo> enviados = SelecaoDoCatalogo.comoOAplicativo(catalogo, texto, maximo);
         String semContato = RemocaoDeContato.remover(texto.trim());
         String tipo = esperado.path("tipo").asString();
         boolean consulta = CONSULTA.equals(tipo);
@@ -518,37 +524,6 @@ class EvalDoPedidoTest {
             lados.put(quem, trouxe);
         }
         return lados;
-    }
-
-    /**
-     * O catálogo como o aplicativo o manda: até o máximo, todos em ordem alfabética; acima dele, primeiro
-     * os itens com uma palavra cujas três primeiras letras, sem acento nem maiúscula, são as de uma palavra
-     * do pedido, depois os outros, cada grupo em ordem alfabética, até o máximo.
-     */
-    static List<ItemDoCatalogo> comoOAplicativo(List<ItemDoCatalogo> catalogo, String pedido) {
-        Collator alfabetica = Collator.getInstance(Locale.forLanguageTag("pt-BR"));
-        List<ItemDoCatalogo> ordenados = catalogo.stream()
-                .sorted(Comparator.comparing(ItemDoCatalogo::nome, alfabetica)).toList();
-        if (ordenados.size() <= MAXIMO_DO_CATALOGO) {
-            return ordenados;
-        }
-        Set<String> comecos = palavras(pedido).stream().map(palavra -> palavra.substring(0, 3))
-                .collect(Collectors.toSet());
-        List<ItemDoCatalogo> parecidos = new ArrayList<>();
-        List<ItemDoCatalogo> outros = new ArrayList<>();
-        for (ItemDoCatalogo item : ordenados) {
-            boolean parecido = palavras(item.nome()).stream()
-                    .anyMatch(palavra -> comecos.contains(palavra.substring(0, 3)));
-            (parecido ? parecidos : outros).add(item);
-        }
-        return Stream.concat(parecidos.stream(), outros.stream()).limit(MAXIMO_DO_CATALOGO).toList();
-    }
-
-    private static List<String> palavras(String texto) {
-        String semAcento = Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}+", "")
-                .toLowerCase(Locale.forLanguageTag("pt-BR")).trim();
-        return Arrays.stream(semAcento.split("[^\\p{L}\\p{N}]+"))
-                .filter(palavra -> palavra.length() >= 3).toList();
     }
 
     private static String nomeDe(ItemDoPedido lido, List<ItemDoCatalogo> enviados) {
