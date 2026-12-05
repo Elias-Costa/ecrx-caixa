@@ -11,6 +11,9 @@ export const dataHora = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short', timeStyle: 'short', timeZone: FUSO_DO_BALCAO,
 })
 
+/** Só a data, no mesmo fuso, para o texto que sai do aparelho e só precisa dizer o dia. */
+export const dataSemHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: FUSO_DO_BALCAO })
+
 /** Só a hora, no mesmo fuso: na lista de um caixa, a data se repetiria em toda linha. */
 export const hora = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short', timeZone: FUSO_DO_BALCAO })
 

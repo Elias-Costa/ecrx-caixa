@@ -1,10 +1,12 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { caixa } from '../api/caixa'
 import { ErroDaApi, SemConexao } from '../api/cliente'
 import { fiado } from '../api/fiado'
 import { vendas } from '../api/vendas'
+import { moeda } from '../formatos'
+import type { Identidade } from '../sessao/Identidade'
 import { SessaoContext } from '../sessao/contexto'
 import { TelaDeFiado } from './TelaDeFiado'
 
@@ -173,7 +175,8 @@ it('o total da Conta no topo, quem deve mais primeiro e cada venda pela data, co
     expect(screen.getByText(/Saldo: R\$\s20,30 em 2 vendas, a mais antiga em aberto há 11 dias\./)).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver vendas' }))
-    const vendasDaLia = screen.getByRole('button', { name: 'Esconder vendas' }).nextElementSibling as HTMLElement
+    const esconder = screen.getByRole('button', { name: 'Esconder vendas' })
+    const vendasDaLia = document.getElementById(esconder.getAttribute('aria-controls')!)!
     expect([...vendasDaLia.querySelectorAll('li')].map((venda) => venda.querySelector('p')?.textContent)).toEqual([
       'Venda de 23/10/2026, 09:01, em aberto há 11 dias.',
       'Venda de 03/11/2026, 10:00, em aberto desde hoje.',
@@ -281,4 +284,172 @@ it('com a Conta só leitura, a lista de quem deve continua e o Receber sai', asy
     .toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Receber' })).not.toBeInTheDocument()
   expect(receber).not.toHaveBeenCalled()
+})
+
+describe('Cobrar', () => {
+  const ADMIN: Identidade = { usuarioId: 'admin-1', nome: 'Bia', perfil: 'ADMIN', contaId: 'conta-1',
+    nomeNegocio: 'Cafeteria Aurora', estoqueHabilitado: false, chavePix: 'loja@exemplo.com', cidadePix: 'Salvador' }
+  const OPERADOR: Identidade = { ...ADMIN, usuarioId: 'operador-1', nome: 'Ana', perfil: 'OPERADOR' }
+
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'share')
+    Reflect.deleteProperty(navigator, 'clipboard')
+  })
+
+  /** Lia deve em duas vendas e Dona Marta numa; sem caixa aberto, o Receber não aparece, e o Cobrar sim. */
+  function mostrarComo(identidade: Identidade) {
+    vi.spyOn(caixa, 'abertaDoOperadorAtual').mockResolvedValue(undefined)
+    vi.spyOn(fiado, 'dividas').mockResolvedValue([
+      { vendaId: 'venda-1', clienteId: 'cliente-1', nomeCliente: 'Lia',
+        concluidoEm: '2026-11-25T15:00:00Z', saldoDevedor: 7 },
+      { vendaId: 'venda-2', clienteId: 'cliente-2', nomeCliente: 'Dona Marta',
+        concluidoEm: '2026-11-20T15:00:00Z', saldoDevedor: 8 },
+      { vendaId: 'venda-3', clienteId: 'cliente-1', nomeCliente: 'Lia',
+        concluidoEm: '2026-11-12T15:00:00Z', saldoDevedor: 18 },
+    ])
+    return render(<MemoryRouter><SessaoContext.Provider value={{
+      identidade, entrar: vi.fn(), sair: vi.fn(), atualizarIdentidade: vi.fn(), relerIdentidade: vi.fn(),
+    }}><TelaDeFiado /></SessaoContext.Provider></MemoryRouter>)
+  }
+
+  async function cartaoDe(nome: string): Promise<HTMLElement> {
+    return (await screen.findByText(nome)).closest('li')!
+  }
+
+  function compartilhamento(resposta: () => Promise<void>) {
+    const share = vi.fn((_dados: ShareData) => resposta())
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true })
+    return share
+  }
+
+  function areaDeTransferencia(resposta: () => Promise<void>) {
+    const escrever = vi.fn(resposta)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: escrever }, configurable: true })
+    return escrever
+  }
+
+  it('aparece em cada cliente para o administrador, mesmo sem caixa aberto, e não para o operador', async () => {
+    const { unmount } = mostrarComo(ADMIN)
+    expect(within(await cartaoDe('Lia')).getByRole('button', { name: 'Cobrar' })).toBeInTheDocument()
+    expect(within(await cartaoDe('Dona Marta')).getByRole('button', { name: 'Cobrar' })).toBeInTheDocument()
+    unmount()
+
+    mostrarComo(OPERADOR)
+    await cartaoDe('Lia')
+    expect(screen.queryByRole('button', { name: 'Cobrar' })).not.toBeInTheDocument()
+  })
+
+  it('não aparece na Conta só leitura, que não registra o recebimento que ele cobra', async () => {
+    mostrarComo({ ...ADMIN, plano: 'COMPLETO', situacaoDoPlano: 'SOMENTE_LEITURA',
+      vencimentoDoPlano: '2026-09-15', inicioDaSuspensao: '2026-09-19' })
+
+    await cartaoDe('Lia')
+    expect(screen.queryByRole('button', { name: 'Cobrar' })).not.toBeInTheDocument()
+  })
+
+  it('entrega ao compartilhamento a mensagem do cliente, com cada venda e o Pix do total, sem copiar', async () => {
+    const share = compartilhamento(() => Promise.resolve())
+    const escrever = areaDeTransferencia(() => Promise.resolve())
+    mostrarComo(ADMIN)
+
+    fireEvent.click(within(await cartaoDe('Lia')).getByRole('button', { name: 'Cobrar' }))
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1))
+    const texto = share.mock.calls[0][0].text ?? ''
+    expect(texto.split('\n').slice(0, 5)).toEqual(['Cafeteria Aurora',
+      `Olá, Lia. Seu saldo em aberto é de ${moeda.format(25)}:`,
+      `12/11/2026: ${moeda.format(18)}`, `25/11/2026: ${moeda.format(7)}`,
+      'Para pagar por Pix, copie o código abaixo e cole no aplicativo do seu banco:'])
+    expect(texto.split('\n')[5]).toContain('540525.00')
+    expect(escrever).not.toHaveBeenCalled()
+    // A folha de compartilhamento aberta já é a resposta; uma frase a mais diria o que não se sabe.
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('o compartilhamento cancelado não mostra nada nem copia', async () => {
+    const share = compartilhamento(() => Promise.reject(new DOMException('Cancelado', 'AbortError')))
+    const escrever = areaDeTransferencia(() => Promise.resolve())
+    mostrarComo(ADMIN)
+
+    fireEvent.click(within(await cartaoDe('Lia')).getByRole('button', { name: 'Cobrar' }))
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(screen.getAllByRole('button', { name: 'Cobrar' })[0]).toBeEnabled())
+    expect(escrever).not.toHaveBeenCalled()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('o compartilhamento que falha cai na cópia, e a frase só aparece depois da cópia feita', async () => {
+    compartilhamento(() => Promise.reject(new DOMException('Recusado', 'NotAllowedError')))
+    let terminarCopia = () => {}
+    const escrever = areaDeTransferencia(() => new Promise<void>((resolver) => { terminarCopia = resolver }))
+    mostrarComo(ADMIN)
+
+    const lia = await cartaoDe('Lia')
+    fireEvent.click(within(lia).getByRole('button', { name: 'Cobrar' }))
+    await waitFor(() => expect(escrever).toHaveBeenCalledWith(expect.stringContaining('Olá, Lia.')))
+    expect(screen.queryByText(/copiada/)).not.toBeInTheDocument()
+
+    terminarCopia()
+    expect(await within(lia).findByRole('status'))
+      .toHaveTextContent('Mensagem para Lia copiada. Cole no WhatsApp ou em outro aplicativo.')
+    expect(within(await cartaoDe('Dona Marta')).queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('sem compartilhamento e com a cópia recusada, mostra o erro e o texto para copiar à mão', async () => {
+    areaDeTransferencia(() => Promise.reject(new DOMException('Sem permissão', 'NotAllowedError')))
+    mostrarComo(ADMIN)
+
+    const marta = await cartaoDe('Dona Marta')
+    fireEvent.click(within(marta).getByRole('button', { name: 'Cobrar' }))
+    expect(await within(marta).findByRole('alert'))
+      .toHaveTextContent('Não foi possível copiar. Selecione o texto abaixo e copie à mão.')
+    const texto = within(marta).getByRole('textbox', { name: 'Mensagem de cobrança para Dona Marta' })
+    expect(texto).toHaveAttribute('readonly')
+    expect((texto as HTMLTextAreaElement).value).toMatch(/^Cafeteria Aurora\nOlá, Dona Marta\./)
+    expect(screen.queryByText(/copiada/)).not.toBeInTheDocument()
+  })
+
+  it('sem área de transferência no aparelho, também mostra o texto para copiar à mão', async () => {
+    mostrarComo(ADMIN)
+
+    const lia = await cartaoDe('Lia')
+    fireEvent.click(within(lia).getByRole('button', { name: 'Cobrar' }))
+    expect(await within(lia).findByRole('textbox', { name: 'Mensagem de cobrança para Lia' })).toBeInTheDocument()
+  })
+
+  it('os botões ficam desligados enquanto o compartilhamento está aberto', async () => {
+    let fechar = () => {}
+    compartilhamento(() => new Promise<void>((resolver) => { fechar = resolver }))
+    mostrarComo(ADMIN)
+
+    fireEvent.click(within(await cartaoDe('Lia')).getByRole('button', { name: 'Cobrar' }))
+    await waitFor(() => screen.getAllByRole('button', { name: 'Cobrar' })
+      .forEach((botao) => expect(botao).toBeDisabled()))
+    fechar()
+    await waitFor(() => screen.getAllByRole('button', { name: 'Cobrar' })
+      .forEach((botao) => expect(botao).toBeEnabled()))
+  })
+
+  it('o administrador sem chave Pix é avisado, e a mensagem sai sem o Pix', async () => {
+    const share = compartilhamento(() => Promise.resolve())
+    const { unmount } = mostrarComo({ ...ADMIN, chavePix: undefined, cidadePix: undefined })
+
+    await cartaoDe('Lia')
+    expect(screen.getByText(/para a cobrança levar o Pix do total\./))
+      .toHaveTextContent('Cadastre a chave Pix em Configuração para a cobrança levar o Pix do total.')
+    expect(screen.getByRole('link', { name: 'Configuração' })).toHaveAttribute('href', '/configuracao')
+    fireEvent.click(within(await cartaoDe('Lia')).getByRole('button', { name: 'Cobrar' }))
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1))
+    expect(share.mock.calls[0][0].text).not.toContain('Pix')
+    unmount()
+
+    // Com a chave, não há o que avisar; o operador não cobra nem cadastra a chave.
+    mostrarComo(ADMIN)
+    await cartaoDe('Lia')
+    expect(screen.queryByText(/para a cobrança levar o Pix/)).not.toBeInTheDocument()
+    cleanup()
+    mostrarComo({ ...OPERADOR, chavePix: undefined, cidadePix: undefined })
+    await cartaoDe('Lia')
+    expect(screen.queryByText(/para a cobrança levar o Pix/)).not.toBeInTheDocument()
+  })
 })

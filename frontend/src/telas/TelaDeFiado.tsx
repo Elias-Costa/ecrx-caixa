@@ -12,6 +12,7 @@ import { criarVendaLocal } from '../offline/vendaLocal'
 import { useSessao } from '../sessao/useSessao'
 import { somenteLeitura } from '../shell/avisoDoPlano'
 import { CampoDeDinheiro } from './CampoDeDinheiro'
+import { mensagemDeCobranca } from './cobrancaDoFiado'
 import { erroDeCadastro } from './erroDeCadastro'
 import { filtrarPorNome } from './filtroPorNome'
 import { Mensagem } from './Mensagem'
@@ -37,6 +38,14 @@ function textoDoComprovante(c: ComprovanteDeRecebimento, negocio: string): strin
 
 /** As dívidas de um cliente numa linha só: quem deve em dez vendas aparecia dez vezes. */
 type Devedor = { clienteId: string; nomeCliente: string; dividas: Divida[]; totalCentavos: number }
+
+/**
+ * A resposta do Cobrar, no cartão do cliente: a cópia feita, ou a falha dela com o texto, para ser
+ * copiado à mão. O compartilhamento aberto já é a resposta, e não precisa de frase.
+ */
+type RespostaDaCobranca =
+  | { clienteId: string; copiada: true }
+  | { clienteId: string; copiada: false; texto: string }
 
 /**
  * Quem deve mais vem primeiro, e o empate vai pelo nome; dentro de cada cliente, da venda mais antiga
@@ -83,6 +92,9 @@ export function TelaDeFiado() {
   const [comprovante, setComprovante] = useState<ComprovanteDeRecebimento>()
   const [erro, setErro] = useState<{ texto: string; lugar: LugarDoErro }>()
   const [ocupado, setOcupado] = useState(false)
+  const [cobranca, setCobranca] = useState<RespostaDaCobranca>()
+  // Com o compartilhamento aberto, um segundo toque abriria outro por cima, que o navegador recusa.
+  const [cobrando, setCobrando] = useState(false)
   const [carregando, setCarregando] = useState(true)
   // Sem a lista lida, a tela não sabe se há caixa aberto nem quem deve: as frases de vazio diriam
   // que ninguém deve. O fiado não é guardado no aparelho, e sem rede a leitura não chega.
@@ -166,6 +178,37 @@ export function TelaDeFiado() {
     }
   }
 
+  /**
+   * Entrega a mensagem ao compartilhamento do aparelho, de onde o dono a manda pelo WhatsApp ou outro
+   * aplicativo. Sem compartilhamento, ou quando ele falha sem ter sido cancelado, a mensagem vai para a
+   * área de transferência, e a tela só diz que copiou depois da cópia feita.
+   */
+  async function cobrar(devedor: Devedor) {
+    if (!identidade) return
+    const texto = mensagemDeCobranca({ nomeCliente: devedor.nomeCliente, nomeNegocio: identidade.nomeNegocio,
+      dividas: devedor.dividas, chavePix: identidade.chavePix, cidadePix: identidade.cidadePix })
+    setCobranca(undefined); setCobrando(true)
+    try {
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ text: texto })
+          return
+        } catch (falha) {
+          // Quem fecha o compartilhamento sem escolher desistiu, e não precisa de aviso nem de cópia.
+          if ((falha as Error).name === 'AbortError') return
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(texto)
+        setCobranca({ clienteId: devedor.clienteId, copiada: true })
+      } catch {
+        setCobranca({ clienteId: devedor.clienteId, copiada: false, texto })
+      }
+    } finally {
+      setCobrando(false)
+    }
+  }
+
   const erroEm = (lugar: LugarDoErro) => erro?.lugar === lugar ? erro.texto : undefined
   const devedores = agruparPorCliente(dividas)
   const encontrados = filtrarPorNome(devedores, busca, (devedor) => devedor.nomeCliente)
@@ -174,12 +217,30 @@ export function TelaDeFiado() {
 
   // Com a Conta só leitura, o recebimento seria recusado: ele põe dinheiro no caixa.
   const contaSoLeitura = somenteLeitura(identidade, hojeNoBalcao())
+  // Cobrar fala em nome do negócio com quem deve, que é decisão do dono, como vender fiado. No só
+  // leitura, a cobrança seria o começo de um recebimento que a Conta não pode registrar.
+  const podeCobrar = identidade?.perfil === 'ADMIN' && !contaSoLeitura
+  const semChavePix = !identidade?.chavePix || !identidade.cidadePix
 
   // O recebimento continua sendo de uma venda por vez, como a dívida é de cada venda.
   function receberDe(divida: Divida) {
     return sessao && !contaSoLeitura && <button type="button" className="botao botao--secundario"
       onClick={() => { setSelecionada(divida); setComprovante(undefined); setValor(''); setNsu(''); setErro(undefined) }}>
       Receber</button>
+  }
+
+  /** A resposta do Cobrar no cartão de quem foi cobrado, embaixo dos botões. */
+  function respostaDaCobranca(devedor: Devedor) {
+    if (cobranca?.clienteId !== devedor.clienteId) return null
+    if (cobranca.copiada) {
+      return <Mensagem tipo="info"
+        texto={`Mensagem para ${devedor.nomeCliente} copiada. Cole no WhatsApp ou em outro aplicativo.`} />
+    }
+    return <div className="fiado__cobranca">
+      <Mensagem tipo="erro" texto="Não foi possível copiar. Selecione o texto abaixo e copie à mão." />
+      <textarea className="campo__entrada" readOnly rows={8} value={cobranca.texto}
+        aria-label={`Mensagem de cobrança para ${devedor.nomeCliente}`} />
+    </div>
   }
 
   return <section className="cadastro">
@@ -199,6 +260,9 @@ export function TelaDeFiado() {
         <p><Link className="botao" to="/caixa">Ir ao caixa</Link></p>
       </>}
       {dividas.length === 0 ? <p>Nenhuma venda com saldo devedor.</p> : <>
+        {/* Sem a chave, a mensagem sai sem o Pix, e nada no compartilhamento diz que ele faltou. */}
+        {podeCobrar && semChavePix && <p>Cadastre a chave Pix em <Link to="/configuracao">Configuração</Link>
+          {' '}para a cobrança levar o Pix do total.</p>}
         <label className="cadastro__busca">Buscar pelo nome do cliente
           <input type="search" value={busca} onChange={(evento) => setBusca(evento.target.value)} />
         </label>
@@ -208,24 +272,30 @@ export function TelaDeFiado() {
           const unica = devedor.dividas.length === 1 ? devedor.dividas[0] : undefined
           const aberto = devedorAberto === devedor.clienteId
           const idDasVendas = `fiado-vendas-${devedor.clienteId}`
+          const receber = unica && receberDe(unica)
           return <li className="cadastro__item" key={devedor.clienteId}>
             <div className="cadastro__dados"><strong>{devedor.nomeCliente}</strong>
               <p>Saldo: {moeda.format(devedor.totalCentavos / 100)}
                 {unica ? '' : ` em ${devedor.dividas.length} vendas, a mais antiga ${emAberto(devedor.dividas[0].concluidoEm)}.`}</p>
               {unica && <p>{linhaDaVenda(unica)}</p>}
             </div>
-            {unica ? receberDe(unica) : <>
-              <button type="button" className="botao botao--secundario" aria-expanded={aberto}
+            {/* Os botões juntos: soltos no cartão, a quebra de linha do celular os espalharia. Receber
+                vem antes, porque é a ação do balcão e de qualquer perfil. */}
+            {(receber || !unica || podeCobrar) && <div className="cadastro__acoes">
+              {unica ? receber : <button type="button" className="botao botao--secundario" aria-expanded={aberto}
                 aria-controls={idDasVendas} onClick={() => setDevedorAberto(aberto ? null : devedor.clienteId)}>
-                {aberto ? 'Esconder vendas' : 'Ver vendas'}</button>
-              <ul id={idDasVendas} className="cadastro__lista" hidden={!aberto}>
-                {devedor.dividas.map((divida) => <li className="cadastro__item" key={divida.vendaId}>
-                  <div><p>{linhaDaVenda(divida)}</p>
-                    <p>Saldo: {moeda.format(divida.saldoDevedor)}</p></div>
-                  {receberDe(divida)}
-                </li>)}
-              </ul>
-            </>}
+                {aberto ? 'Esconder vendas' : 'Ver vendas'}</button>}
+              {podeCobrar && <button type="button" className="botao botao--secundario" disabled={cobrando}
+                onClick={() => void cobrar(devedor)}>Cobrar</button>}
+            </div>}
+            {!unica && <ul id={idDasVendas} className="cadastro__lista" hidden={!aberto}>
+              {devedor.dividas.map((divida) => <li className="cadastro__item" key={divida.vendaId}>
+                <div><p>{linhaDaVenda(divida)}</p>
+                  <p>Saldo: {moeda.format(divida.saldoDevedor)}</p></div>
+                {receberDe(divida)}
+              </li>)}
+            </ul>}
+            {respostaDaCobranca(devedor)}
           </li>
         })}</ul>
       </>}

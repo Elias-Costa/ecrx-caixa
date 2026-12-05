@@ -121,7 +121,8 @@ As capturas são de uma conta de demonstração, com dados fictícios.
   apurada; histórico por operador e por dia, extrato com quem lançou cada movimento e aviso do caixa
   que ficou aberto desde um dia anterior.
 - **Fiado.** Venda fiada para Cliente cadastrado, registrada pelo administrador, com recebimentos
-  parciais e comprovante de cada um (RF33).
+  parciais e comprovante de cada um (RF33), e a mensagem de cobrança com o saldo de cada venda e o Pix
+  do total, mandada pelo aplicativo que o dono escolher.
 - **Cadastro.** Produtos e serviços com atributos que variam por tipo de negócio, clientes, e um
   catálogo sugerido copiado no primeiro acesso.
 - **Cadastro por foto ou texto.** Um modelo de linguagem lê a foto do cardápio ou do quadro de
