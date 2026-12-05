@@ -580,6 +580,17 @@ tela Fiado lista quem deve, com o total por cliente e as vendas dele, com a mesm
 registra recebimentos parciais na SessaoCaixa aberta de quem recebe. O comprovante da Venda indica o
 valor pendente e cada recebimento pode ser impresso ou compartilhado.
 
+Em cada cliente da lista, o administrador tem o botão Cobrar, que não aparece para o operador nem com
+a Conta só leitura. Ele monta no aparelho uma mensagem particular para quem deve: o nome do negócio,
+o saldo em aberto, a data e o saldo de cada venda, da mais antiga para a mais nova, até dez, com as
+outras somadas numa linha com o período, e, quando a Conta tem chave Pix, o copia e cola estático do
+total, o mesmo QR do balcão, sem identificador da cobrança. A mensagem vai para o compartilhamento do
+aparelho, de onde o dono escolhe o WhatsApp ou outro aplicativo e o contato; sem compartilhamento, ou
+quando ele falha, vai para a área de transferência, e a tela só diz que copiou depois da cópia feita,
+ou mostra o texto para copiar à mão. O sistema não envia nada ao cliente nem guarda que ele foi
+cobrado: o Pix recebido é conferido no extrato e registrado venda a venda, como qualquer recebimento.
+Sem a chave Pix cadastrada, a tela avisa o administrador de que a mensagem sai sem o Pix.
+
 ### Tela Relatórios
 
 Os relatórios abrem no dia do balcão e consultam um período escolhido pelo administrador, pelas

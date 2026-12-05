@@ -867,7 +867,8 @@ main.cadastro {
 .cadastro__valor { min-width: 7.5em; text-align: right; }
 .cadastro__alerta { display: block; color: var(--cor-alerta); font-size: 0.85rem; font-weight: 600; }
 /* A resposta de uma ação no item ocupa a linha inteira, embaixo dos botões. */
-.cadastro__item > .mensagem-erro, .cadastro__item > .mensagem-sucesso { flex-basis: 100%; margin: 0; }
+.cadastro__item > .mensagem-erro, .cadastro__item > .mensagem-sucesso,
+.cadastro__item > .mensagem-info { flex-basis: 100%; margin: 0; }
 /* A lista de dentro do item, como as vendas de um devedor, ocupa a largura toda embaixo dele. */
 .cadastro__item > .cadastro__lista { flex-basis: 100%; margin: 0; }
 .cadastro__item > .cadastro__lista[hidden] { display: none; }
@@ -883,6 +884,9 @@ main.cadastro {
 .cadastro__perigo { justify-content: flex-start; margin-top: var(--espaco); padding-top: var(--espaco); border-top: 1px solid var(--cor-borda); }
 /* O total do fiado da Conta, antes da lista de quem deve. */
 .fiado__total { margin: 0 0 var(--espaco); font-size: 1.1rem; }
+/* A cópia da cobrança que falhou: a frase e, embaixo, o texto para copiar à mão, na largura do cartão. */
+.fiado__cobranca { flex-basis: 100%; }
+.fiado__cobranca > .mensagem-erro { margin: 0 0 8px; }
 .cadastro__grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 var(--espaco); }
 /* Usuários: a senha inicial ocupa a linha da grade, com largura para uma frase de 15 caracteres ou
    mais ao lado do Mostrar. */

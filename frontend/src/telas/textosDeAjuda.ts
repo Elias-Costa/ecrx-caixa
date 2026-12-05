@@ -34,7 +34,7 @@ export const AJUDA = {
     'Remover, só do administrador, apaga o nome e o contato de vez; as vendas continuam no histórico sem eles.',
   ],
   fiado: [
-    'Cada linha é um cliente, com o total que ele deve.',
+    'Cada linha é um cliente, com o total que ele deve; em Cobrar, o administrador manda a ele o saldo e o Pix pelo aplicativo que escolher.',
     'Toque no cliente para ver as vendas e registrar o que ele pagou, em dinheiro, Pix ou cartão.',
     'O recebimento pede o seu caixa aberto e entra nele.',
   ],
