@@ -15,7 +15,8 @@ export type ItemDoPedidoLido = {
   trecho: string
   pendencias: string[]
   /**
-   * Por que o trecho não confirma o item: tem palavra que o pedido não tem, ou nada parecido com o nome.
+   * Por que o trecho não confirma o item: tem palavra que o pedido não tem, nada parecido com o nome, ou
+   * o pedido traz outro tamanho que o do item.
    * Não é pendência: o item vem desmarcado e se inclui sem corrigir nada. O campo nasceu depois dos
    * outros, e a falta dele vale como nenhum aviso.
    */

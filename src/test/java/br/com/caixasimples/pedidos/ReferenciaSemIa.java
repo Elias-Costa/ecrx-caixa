@@ -68,11 +68,7 @@ final class ReferenciaSemIa {
         Collator alfabetica = Collator.getInstance(PORTUGUES);
         List<ItemDoPedido> itens = new ArrayList<>();
         List<NaoAchado> naoAchados = new ArrayList<>();
-        for (String trecho : FIM_DE_TRECHO.split(pedido)) {
-            String aparado = trecho.trim();
-            if (aparado.isEmpty()) {
-                continue;
-            }
+        for (String aparado : trechos(pedido)) {
             Set<String> palavras = palavras(aparado);
             int escolhido = -1;
             int maisPalavras = 0;
@@ -95,6 +91,22 @@ final class ReferenciaSemIa {
             itens.add(new ItemDoPedido(escolhido + 1, quantidade, aparado, List.of(), List.of()));
         }
         return new RascunhoDoPedido(itens, naoAchados, false);
+    }
+
+    /**
+     * O pedido partido em trechos, cada um aparado, sem os em branco. O servidor parte o pedido do mesmo
+     * jeito para achar o pedaço de onde veio o trecho de um item lido, numa cópia própria; um teste exige
+     * que as duas deem os mesmos pedaços.
+     */
+    static List<String> trechos(String pedido) {
+        List<String> trechos = new ArrayList<>();
+        for (String trecho : FIM_DE_TRECHO.split(pedido)) {
+            String aparado = trecho.trim();
+            if (!aparado.isEmpty()) {
+                trechos.add(aparado);
+            }
+        }
+        return trechos;
     }
 
     /** As palavras de três caracteres ou mais, sem acento e em minúsculas, sem repetir. */

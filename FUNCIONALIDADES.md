@@ -342,7 +342,9 @@ não tem. A quantidade que fura a regra do item da venda, como a fração num it
 vem vazia e com a frase da venda. O servidor confere o trecho de cada item sem modelo, porque o modelo
 às vezes o escreve pelo nome do item que escolheu, e o item trocado pareceria confirmado pelo pedido: o
 trecho com palavra que o pedido não tem, ou sem nada parecido com o nome do item, leva um aviso que diz
-qual das duas. O modelo não cria nada, e nem o texto, nem os itens lidos, nem quem pediu ficam
+qual das duas; e o item cujo tamanho, em massa ou volume, não é o que o pedido escreveu, como o ketchup
+de 200 g para um pedido de 400 g, leva um aviso com o tamanho do pedido, também quando o trecho veio sem
+o tamanho. O modelo não cria nada, e nem o texto, nem os itens lidos, nem quem pediu ficam
 guardados.
 
 Cada Conta faz até 50 leituras de pedido por dia do balcão, à parte dos 20 envios do cadastro por

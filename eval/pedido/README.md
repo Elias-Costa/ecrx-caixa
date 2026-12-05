@@ -127,13 +127,24 @@ dígito, sem acento e em minúsculas, e conta a de três caracteres ou mais que 
 1. toda palavra do trecho está entre as palavras do texto que foi ao modelo, já sem o telefone e o
    e-mail; a que não está, o modelo escreveu;
 2. alguma palavra do trecho tem o mesmo começo de três letras de uma palavra do nome do item, ou o
-   mesmo começo pela grafia simplificada do corte.
+   mesmo começo pela grafia simplificada do corte;
+3. quando o nome do item e o trecho têm tamanho na mesma dimensão, algum valor é igual. O tamanho é um
+   número, com vírgula ou ponto decimal, e uma unidade de massa (g, gr, grama, kg, quilo) ou de volume
+   (ml, l, lt, litro), com ou sem espaço, também no plural; 1 kg vale 1.000 g, e 1 litro, 1.000 ml. O
+   trecho sem tamanho é comparado pelo pedaço do pedido de onde veio: o pedido se parte como a referência
+   sem IA o parte, e vale o pedaço com mais palavras do trecho, no empate o primeiro. Sem tamanho dos dois
+   lados na mesma dimensão, a regra não diz nada. O aviso cita o tamanho que o pedido traz.
 
 O item que falha numa regra chega à conferência desmarcado, com o aviso. O resultado conta os itens do
 modelo com aviso entre os certos, o toque a mais de quem confere, e entre os inventados, a troca que a
-conferência destaca; o inventado sem aviso é o que passa sem destaque. O tamanho trocado com o trecho
-copiado, como ketchup de 200 g no lugar do de 400 g, e o trecho inventado com palavras que o pedido tem
-noutra linha não levam aviso.
+conferência destaca; o inventado sem aviso é o que passa sem destaque. O trecho inventado com palavras
+que o pedido tem noutra linha, num pedaço sem tamanho, não leva aviso. A conversão equivalente leva, como
+2 litros lidos como dois de 1 litro, e a unidade de embalagem, como rolos, fica fora da terceira regra.
+
+A divisão do pedido em pedaços tem uma cópia no servidor e outra na referência, para a régua não mudar
+quando o aviso mudar; o `PedacosDoPedidoTest` parte as entradas pelas duas e exige os mesmos pedaços. O
+`AvisoDoTamanhoNasRodadasTest` prende a terceira regra às três rodadas de 2026-12-04 com 300 itens:
+25 dos 102 itens errados com o aviso do tamanho, e nenhum dos 178 certos.
 
 ## A referência sem IA
 

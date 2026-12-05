@@ -111,6 +111,8 @@ class AvisoNoPedidoLongoTest {
                 // O trecho do pedido sem nada do nome: o número da lista foi trocado.
                 "Molho tártaro 150 ml", "Doce de leite pastoso 400 g", "Batata chips palha 100 g",
                 "Leite integral caixa 1 litro",
+                // O trecho copiado sem o tamanho, e o pedaço do pedido de onde veio pede outro.
+                "Ketchup 200 g",
                 // Certo, mas com crua no trecho: o aviso custa um toque.
                 "Farinha de mandioca 1 kg");
     }
@@ -136,16 +138,18 @@ class AvisoNoPedidoLongoTest {
         assertThat(porNome.get("Batata chips palha 100 g").avisos()).containsExactly(
                 "O trecho não está assim no pedido.", "O trecho não se parece com o nome do item.");
         assertThat(porNome.get("Cerveja sem álcool lata 350 ml").quantidade()).isEqualByComparingTo("12");
+        assertThat(porNome.get("Ketchup 200 g").avisos()).containsExactly("O pedido traz outro tamanho: 400 g.");
+        assertThat(porNome.get("Cerveja sem álcool lata 350 ml").avisos()).containsExactly(
+                "O trecho não está assim no pedido.", "O pedido traz outro tamanho: 473 ml.");
     }
 
     /**
-     * O limite das duas regras, para ninguém contar com o aviso onde ele não vem: o tamanho trocado com o
-     * trecho copiado, e o trecho inventado com palavras que o pedido tem noutra linha.
+     * O limite das regras, para ninguém contar com o aviso onde ele não vem: o trecho inventado com palavras
+     * que o pedido tem noutra linha, vindo de um pedaço sem tamanho.
      */
     @Test
-    @DisplayName("a regra não pega o tamanho trocado nem a palavra inventada que o pedido tem noutra linha")
+    @DisplayName("a regra não pega a palavra inventada que o pedido tem noutra linha")
     void limiteConhecido() {
-        assertThat(porNome.get("Ketchup 200 g").avisos()).isEmpty();
         assertThat(porNome.get("Biscoito cream cracker integral 200 g").avisos()).isEmpty();
     }
 }
