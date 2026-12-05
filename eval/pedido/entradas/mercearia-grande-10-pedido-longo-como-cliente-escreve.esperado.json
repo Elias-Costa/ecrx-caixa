@@ -1,0 +1,135 @@
+{
+  "descricao": "Segundo pedido longo no catálogo grande, escrito como cliente escreve: uns 30 itens sem acento ou com acento pela metade, abreviados (cx, pct, dz, refri, 2l), com erro de digitação (agulinha, sebola, mussarela), a quantidade às vezes depois do item e alguns sem o tamanho, só onde o catálogo tem um item com aquele nome. Mede a leitura longa fora do terreno da referência sem IA, que o primeiro pedido longo, escrito com os nomes do catálogo, favorece.",
+  "catalogo": "mercearia-grande",
+  "tipo": "abreviacao",
+  "itens": [
+    {
+      "nome": "Arroz agulhinha 5 kg",
+      "quantidade": 2
+    },
+    {
+      "nome": "Feijão preto 1 kg",
+      "quantidade": 3
+    },
+    {
+      "nome": "Açúcar refinado 5 kg",
+      "quantidade": 1
+    },
+    {
+      "nome": "Café em pó extraforte 500 g",
+      "quantidade": 2
+    },
+    {
+      "nome": "Achocolatado em pó 800 g",
+      "quantidade": 1
+    },
+    {
+      "nome": "Margarina 500 g",
+      "quantidade": 2
+    },
+    {
+      "nome": "Requeijão de copo 250 g",
+      "quantidade": 1
+    },
+    {
+      "nome": "Queijo muçarela",
+      "quantidade": 0.5
+    },
+    {
+      "nome": "Presunto cozido",
+      "quantidade": 0.3
+    },
+    {
+      "nome": "Ovo branco",
+      "quantidade": 1
+    },
+    {
+      "nome": "Leite condensado",
+      "quantidade": 2
+    },
+    {
+      "nome": "Creme de leite",
+      "quantidade": 2
+    },
+    {
+      "nome": "Pão de forma integral",
+      "quantidade": 1
+    },
+    {
+      "nome": "Pão francês",
+      "quantidade": 10
+    },
+    {
+      "nome": "Sabão em pó 1 kg",
+      "quantidade": 2
+    },
+    {
+      "nome": "Água sanitária 2 litros",
+      "quantidade": 1
+    },
+    {
+      "nome": "Detergente 500 ml",
+      "quantidade": 2
+    },
+    {
+      "nome": "Esponja de louça",
+      "quantidade": 1
+    },
+    {
+      "nome": "Papel toalha",
+      "quantidade": 1
+    },
+    {
+      "nome": "Macarrão instantâneo carne",
+      "quantidade": 3
+    },
+    {
+      "nome": "Tapioca 500 g",
+      "quantidade": 2
+    },
+    {
+      "nome": "Desodorante roll-on masculino",
+      "quantidade": 1
+    },
+    {
+      "nome": "Escova de dentes macia",
+      "quantidade": 1
+    },
+    {
+      "nome": "Creme dental branqueador 90 g",
+      "quantidade": 2
+    },
+    {
+      "nome": "Absorvente noturno",
+      "quantidade": 1
+    },
+    {
+      "nome": "Cebola",
+      "quantidade": 2
+    },
+    {
+      "nome": "Tomate",
+      "quantidade": 1
+    },
+    {
+      "nome": "Limão taiti",
+      "quantidade": 1
+    },
+    {
+      "nome": "Guaraná lata",
+      "quantidade": 6
+    },
+    {
+      "nome": "Refrigerante limão 2 litros",
+      "quantidade": 2
+    },
+    {
+      "nome": "Carne moída de patinho",
+      "quantidade": 1
+    },
+    {
+      "nome": "Coxa e sobrecoxa de frango",
+      "quantidade": 2
+    }
+  ]
+}

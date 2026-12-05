@@ -92,9 +92,10 @@ public class LeituraDoPedidoService {
                     + " leitura do pedido volta com ele.");
         }
 
+        String semContato = RemocaoDeContato.remover(aparado);
         PedidoAoModelo pedido = new PedidoAoModelo(InstrucaoDoPedido.INSTRUCAO,
                 InstrucaoDoPedido.ESQUEMA_JSON, InstrucaoDoPedido.TOKENS_DE_SAIDA,
-                InstrucaoDoPedido.mensagem(catalogo, RemocaoDeContato.remover(aparado)), null);
+                InstrucaoDoPedido.mensagem(catalogo, semContato), null);
         Chamada chamada;
         try {
             chamada = usos.chamar(Funcionalidade.PEDIDO_POR_TEXTO, pedido);
@@ -107,7 +108,8 @@ public class LeituraDoPedidoService {
 
         RascunhoDoPedido rascunho;
         try {
-            rascunho = ValidacaoDoRascunhoDoPedido.validar(chamada.resposta().json(), catalogo);
+            rascunho = ValidacaoDoRascunhoDoPedido.validar(chamada.resposta().json(), catalogo,
+                    semContato);
         } catch (ForaDoSchemaException fora) {
             usos.registrarForaDoSchema(chamada, fora.getMessage());
             throw new LeituraFalhouException(Falha.FORA_DO_SCHEMA);

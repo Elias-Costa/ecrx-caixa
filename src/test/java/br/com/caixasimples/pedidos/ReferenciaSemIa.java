@@ -92,7 +92,7 @@ final class ReferenciaSemIa {
                 continue;
             }
             BigDecimal quantidade = quantidade(aparado, paraComparar(enviados.get(escolhido).nome()));
-            itens.add(new ItemDoPedido(escolhido + 1, quantidade, aparado, List.of()));
+            itens.add(new ItemDoPedido(escolhido + 1, quantidade, aparado, List.of(), List.of()));
         }
         return new RascunhoDoPedido(itens, naoAchados, false);
     }

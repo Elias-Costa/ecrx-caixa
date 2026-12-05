@@ -59,7 +59,8 @@ type Palavra = {
 /**
  * A palavra pela grafia simplificada, para o erro de digitação que troca uma letra pela outra de mesmo
  * som no começo da palavra achar o item. O ç vira s antes de sair o acento, que faria dele um c, e o c
- * viraria k.
+ * viraria k. O servidor repete esta grafia para conferir o trecho de cada item lido, e os casos de
+ * catalogoDoPedido.casos.json prendem as duas cópias.
  */
 export function grafiaSimplificada(palavra: string): string {
   let grafia = paraBusca(palavra.normalize('NFC').toLocaleLowerCase('pt-BR').replaceAll('ç', 's'))

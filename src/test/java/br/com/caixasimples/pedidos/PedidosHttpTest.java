@@ -109,8 +109,14 @@ class PedidosHttpTest extends TesteDeIntegracao {
                 .andExpect(jsonPath("$.itens[0].quantidade").value(2))
                 .andExpect(jsonPath("$.itens[0].trecho").value("2 xbacon sem cebola"))
                 .andExpect(jsonPath("$.itens[0].pendencias.length()").value(0))
+                // A abreviação colada não começa como nenhuma palavra do nome: o item vem com o aviso.
+                .andExpect(jsonPath("$.itens[0].avisos.length()").value(1))
+                .andExpect(jsonPath("$.itens[0].avisos[0]").value("O trecho não se parece com o nome do item."))
                 .andExpect(jsonPath("$.itens[1].posicao").value(2))
                 .andExpect(jsonPath("$.itens[1].quantidade").value(0.3))
+                .andExpect(jsonPath("$.itens[1].trecho").value("300g de queijo"))
+                .andExpect(jsonPath("$.itens[1].pendencias.length()").value(0))
+                .andExpect(jsonPath("$.itens[1].avisos.length()").value(0))
                 .andExpect(jsonPath("$.naoAchados[0].trecho").value("1 pastel de palmito"))
                 .andExpect(jsonPath("$.limiteAtingido").value(false));
         http.perform(get("/api/pedidos/uso").with(autenticador.como(operador)))

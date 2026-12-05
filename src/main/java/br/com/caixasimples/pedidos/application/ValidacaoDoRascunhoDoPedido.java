@@ -23,6 +23,10 @@ import tools.jackson.databind.json.JsonMapper;
  * esta marca, para as duas não se afastarem. A quantidade que fura uma regra vem vazia, com a pendência,
  * para o operador informar antes de criar a comanda; nunca é arredondada.
  *
+ * <p><strong>O trecho é conferido contra o pedido e contra o nome do item</strong>, pela
+ * {@link ConferenciaDoTrecho}: o que não passa leva aviso, e a tela traz o item desmarcado. O aviso não é
+ * pendência; a quantidade e as pendências do item não mudam por ele.
+ *
  * <p>O schema guia o modelo e não prova nada: o modelo local, em especial, pode escrever fora dele. Por
  * isso cada campo é lido com tolerância, e só a resposta sem a lista de itens é recusada inteira.
  */
@@ -46,11 +50,13 @@ public final class ValidacaoDoRascunhoDoPedido {
     /**
      * @param resposta o texto que o modelo devolveu
      * @param catalogo a lista que foi ao modelo, na mesma ordem
+     * @param pedido   o texto do pedido como foi ao modelo, já sem o telefone e o e-mail
      * @return os itens e os não achados na ordem do pedido, até
      *         {@link InstrucaoDoPedido#MAXIMO_POR_LISTA} de cada lista do modelo
      * @throws ForaDoSchemaException se a resposta não é um objeto com a lista de itens
      */
-    public static RascunhoDoPedido validar(String resposta, List<ItemDoCatalogo> catalogo) {
+    public static RascunhoDoPedido validar(String resposta, List<ItemDoCatalogo> catalogo,
+            String pedido) {
         JsonNode raiz;
         try {
             raiz = JSON.readTree(resposta == null ? "" : resposta);
@@ -65,6 +71,7 @@ public final class ValidacaoDoRascunhoDoPedido {
         int quantosNaoAchados = naoAchadosLidos != null && naoAchadosLidos.isArray()
                 ? naoAchadosLidos.size() : 0;
 
+        ConferenciaDoTrecho conferencia = ConferenciaDoTrecho.doPedido(pedido);
         List<ItemDoPedido> itens = new ArrayList<>();
         List<NaoAchado> naoAchados = new ArrayList<>();
         for (int indice = 0; indice < Math.min(itensLidos.size(), InstrucaoDoPedido.MAXIMO_POR_LISTA);
@@ -81,7 +88,8 @@ public final class ValidacaoDoRascunhoDoPedido {
                 }
                 continue;
             }
-            itens.add(item(posicao, catalogo.get(posicao - 1), lido.get("quantidade"), trecho));
+            itens.add(item(posicao, catalogo.get(posicao - 1), lido.get("quantidade"), trecho,
+                    conferencia));
         }
         for (int indice = 0; indice < Math.min(quantosNaoAchados, InstrucaoDoPedido.MAXIMO_POR_LISTA);
                 indice++) {
@@ -111,11 +119,12 @@ public final class ValidacaoDoRascunhoDoPedido {
     }
 
     private static ItemDoPedido item(int posicao, ItemDoCatalogo doCatalogo, JsonNode campo,
-            String trecho) {
+            String trecho, ConferenciaDoTrecho conferencia) {
         List<String> pendencias = new ArrayList<>();
         BigDecimal quantidade = quantidade(doCatalogo, campo, pendencias);
-        return new ItemDoPedido(posicao, quantidade, trecho == null ? "" : trecho,
-                List.copyOf(pendencias));
+        String lido = trecho == null ? "" : trecho;
+        return new ItemDoPedido(posicao, quantidade, lido, List.copyOf(pendencias),
+                conferencia.avisos(lido, doCatalogo.nome()));
     }
 
     /**
@@ -180,9 +189,11 @@ public final class ValidacaoDoRascunhoDoPedido {
      * @param quantidade na unidade do item; nula quando o modelo não a converteu ou ela furou uma regra
      * @param trecho     as palavras do pedido que deram o item, para o operador conferir
      * @param pendencias o que precisa ser informado antes de criar a comanda, em texto de tela
+     * @param avisos     por que o trecho não confirma o item, em texto de tela; o item com aviso vem
+     *                   desmarcado na conferência, mas se inclui sem corrigir nada
      */
     public record ItemDoPedido(int posicao, BigDecimal quantidade, String trecho,
-            List<String> pendencias) {
+            List<String> pendencias, List<String> avisos) {
     }
 
     /** O que o pedido traz e o catálogo enviado não tem, com as palavras do pedido. */

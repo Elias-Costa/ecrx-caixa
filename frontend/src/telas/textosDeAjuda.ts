@@ -25,7 +25,7 @@ export const AJUDA = {
   ],
   pedido: [
     'Cole o pedido como chegou, pelo WhatsApp ou por mensagem: a leitura propõe os itens do catálogo e as quantidades.',
-    'Confira cada item antes de criar a comanda; o que não foi achado você lança pela busca do Vender.',
+    'Confira cada item antes de criar a comanda; o que vem com aviso fica desmarcado até você marcar, e o que não foi achado você lança pela busca do Vender.',
     'O texto do pedido não fica guardado, e a leitura precisa de internet; a comanda criada funciona também sem ela.',
   ],
   clientes: [

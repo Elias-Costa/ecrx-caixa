@@ -21,8 +21,11 @@ class ValidacaoDoRascunhoDoPedidoTest {
             new ItemDoCatalogo("Refrigerante lata", null),
             new ItemDoCatalogo("Suco de laranja", "litro"));
 
+    /** O texto que foi ao modelo, para a conferência do trecho; os testes da quantidade não olham o aviso. */
+    private static final String PEDIDO = "300g de queijo minas, 2 refrigerante lata e um suco de laranja";
+
     private static RascunhoDoPedido validar(String json) {
-        return ValidacaoDoRascunhoDoPedido.validar(json, CATALOGO);
+        return ValidacaoDoRascunhoDoPedido.validar(json, CATALOGO, PEDIDO);
     }
 
     private static ItemDoPedido unico(String itemJson) {
@@ -172,6 +175,43 @@ class ValidacaoDoRascunhoDoPedidoTest {
                 .withMessage("a resposta do modelo nao tem a lista de itens");
         assertThatExceptionOfType(ForaDoSchemaException.class)
                 .isThrownBy(() -> validar(null));
+    }
+
+    @Test
+    @DisplayName("o trecho copiado do pedido, parecido com o nome do item, vem sem aviso")
+    void trechoCopiado() {
+        assertThat(unico("{\"item\": 2, \"quantidade\": 0.3, \"trecho\": \"300g de Queijo\"}").avisos())
+                .isEmpty();
+        assertThat(unico("{\"item\": 3, \"quantidade\": 2, \"trecho\": \"2 refrigerante lata\"}").avisos())
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("o trecho inventado leva o aviso sem mexer na quantidade nem nas pendências")
+    void avisoNaoEPendencia() {
+        ItemDoPedido item = unico("{\"item\": 4, \"quantidade\": 1, \"trecho\": \"suco de laranja natural\"}");
+
+        assertThat(item.quantidade()).isEqualByComparingTo("1");
+        assertThat(item.pendencias()).isEmpty();
+        assertThat(item.avisos()).containsExactly("O trecho não está assim no pedido.");
+    }
+
+    @Test
+    @DisplayName("o item trocado leva o aviso do nome, e a pendência da quantidade continua ao lado")
+    void avisoComPendencia() {
+        ItemDoPedido item = unico("{\"item\": 1, \"quantidade\": 0.3, \"trecho\": \"300g de queijo\"}");
+
+        assertThat(item.quantidade()).isNull();
+        assertThat(item.pendencias()).containsExactly(
+                "O produto X-Bacon é vendido por unidade e só aceita quantidade inteira.");
+        assertThat(item.avisos()).containsExactly("O trecho não se parece com o nome do item.");
+    }
+
+    @Test
+    @DisplayName("o item sem trecho leva o aviso do nome, porque nada o confirma")
+    void semTrechoComAviso() {
+        assertThat(unico("{\"item\": 2, \"quantidade\": 1}").avisos())
+                .containsExactly("O trecho não se parece com o nome do item.");
     }
 
     private static String itens(int quantos) {

@@ -41,6 +41,11 @@ type LinhaDaConferencia = {
   quantidade: string
   trecho: string
   pendenciasLidas: string[]
+  /**
+   * Por que o trecho não confirma o item, como o servidor conferiu na leitura. Não é pendência: não muda
+   * com a correção da quantidade, e quem confere marca o item sem editar nada.
+   */
+  avisos: string[]
   /** Depois da primeira correção, a pendência passa a ser a do que está no campo. */
   editada: boolean
   /** A escolha de quem confere; nula enquanto ninguém tocou na caixa, e aí vale a marcação inicial. */
@@ -77,7 +82,7 @@ function paraConferencia(rascunho: RascunhoDoPedido, enviados: Produto[], cortad
       if (!produto) return []
       return [{
         itemId: crypto.randomUUID(), produto, quantidade: noCampo(lido.quantidade), trecho: lido.trecho,
-        pendenciasLidas: lido.pendencias, editada: false, incluir: null,
+        pendenciasLidas: lido.pendencias, avisos: lido.avisos ?? [], editada: false, incluir: null,
       }]
     }),
     naoAchados: rascunho.naoAchados.map((naoAchado) => naoAchado.trecho),
@@ -224,8 +229,9 @@ export function TelaDoPedido() {
 
   const linhas = (conferencia?.linhas ?? []).map((linha) => {
     const doItem = pendencias(linha)
-    // Vem marcado o item sem pendência; o pendente só se marca depois de corrigido.
-    const incluir = doItem.length === 0 && (linha.incluir ?? true)
+    // Vem marcado o item sem pendência nem aviso. O pendente só se marca depois de corrigido; o de aviso vem
+    // desmarcado, porque o trecho não o confirma, e entra com um toque de quem confere.
+    const incluir = doItem.length === 0 && (linha.incluir ?? linha.avisos.length === 0)
     return { linha, pendencias: doItem, incluir }
   })
   const aLancar = linhas.filter((linha) => linha.incluir)
@@ -304,7 +310,8 @@ export function TelaDoPedido() {
   } else if (conferencia) {
     corpo = <>
       <h3 ref={tituloDaConferencia} tabIndex={-1}>Conferência</h3>
-      {linhas.length > 0 && <p>{contar(linhas.length)} do catálogo. Confira o item e a quantidade de cada um; o que tem pendência só entra depois de corrigido.</p>}
+      {linhas.length > 0 && <p>{contar(linhas.length)} do catálogo. Confira o item e a quantidade de cada um; o que tem aviso vem
+        desmarcado, para conferir no pedido, e o que tem pendência só entra depois de corrigido.</p>}
       {conferencia.catalogoCortadoDe !== null && <p className="mensagem-info">
         O catálogo tem {contagem.format(conferencia.catalogoCortadoDe)} itens ativos, e a leitura recebeu {contagem.format(MAXIMO_DO_CATALOGO)}: primeiro
         os parecidos com o pedido. Se faltar um item, lance pela busca do Vender.</p>}
@@ -318,6 +325,7 @@ export function TelaDoPedido() {
             <label className="importacao__marca">
               <input type="checkbox" checked={incluir} disabled={doItem.length > 0 || congelada}
                 aria-label={`Incluir ${linha.produto.nome}`}
+                aria-describedby={linha.avisos.length > 0 ? `${id}-aviso` : undefined}
                 onChange={(evento) => marcar(linha.itemId, evento.target.checked)} />
               Incluir
             </label>
@@ -331,6 +339,7 @@ export function TelaDoPedido() {
               <ErroDoCampo id={`${id}-pendencia`} texto={doItem.join(' ') || undefined} />
             </div>
             {linha.trecho && <p className="pedido__trecho">No pedido: {linha.trecho}</p>}
+            {linha.avisos.length > 0 && <p id={`${id}-aviso`} className="pedido__aviso">{linha.avisos.join(' ')}</p>}
             {doItem.length === 0 && <p className="pedido__subtotal">Subtotal: {moeda.format(subtotalEmCentavos(linha) / 100)}</p>}
           </li>
         })}

@@ -16,8 +16,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Prende a cópia do corte do catálogo que o eval usa aos mesmos casos que prendem o corte do aplicativo.
- * O arquivo mora ao lado do corte, em {@code frontend/}, porque o teste do aplicativo também roda na
- * construção da imagem, que só tem essa pasta.
+ * As grafias do mesmo arquivo prendem a grafia do servidor, no teste da conferência do trecho. O arquivo
+ * mora ao lado do corte, em {@code frontend/}, porque o teste do aplicativo também roda na construção da
+ * imagem, que só tem essa pasta.
  */
 class SelecaoDoCatalogoTest {
 
@@ -27,27 +28,12 @@ class SelecaoDoCatalogoTest {
         return JsonMapper.builder().build().readTree(CASOS.toFile());
     }
 
-    static Stream<Arguments> grafias() {
-        List<Arguments> grafias = new ArrayList<>();
-        for (JsonNode caso : casos().path("grafias")) {
-            grafias.add(Arguments.of(caso.path("troca").asString(), caso.path("palavra").asString(),
-                    caso.path("grafia").asString()));
-        }
-        return grafias.stream();
-    }
-
     static Stream<Arguments> cortes() {
         List<Arguments> cortes = new ArrayList<>();
         for (JsonNode caso : casos().path("cortes")) {
             cortes.add(Arguments.of(caso.path("caso").asString(), caso));
         }
         return cortes.stream();
-    }
-
-    @ParameterizedTest(name = "{0}: {1} vira {2}")
-    @MethodSource("grafias")
-    void grafiaSimplificada(String troca, String palavra, String grafia) {
-        assertThat(SelecaoDoCatalogo.grafiaSimplificada(palavra)).as(troca).isEqualTo(grafia);
     }
 
     @ParameterizedTest(name = "{0}")
@@ -68,7 +54,6 @@ class SelecaoDoCatalogoTest {
 
     @Test
     void osCasosExistem() {
-        assertThat(casos().path("grafias")).isNotEmpty();
         assertThat(casos().path("cortes")).isNotEmpty();
     }
 

@@ -923,6 +923,8 @@ main.cadastro {
 .pedido__produto { margin: 4px 0 8px; }
 .pedido__quantidade { max-width: 14rem; }
 .pedido__trecho, .pedido__subtotal { color: var(--cor-texto-secundario); }
+/* O trecho que não confirma o item: a cor e o peso do aviso do campo, porque pede atenção sem impedir nada. */
+.pedido__aviso { color: var(--cor-alerta); font-weight: 600; }
 .pedido__nao-achados { padding-left: 1.25rem; }
 .pedido__total { font-weight: 600; }
 .pdv__pedido { margin-bottom: 12px; }
