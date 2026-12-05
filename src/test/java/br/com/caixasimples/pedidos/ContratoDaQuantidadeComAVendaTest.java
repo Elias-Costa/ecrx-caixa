@@ -78,8 +78,8 @@ class ContratoDaQuantidadeComAVendaTest extends TesteDeIntegracao {
                     new DadosDoProduto(nome, Money.de("0.01"), null, null, caso.unidade(), Map.of())));
             ItemDoPedido lido = ValidacaoDoRascunhoDoPedido.validar("{\"itens\": [{\"item\": 1,"
                     + " \"quantidade\": " + caso.quantidade() + ", \"trecho\": \"pedido\"}],"
-                    + " \"naoAchados\": []}", List.of(new ItemDoCatalogo(nome, caso.unidade())))
-                    .itens().getFirst();
+                    + " \"naoAchados\": []}", List.of(new ItemDoCatalogo(nome, caso.unidade())),
+                    "pedido").itens().getFirst();
 
             UUID venda = criarVenda(comoAdmin, sessao);
             MvcResult lancado = http.perform(post("/api/vendas/{id}/itens", venda).with(comoAdmin)

@@ -1,5 +1,6 @@
 package br.com.caixasimples.pedidos;
 
+import br.com.caixasimples.pedidos.application.ConferenciaDoTrecho;
 import br.com.caixasimples.pedidos.application.ItemDoCatalogo;
 import java.text.Normalizer;
 import java.util.ArrayList;
@@ -15,7 +16,9 @@ import java.util.regex.Pattern;
  * {@code frontend/src/telas/catalogoDoPedido.ts}, repetido aqui para o eval mandar ao modelo a mesma lista
  * que o aparelho mandaria. É cópia, e não chamada, porque o corte roda no aparelho. Os casos de
  * {@code catalogoDoPedido.casos.json}, ao lado do corte, são lidos pelo teste do aplicativo e pelo
- * {@link SelecaoDoCatalogoTest}: mudar um lado sem o outro quebra um dos dois testes.
+ * {@link SelecaoDoCatalogoTest}: mudar um lado sem o outro quebra um dos dois testes. A grafia
+ * simplificada é a do servidor, {@link ConferenciaDoTrecho#grafiaSimplificada}, que os mesmos casos
+ * prendem à do aplicativo.
  *
  * <p>A regra, inteira:
  *
@@ -45,28 +48,6 @@ final class SelecaoDoCatalogo {
     private static final int MESMA_GRAFIA = 1;
     private static final int NENHUM = 0;
 
-    private record Troca(Pattern de, String para) {
-    }
-
-    /** As mesmas trocas do aplicativo, na mesma ordem, cada uma sobre o resultado da anterior. */
-    private static final List<Troca> TROCAS_DA_GRAFIA = List.of(
-            new Troca(Pattern.compile("[cs]h"), "x"),
-            new Troca(Pattern.compile("ph"), "f"),
-            new Troca(Pattern.compile("lh"), "li"),
-            new Troca(Pattern.compile("nh"), "ni"),
-            new Troca(Pattern.compile("qu"), "k"),
-            new Troca(Pattern.compile("q"), "k"),
-            new Troca(Pattern.compile("gu(?=[ei])"), "g"),
-            new Troca(Pattern.compile("g(?=[ei])"), "j"),
-            new Troca(Pattern.compile("[sx]c(?=[ei])"), "s"),
-            new Troca(Pattern.compile("c(?=[ei])"), "s"),
-            new Troca(Pattern.compile("c"), "k"),
-            new Troca(Pattern.compile("ss"), "s"),
-            new Troca(Pattern.compile("z"), "s"),
-            new Troca(Pattern.compile("y"), "i"),
-            new Troca(Pattern.compile("w"), "v"),
-            new Troca(Pattern.compile("h"), ""));
-
     /**
      * O que o trim do navegador tira das pontas: além do espaço comum, o espaço sem quebra, os separadores
      * de linha e de parágrafo e a marca de ordem de bytes. O trim do Java só tira até o espaço comum.
@@ -74,7 +55,6 @@ final class SelecaoDoCatalogo {
     private static final Pattern PONTAS = Pattern.compile("^[\\s\\p{Z}\\x{FEFF}]+|[\\s\\p{Z}\\x{FEFF}]+$");
     private static final Pattern MARCAS = Pattern.compile("\\p{M}+");
     private static final Pattern FORA_DA_PALAVRA = Pattern.compile("[^\\p{L}\\p{M}\\p{N}]+");
-    private static final Pattern LETRA_REPETIDA = Pattern.compile("(\\p{L})\\1+");
 
     private record Palavra(String busca, String grafia) {
     }
@@ -144,16 +124,6 @@ final class SelecaoDoCatalogo {
         return escolhidos.stream().map(ordenados::get).toList();
     }
 
-    /** A palavra pela grafia simplificada; o ç vira s antes de sair o acento, que faria dele um c. */
-    static String grafiaSimplificada(String palavra) {
-        String grafia = paraBusca(Normalizer.normalize(palavra, Normalizer.Form.NFC).toLowerCase(PORTUGUES)
-                .replace("ç", "s"));
-        for (Troca troca : TROCAS_DA_GRAFIA) {
-            grafia = troca.de().matcher(grafia).replaceAll(troca.para());
-        }
-        return LETRA_REPETIDA.matcher(grafia).replaceAll("$1");
-    }
-
     /** Como o paraBusca do aplicativo: aparado, sem acento e em minúsculas. */
     private static String paraBusca(String texto) {
         String aparado = PONTAS.matcher(texto).replaceAll("");
@@ -166,7 +136,7 @@ final class SelecaoDoCatalogo {
         for (String palavra : FORA_DA_PALAVRA.split(Normalizer.normalize(texto, Normalizer.Form.NFC))) {
             String busca = paraBusca(palavra);
             if (busca.length() >= LETRAS_DO_COMECO) {
-                palavras.add(new Palavra(busca, grafiaSimplificada(palavra)));
+                palavras.add(new Palavra(busca, ConferenciaDoTrecho.grafiaSimplificada(palavra)));
             }
         }
         return palavras;

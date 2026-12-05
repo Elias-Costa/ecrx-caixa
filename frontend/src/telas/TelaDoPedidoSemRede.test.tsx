@@ -113,6 +113,32 @@ describe('pedido colado sem rede', () => {
     expect(pedidos.lerTexto).toHaveBeenCalledOnce()
   })
 
+  it('o item com aviso, marcado depois da leitura, entra na comanda criada sem rede', async () => {
+    vi.mocked(pedidos.lerTexto).mockResolvedValue({ ...RASCUNHO, itens: [
+      { ...RASCUNHO.itens[0], avisos: ['O trecho não se parece com o nome do item.'] },
+      { ...RASCUNHO.itens[1], avisos: [] },
+    ] })
+    mostrar()
+    fireEvent.change(await screen.findByLabelText('Texto do pedido'), { target: { value: PEDIDO } })
+    fireEvent.click(screen.getByRole('button', { name: 'Ler o pedido' }))
+    await screen.findByRole('heading', { name: 'Conferência' })
+
+    semRede()
+    const incluir = screen.getByRole('checkbox', { name: 'Incluir X-Bacon' })
+    expect(incluir).not.toBeChecked()
+    fireEvent.click(incluir)
+    fireEvent.click(screen.getByRole('button', { name: 'Criar comanda com 2 itens' }))
+
+    expect(await screen.findByText('No Vender. info: Comanda do pedido guardada neste aparelho com 2 itens, aguardando'
+      + ' sincronização. Ela está em Vendas deste caixa, para retomar.', {}, espera)).toBeInTheDocument()
+    const itens = (await listarGestos()).filter((gesto) => gesto.tipo === 'venda.adicionarItem')
+    expect(itens.map((gesto) => gesto.payload)).toEqual([
+      expect.objectContaining({ produtoId: xbacon.id, quantidade: 2, precoUnitario: 25 }),
+      expect.objectContaining({ produtoId: queijo.id, quantidade: 0.3, precoUnitario: 59.9 }),
+    ])
+    expect(JSON.stringify(await listarGestos())).not.toContain('trecho')
+  })
+
   it('sem rede, o botão fica desligado e diz que a leitura volta com a internet', async () => {
     comRede = false
     await criarCaixaLocal().abrir(20)

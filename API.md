@@ -268,10 +268,17 @@ itens com `nome`, de até 120 caracteres, e `unidade`, de até 60 ou nula, na or
 Antes do envio ao modelo, o servidor troca no texto o telefone por `[telefone]` e o e-mail por
 `[e-mail]`. Responde 200 com o rascunho, sem criar venda: `itens`, até 50, cada um com `posicao`, de 1
 ao tamanho do catálogo enviado, `quantidade`, na unidade do item, nula quando o modelo não a converteu
-ou ela fura a regra do item da venda, `trecho`, as palavras do pedido que deram o item, e
-`pendencias`, em texto de tela; `naoAchados`, até 50, cada um com o `trecho`; e `limiteAtingido`,
-verdadeiro quando o modelo chegou ao máximo de uma das listas. O número que o modelo devolve fora do
-catálogo enviado vira não achado. `GET /api/pedidos/uso` responde `ligado`, `teto`, `restantesHoje` e
+ou ela fura a regra do item da venda, `trecho`, as palavras do pedido que deram o item,
+`pendencias` e `avisos`, os dois em texto de tela; `naoAchados`, até 50, cada um com o `trecho`; e
+`limiteAtingido`, verdadeiro quando o modelo chegou ao máximo de uma das listas. O número que o modelo
+devolve fora do catálogo enviado vira não achado. O servidor confere cada trecho sem modelo, com as
+palavras separadas por tudo o que não é letra nem dígito, sem acento e em minúsculas: a palavra de três
+caracteres ou mais, que não seja só número, que o texto enviado ao modelo não tem, põe em `avisos` a
+frase "O trecho não está assim no pedido."; e o trecho sem nenhuma palavra com o mesmo começo de três
+letras de uma do nome do item, nem pela grafia simplificada que o aplicativo usa para escolher o
+catálogo, põe "O trecho não se parece com o nome do item.". A lista vem vazia quando o trecho confirma o
+item. O aviso não é pendência: não esvazia a quantidade nem impede lançar o item, e o aplicativo de
+antes do campo o ignora. `GET /api/pedidos/uso` responde `ligado`, `teto`, `restantesHoje` e
 `voltaEm`, contados à parte do cadastro por foto.
 
 Antes do modelo, e sem contar no teto: 400 para o texto em branco ou longo demais e para o catálogo

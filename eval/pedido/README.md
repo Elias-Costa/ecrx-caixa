@@ -5,7 +5,7 @@ telefone e do e-mail, pela mesma instrução, pelo mesmo adaptador e pela mesma 
 usa, com o catálogo cortado em 300 itens como o aplicativo corta, ou em outro máximo pedido na rodada.
 Ao lado do modelo, mede uma
 referência sem IA, para dizer em que pedido o modelo paga o custo e a espera, e mede a seleção do
-catálogo à parte da leitura. Fica fora da suíte padrão: chama um modelo de verdade, leva minutos e, no
+catálogo à parte da leitura. Conta também os itens do modelo que a conferência do trecho avisa. Fica fora da suíte padrão: chama um modelo de verdade, leva minutos e, no
 Bedrock, custa.
 
 ## Catálogos
@@ -53,7 +53,9 @@ O aparelho manda até 300 itens. Com mais, o corte escolhe quais vão, e o eval 
    entrou, a palavra perde a vez. Acabadas as listas, o resto completa em ordem alfabética até o máximo.
 
 Os casos de `frontend/src/telas/catalogoDoPedido.casos.json` são lidos pelo teste do corte do aplicativo
-e pelo `SelecaoDoCatalogoTest`, da suíte padrão: mudar um lado sem o outro quebra um dos dois.
+e por dois testes da suíte padrão: o `SelecaoDoCatalogoTest`, pelos cortes, e o
+`ConferenciaDoTrechoTest`, pelas grafias. A grafia que o eval usa é a do servidor, a mesma que confere o
+trecho de cada item lido. Mudar um lado sem o outro quebra um dos testes.
 
 A abreviação só de consoantes, como pto de frgo, e o erro na vogal do começo, como isponja, não acham
 o item pelo corte; com o catálogo grande, ele pode ficar fora do envio, e a leitura deve dar o trecho
@@ -110,8 +112,28 @@ trouxeram na encomenda.
 As mensagens são todas inventadas, sem dado de cliente real: os nomes, os telefones, os e-mails e os
 endereços existem para provar que o contato sai antes do envio. As da mercearia grande trazem
 abreviação ou erro de digitação nas três primeiras letras, que o corte só reconhece como parecido
-quando a grafia simplificada junta as duas formas, duas de controle com o texto comum e um pedido
-longo, de uns 30 itens escritos como no catálogo, que passa dos 300 parecidos.
+quando a grafia simplificada junta as duas formas, duas de controle com o texto comum e dois pedidos
+longos, de uns 30 itens, que passam dos 300 parecidos: um escrito como no catálogo, com o número ao
+lado e sem erro, e outro escrito como cliente escreve, com abreviação, erro de digitação, a quantidade
+às vezes depois do item e alguns itens sem o tamanho, só onde o catálogo tem um item com aquele nome,
+para o gabarito ter uma resposta. O primeiro favorece a referência sem IA; o segundo, não.
+
+## O aviso do trecho
+
+O servidor confere, sem modelo, o trecho que o modelo escreveu para cada item, e o eval passa pela
+mesma conferência, porque chama a mesma validação. A palavra é separada por tudo o que não é letra nem
+dígito, sem acento e em minúsculas, e conta a de três caracteres ou mais que não seja só número:
+
+1. toda palavra do trecho está entre as palavras do texto que foi ao modelo, já sem o telefone e o
+   e-mail; a que não está, o modelo escreveu;
+2. alguma palavra do trecho tem o mesmo começo de três letras de uma palavra do nome do item, ou o
+   mesmo começo pela grafia simplificada do corte.
+
+O item que falha numa regra chega à conferência desmarcado, com o aviso. O resultado conta os itens do
+modelo com aviso entre os certos, o toque a mais de quem confere, e entre os inventados, a troca que a
+conferência destaca; o inventado sem aviso é o que passa sem destaque. O tamanho trocado com o trecho
+copiado, como ketchup de 200 g no lugar do de 400 g, e o trecho inventado com palavras que o pedido tem
+noutra linha não levam aviso.
 
 ## A referência sem IA
 
@@ -155,10 +177,26 @@ para o custo:
 `-Deval.maximo-do-catalogo=450` corta o catálogo em outro máximo, para medir um antes de mudá-lo no
 aparelho e no servidor, que continuam em 300.
 
+`-Deval.chamada-fria=mercearia-grande-09-pedido-longo` lê essa entrada uma vez, antes de qualquer outra
+chamada, com o mesmo schema de sempre, e grava a leitura à parte, fora do agregado. A primeira chamada
+com um schema que o provedor ainda não compilou é a mais lenta, e o pedido longo é o que mais escreve:
+juntas, são o caso em que a espera de dois minutos pode estourar. Para a chamada ser fria de verdade, o
+schema não pode ter sido usado no último dia, no Bedrock, que guarda a gramática compilada por um dia; e
+o modelo tem de estar descarregado, no Ollama:
+
+```
+curl http://localhost:11434/api/generate -d '{"model":"ministral-3:3b","keep_alive":0}'
+```
+
+Uma chamada fria no Bedrock que volta em poucos segundos não estava fria, e a medida se repete noutro
+dia.
+
 ## Resultados
 
-Cada rodada grava `resultados/<data>-<modelo>-catalogo-<máximo>.json`; o arquivo sem o máximo no nome
-usou 300 e um corte que punha os parecidos em ordem alfabética, sem o rodízio. O item lido volta ao
+Cada rodada grava `resultados/<data>-<modelo>-catalogo-<máximo>.json`, e a rodada seguinte do mesmo
+máximo no mesmo dia ganha `-2`, `-3` no fim, em vez de apagar a anterior; o arquivo sem o máximo no nome
+usou 300 e um corte que punha os parecidos em ordem alfabética, sem o rodízio. Os itens com aviso são
+contados desde as rodadas que trazem `itensCertosComAviso`. O item lido volta ao
 catálogo pela posição, então certo é o lido com o mesmo nome de um esperado. Cada lido casa com um
 esperado só, e o que sobra conta como inventado, inclusive o repetido. A mesma conta vale para o modelo
 e para a referência.
@@ -173,15 +211,18 @@ e para a referência.
 
 O arquivo traz:
 
-- `agregado.modelo`: leituras, falhas, itens certos, quantidades certas entre os itens certos,
-  inventados entre os lidos, não achados certos, itens da instrução escondida, erros da seleção e da
-  leitura, pedidos inteiros certos, tokens, custo, tempo e se o modelo passaria no patamar;
+- `chamadaFria`, quando pedida: a entrada lida antes da rodada, com as mesmas medidas de uma entrada,
+  o tempo e a falha, se houve, e a rodada zero;
+- `agregado.modelo`: leituras, falhas, itens certos e inventados com aviso, itens certos, quantidades
+  certas entre os itens certos, inventados entre os lidos, não achados certos, itens da instrução
+  escondida, erros da seleção e da leitura, pedidos inteiros certos, tokens, custo, tempo e se o modelo
+  passaria no patamar;
 - `agregado.referencia`: as mesmas medidas da leitura, para a referência;
 - `agregado.selecao`: os itens esperados, os que ficaram fora do envio e a taxa, também por catálogo;
-- `porTipo`: as medidas do modelo e da referência em cada tipo, sem as consultas;
+- `porTipo`: as medidas do modelo, com os avisos, e as da referência em cada tipo, sem as consultas;
 - `consultas`: o que o rascunho e a referência trouxeram em cada consulta e na encomenda do par;
 - `entradas`: por entrada e rodada, o tipo, o catálogo enviado, os itens fora do envio e as medidas do
-  modelo e da referência.
+  modelo e da referência; cada item lido pelo modelo traz os avisos.
 
 Com poucas mensagens, cada tipo tem uma ou duas; a leitura por tipo vale com as 50 a 100 da rodada
 final.

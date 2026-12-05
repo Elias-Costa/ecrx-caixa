@@ -29,7 +29,10 @@ const refri = produto('p-refri', 'Refrigerante lata', 6, null)
 
 const PEDIDO = 'Oi, aqui é a Joana, (11) 99999-8888\nquero 2 xbacon sem cebola, 300g de queijo e 1 pastel de palmito'
 
-/** Na ordem alfabética do catálogo enviado: 1 é o queijo, 2 o refrigerante e 3 o X-Bacon. */
+/**
+ * Na ordem alfabética do catálogo enviado: 1 é o queijo, 2 o refrigerante e 3 o X-Bacon. Sem o campo dos
+ * avisos, como respondia o servidor antes dele: a falta vale como nenhum aviso, e os itens vêm marcados.
+ */
 const RASCUNHO: RascunhoDoPedido = {
   itens: [
     { posicao: 3, quantidade: 2, trecho: '2 xbacon sem cebola', pendencias: [] },
@@ -38,6 +41,10 @@ const RASCUNHO: RascunhoDoPedido = {
   naoAchados: [{ trecho: '1 pastel de palmito' }],
   limiteAtingido: false,
 }
+
+/** As frases que o servidor põe no item cujo trecho não o confirma. */
+const FORA_DO_PEDIDO = 'O trecho não está assim no pedido.'
+const NOME_DIFERENTE = 'O trecho não se parece com o nome do item.'
 
 const USO = { ligado: true, teto: 50, restantesHoje: 49, voltaEm: '2026-12-03' }
 
@@ -147,6 +154,66 @@ describe('leitura do pedido colado', () => {
     fireEvent.change(quantidade, { target: { value: '3' } })
     expect(incluir).toBeChecked()
     expect(incluir).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Criar comanda com 1 item' })).toBeEnabled()
+  })
+
+  it('o item com aviso vem desmarcado, com a frase ligada à caixa, e entra na comanda com um toque, sem editar', async () => {
+    vi.mocked(pedidos.lerTexto).mockResolvedValue({ itens: [
+      { posicao: 3, quantidade: 2, trecho: '2 xbacon sem cebola', pendencias: [], avisos: [NOME_DIFERENTE] },
+      { posicao: 1, quantidade: 0.3, trecho: '300g de queijo', pendencias: [], avisos: [] },
+    ], naoAchados: [], limiteAtingido: false })
+    vi.spyOn(vendas, 'iniciar').mockResolvedValue({ id: 'venda-9' })
+    const lancar = vi.spyOn(vendas, 'adicionarItem').mockResolvedValue({ id: 'item' })
+    mostrar()
+    await lerOPedido()
+
+    expect(screen.getByText(/o que tem aviso vem desmarcado, para conferir no pedido/)).toBeInTheDocument()
+    const bacon = linhaDe('X-Bacon')
+    const incluir = within(bacon).getByRole('checkbox', { name: 'Incluir X-Bacon' })
+    expect(incluir).not.toBeChecked()
+    expect(incluir).toBeEnabled()
+    expect(incluir).toHaveAccessibleDescription(NOME_DIFERENTE)
+    expect(within(bacon).getByText(NOME_DIFERENTE)).toBeInTheDocument()
+    // O aviso não é pendência: a quantidade continua, sem erro, e o subtotal aparece.
+    expect(within(bacon).getByLabelText('Quantidade (un)')).toHaveValue('2')
+    expect(within(bacon).getByLabelText('Quantidade (un)')).toHaveAttribute('aria-invalid', 'false')
+    expect(within(bacon).getByText(/Subtotal: R\$\s50,00/)).toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Incluir Queijo minas' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Incluir Queijo minas' })).not.toHaveAccessibleDescription()
+    expect(screen.getByText(/Total da comanda: R\$\s17,97/)).toBeInTheDocument()
+
+    fireEvent.click(incluir)
+    expect(incluir).toBeChecked()
+    expect(screen.getByText(/Total da comanda: R\$\s67,97/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Criar comanda com 2 itens' }))
+
+    await screen.findByText(/^No Vender\. sucesso:/)
+    expect(lancar).toHaveBeenCalledTimes(2)
+    expect(lancar).toHaveBeenNthCalledWith(1, 'venda-9', 'p-xbacon', 2, 0, expect.any(String))
+    expect(lancar).toHaveBeenNthCalledWith(2, 'venda-9', 'p-queijo', 0.3, 0, expect.any(String))
+  })
+
+  it('o item com aviso e pendência só se liga depois da correção, e continua desmarcado e com o aviso', async () => {
+    vi.mocked(pedidos.lerTexto).mockResolvedValue({ itens: [
+      { posicao: 3, quantidade: null, trecho: 'uns xbacon', pendencias: ['Informe a quantidade.'],
+        avisos: [FORA_DO_PEDIDO, NOME_DIFERENTE] },
+    ], naoAchados: [], limiteAtingido: false })
+    mostrar()
+    await lerOPedido()
+
+    const incluir = screen.getByRole('checkbox', { name: 'Incluir X-Bacon' })
+    const quantidade = within(linhaDe('X-Bacon')).getByLabelText('Quantidade (un)')
+    expect(incluir).toBeDisabled()
+    expect(incluir).toHaveAccessibleDescription(`${FORA_DO_PEDIDO} ${NOME_DIFERENTE}`)
+    expect(quantidade).toHaveAccessibleDescription('Informe a quantidade.')
+
+    fireEvent.change(quantidade, { target: { value: '3' } })
+    expect(incluir).toBeEnabled()
+    expect(incluir).not.toBeChecked()
+    expect(incluir).toHaveAccessibleDescription(`${FORA_DO_PEDIDO} ${NOME_DIFERENTE}`)
+    expect(screen.getByRole('button', { name: 'Criar comanda com 0 itens' })).toBeDisabled()
+
+    fireEvent.click(incluir)
     expect(screen.getByRole('button', { name: 'Criar comanda com 1 item' })).toBeEnabled()
   })
 

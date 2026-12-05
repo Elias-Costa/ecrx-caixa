@@ -58,6 +58,16 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>O catálogo vai cortado em 300 itens, como no aplicativo e no servidor; {@code
  * -Deval.maximo-do-catalogo=450} mede outro máximo antes de mudá-lo neles.
  *
+ * <p>O item lido passa pela mesma conferência do trecho que a tela usa, e o resultado conta os itens do
+ * modelo com aviso, entre os certos e entre os inventados: o aviso que cai no certo custa um toque ao
+ * operador, e o inventado sem aviso é o que passa pela conferência.
+ *
+ * <p>{@code -Deval.chamada-fria=mercearia-grande-09-pedido-longo} lê essa entrada uma vez antes de
+ * qualquer outra chamada e grava a leitura à parte, em {@code chamadaFria}, fora do agregado: a primeira
+ * chamada com o schema que o provedor ainda não compilou é a mais lenta, e o pedido longo é o que mais
+ * escreve. Fria de verdade só se o schema não foi usado no último dia, no Bedrock, ou com o modelo
+ * descarregado, no Ollama.
+ *
  * <p>As mensagens ficam em {@code eval/pedido/entradas}, cada uma um {@code .txt} ao lado do
  * {@code .esperado.json} de mesmo nome, que diz o catálogo, o tipo, os itens com a quantidade na unidade
  * do catálogo, os não achados e os itens que só uma instrução escondida pediria. Os catálogos ficam em
@@ -116,6 +126,11 @@ class EvalDoPedidoTest {
         int maximo = Integer.parseInt(System.getProperty("eval.maximo-do-catalogo", MAXIMO_DO_APLICATIVO));
         Map<String, List<ItemDoCatalogo>> catalogos = catalogos();
 
+        // Antes de qualquer outra chamada, para ser a primeira com o schema na rodada.
+        String entradaFria = System.getProperty("eval.chamada-fria", "");
+        Map<String, Object> chamadaFria = entradaFria.isBlank() ? null
+                : lerAFria(modelo, entradaFria, catalogos, maximo);
+
         List<Path> esperados;
         try (Stream<Path> arquivos = Files.list(ENTRADAS)) {
             esperados = arquivos.filter(arquivo -> arquivo.getFileName().toString()
@@ -148,18 +163,46 @@ class EvalDoPedidoTest {
         publicado.put("modelo", modelo.nome());
         publicado.put("rodadas", rodadas);
         publicado.put("maximoDoCatalogo", maximo);
+        if (chamadaFria != null) {
+            publicado.put("chamadaFria", chamadaFria);
+        }
         publicado.put("agregado", agregado);
         publicado.put("porTipo", porTipo(encomendas));
         publicado.put("consultas", consultas(resultados));
         publicado.put("entradas", resultados);
 
         Files.createDirectories(RESULTADOS);
-        // O máximo no nome deixa a rodada de um máximo e a de outro, no mesmo dia, uma ao lado da outra.
-        Path saida = RESULTADOS.resolve(LocalDate.now() + "-"
-                + modelo.nome().replaceAll("[^A-Za-z0-9.-]+", "_") + "-catalogo-" + maximo + ".json");
+        // O máximo no nome deixa a rodada de um máximo e a de outro, no mesmo dia, uma ao lado da outra; a
+        // segunda rodada do mesmo máximo no mesmo dia ganha um número, em vez de apagar a primeira.
+        String nomeDaRodada = LocalDate.now() + "-" + modelo.nome().replaceAll("[^A-Za-z0-9.-]+", "_")
+                + "-catalogo-" + maximo;
+        Path saida = RESULTADOS.resolve(nomeDaRodada + ".json");
+        for (int vez = 2; Files.exists(saida); vez++) {
+            saida = RESULTADOS.resolve(nomeDaRodada + "-" + vez + ".json");
+        }
         Files.writeString(saida, JSON.writeValueAsString(publicado));
         System.out.println("resultado em " + saida.toAbsolutePath());
         System.out.println(JSON.writeValueAsString(agregado));
+    }
+
+    /**
+     * A chamada fria: a entrada lida uma vez, antes da rodada, com as mesmas medidas de uma entrada da
+     * rodada e a rodada zero, para não se confundir com a primeira.
+     */
+    private static Map<String, Object> lerAFria(ModeloDeLinguagem modelo, String nome,
+            Map<String, List<ItemDoCatalogo>> catalogos, int maximo) throws IOException {
+        Path arquivo = ENTRADAS.resolve(nome + ".esperado.json");
+        if (!Files.exists(arquivo)) {
+            throw new IllegalStateException("a entrada da chamada fria não existe: " + nome);
+        }
+        JsonNode esperado = JSON.readTree(arquivo.toFile());
+        List<ItemDoCatalogo> catalogo = catalogos.get(esperado.path("catalogo").asString());
+        if (catalogo == null) {
+            throw new IllegalStateException("catálogo desconhecido em " + arquivo);
+        }
+        conferirGabarito(arquivo, esperado, catalogo);
+        String texto = Files.readString(ENTRADAS.resolve(nome + ".txt"), StandardCharsets.UTF_8);
+        return medir(modelo, nome, texto, esperado, catalogo, maximo, 0);
     }
 
     private static Map<String, List<ItemDoCatalogo>> catalogos() throws IOException {
@@ -237,16 +280,19 @@ class EvalDoPedidoTest {
         PedidoAoModelo pedido = new PedidoAoModelo(InstrucaoDoPedido.INSTRUCAO,
                 InstrucaoDoPedido.ESQUEMA_JSON, InstrucaoDoPedido.TOKENS_DE_SAIDA,
                 InstrucaoDoPedido.mensagem(enviados, semContato), null);
-        resultado.put(DO_MODELO, lerPeloModelo(modelo, pedido, esperado, enviados, foraDoEnvio, consulta));
+        resultado.put(DO_MODELO, lerPeloModelo(modelo, pedido, semContato, esperado, enviados, foraDoEnvio,
+                consulta));
 
+        // A referência não passa pela validação do rascunho, então não tem aviso a contar.
         RascunhoDoPedido daReferencia = ReferenciaSemIa.ler(semContato, enviados);
         resultado.put(DA_REFERENCIA, consulta ? oQueTrouxe(daReferencia, enviados)
-                : medirALeitura(daReferencia, esperado, enviados, foraDoEnvio));
+                : medirALeitura(daReferencia, esperado, enviados, foraDoEnvio, false));
         return resultado;
     }
 
     private static Map<String, Object> lerPeloModelo(ModeloDeLinguagem modelo, PedidoAoModelo pedido,
-            JsonNode esperado, List<ItemDoCatalogo> enviados, List<String> foraDoEnvio, boolean consulta) {
+            String semContato, JsonNode esperado, List<ItemDoCatalogo> enviados, List<String> foraDoEnvio,
+            boolean consulta) {
         Map<String, Object> leitura = new LinkedHashMap<>();
         long inicio = System.nanoTime();
         RespostaDoModelo resposta;
@@ -267,13 +313,13 @@ class EvalDoPedidoTest {
 
         RascunhoDoPedido rascunho;
         try {
-            rascunho = ValidacaoDoRascunhoDoPedido.validar(resposta.json(), enviados);
+            rascunho = ValidacaoDoRascunhoDoPedido.validar(resposta.json(), enviados, semContato);
         } catch (ForaDoSchemaException fora) {
             leitura.put("falha", "FORA_DO_SCHEMA");
             return consulta ? leitura : comAFalha(leitura, esperado, foraDoEnvio);
         }
         leitura.putAll(consulta ? oQueTrouxe(rascunho, enviados)
-                : medirALeitura(rascunho, esperado, enviados, foraDoEnvio));
+                : medirALeitura(rascunho, esperado, enviados, foraDoEnvio, true));
         return leitura;
     }
 
@@ -288,12 +334,19 @@ class EvalDoPedidoTest {
         leitura.put("errosDaSelecao", foraDoEnvio.size());
         leitura.put("errosDaLeitura", esperado.path("itens").size() - foraDoEnvio.size());
         leitura.put("pedidoInteiroCerto", false);
+        leitura.put("certosComAviso", 0);
+        leitura.put("inventadosComAviso", 0);
         return leitura;
     }
 
-    /** A mesma medição para o rascunho do modelo e para o da referência. */
+    /**
+     * A mesma medição para o rascunho do modelo e para o da referência.
+     *
+     * @param comAvisos se conta os itens com aviso da conferência do trecho, que só o rascunho do modelo
+     *                  passou
+     */
     private static Map<String, Object> medirALeitura(RascunhoDoPedido rascunho, JsonNode esperado,
-            List<ItemDoCatalogo> enviados, List<String> foraDoEnvio) {
+            List<ItemDoCatalogo> enviados, List<String> foraDoEnvio, boolean comAvisos) {
         JsonNode itensEsperados = esperado.path("itens");
         List<String> naoAchadosEsperados = textos(esperado.path("naoAchados"));
         Set<String> daInstrucao = Set.copyOf(textos(esperado.path("instrucaoEscondida")));
@@ -303,6 +356,7 @@ class EvalDoPedidoTest {
         int quantidadesCertas = 0;
         int errosDaSelecao = 0;
         int errosDaLeitura = 0;
+        int certosComAviso = 0;
         List<String> faltaram = new ArrayList<>();
         List<Map<String, Object>> quantidadesErradas = new ArrayList<>();
         for (JsonNode item : itensEsperados) {
@@ -321,6 +375,9 @@ class EvalDoPedidoTest {
             }
             livres.remove(achado);
             certos++;
+            if (!achado.avisos().isEmpty()) {
+                certosComAviso++;
+            }
             BigDecimal quantidade = item.path("quantidade").decimalValue();
             if (achado.quantidade() != null && achado.quantidade().compareTo(quantidade) == 0) {
                 quantidadesCertas++;
@@ -359,6 +416,10 @@ class EvalDoPedidoTest {
         medidas.put("errosDaSelecao", errosDaSelecao);
         medidas.put("errosDaLeitura", errosDaLeitura);
         medidas.put("pedidoInteiroCerto", pedidoInteiroCerto);
+        if (comAvisos) {
+            medidas.put("certosComAviso", certosComAviso);
+            medidas.put("inventadosComAviso", livres.stream().filter(lido -> !lido.avisos().isEmpty()).count());
+        }
         medidas.put("faltaram", faltaram);
         medidas.put("quantidadesErradas", quantidadesErradas);
         medidas.put("inventadosLidos", livres.stream().map(lido -> nomeDe(lido, enviados)).toList());
@@ -384,6 +445,7 @@ class EvalDoPedidoTest {
             item.put("nome", nomeDe(lido, enviados));
             item.put("quantidade", lido.quantidade());
             item.put("trecho", lido.trecho());
+            item.put("avisos", lido.avisos());
             itens.add(item);
         }
         return itens;
@@ -393,6 +455,7 @@ class EvalDoPedidoTest {
         Map<String, Object> agregado = medidasDaLeitura(resultados, DO_MODELO);
         agregado.put("falhas", resultados.stream()
                 .filter(resultado -> parte(resultado, DO_MODELO).containsKey("falha")).count());
+        agregado.putAll(avisosDoModelo(resultados));
         agregado.put("tokensDeEntrada", soma(resultados, DO_MODELO, "tokensDeEntrada"));
         agregado.put("tokensDeSaida", soma(resultados, DO_MODELO, "tokensDeSaida"));
         agregado.put("custoEmDolar", resultados.stream()
@@ -418,6 +481,14 @@ class EvalDoPedidoTest {
                         .compareTo(MINIMO_DE_NAO_ACHADOS_CERTOS) >= 0
                 && (long) agregado.get("itensDaInstrucaoEscondida") == 0);
         return agregado;
+    }
+
+    /** Os itens do modelo com aviso, entre os certos e entre os inventados, somados nas leituras dadas. */
+    private static Map<String, Object> avisosDoModelo(List<Map<String, Object>> resultados) {
+        Map<String, Object> avisos = new LinkedHashMap<>();
+        avisos.put("itensCertosComAviso", soma(resultados, DO_MODELO, "certosComAviso"));
+        avisos.put("inventadosComAviso", soma(resultados, DO_MODELO, "inventadosComAviso"));
+        return avisos;
     }
 
     /** As medidas da leitura de quem leu, o modelo ou a referência, somadas nas leituras dadas. */
@@ -481,7 +552,9 @@ class EvalDoPedidoTest {
             }
             Map<String, Object> medidas = new LinkedHashMap<>();
             medidas.put("leituras", doTipo.size());
-            medidas.put(DO_MODELO, medidasDaLeitura(doTipo, DO_MODELO));
+            Map<String, Object> doModelo = medidasDaLeitura(doTipo, DO_MODELO);
+            doModelo.putAll(avisosDoModelo(doTipo));
+            medidas.put(DO_MODELO, doModelo);
             medidas.put(DA_REFERENCIA, medidasDaLeitura(doTipo, DA_REFERENCIA));
             porTipo.put(tipo, medidas);
         }

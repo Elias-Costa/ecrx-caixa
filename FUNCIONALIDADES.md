@@ -339,8 +339,11 @@ mandá-lo ao modelo, que devolve até 50 itens do catálogo, apontados pela posi
 com a quantidade na unidade do item, como 0,3 para 300 g de um item vendido por quilo, e o trecho do
 pedido que deu cada um; e até 50 não achados, com o trecho, como o sabor ou o tamanho que o catálogo
 não tem. A quantidade que fura a regra do item da venda, como a fração num item vendido por unidade,
-vem vazia e com a frase da venda. O modelo não cria nada, e nem o texto, nem os itens lidos, nem quem
-pediu ficam guardados.
+vem vazia e com a frase da venda. O servidor confere o trecho de cada item sem modelo, porque o modelo
+às vezes o escreve pelo nome do item que escolheu, e o item trocado pareceria confirmado pelo pedido: o
+trecho com palavra que o pedido não tem, ou sem nada parecido com o nome do item, leva um aviso que diz
+qual das duas. O modelo não cria nada, e nem o texto, nem os itens lidos, nem quem pediu ficam
+guardados.
 
 Cada Conta faz até 50 leituras de pedido por dia do balcão, à parte dos 20 envios do cadastro por
 foto; a quinquagésima primeira é recusada com o dia em que a leitura volta. Toda chamada que chega ao
@@ -544,8 +547,9 @@ Ler pedido colado, que abre a tela da leitura; sem rede, o botão fica desligado
 volta com a internet. A tela mostra quantas leituras restam no dia, o andamento, que pode levar até
 dois minutos, e um botão para desistir; sem caixa aberto, ela manda abrir o caixa. Na conferência,
 cada item lido aparece com o nome e o preço do catálogo, a quantidade editável na unidade dele, o
-trecho do pedido e o subtotal; o item sem pendência vem marcado para incluir, e o que tem pendência só
-se marca depois de corrigido, pela mesma regra da quantidade do PDV. Os não achados ficam numa lista
+trecho do pedido e o subtotal; o item sem pendência nem aviso vem marcado para incluir, o que tem
+pendência só se marca depois de corrigido, pela mesma regra da quantidade do PDV, e o que tem aviso
+vem desmarcado, com a frase do aviso, e entra com um toque, sem editar nada. Os não achados ficam numa lista
 à parte, só para ler, e são lançados depois pela busca; o catálogo cortado e o pedido que chegou ao
 máximo de itens também são avisados. Criar comanda abre uma venda nova no caixa e lança os itens
 marcados pelos gestos de sempre, com o preço do catálogo, e a venda que estava na tela não muda. A

@@ -11,8 +11,9 @@ function catalogo(quantos: number): Produto[] {
   return Array.from({ length: quantos }, (_, indice) => produto(`Item ${String(indice + 1).padStart(3, '0')}`))
 }
 
-// Os casos moram num arquivo que o teste do eval também lê: ele repete o corte em Java, e os dois lados
-// têm de dar o mesmo resultado.
+// Os casos moram num arquivo que os testes do servidor também leem: o eval repete o corte em Java, o
+// servidor repete a grafia para conferir o trecho de cada item lido, e os dois lados têm de dar o mesmo
+// resultado.
 describe('a grafia simplificada', () => {
   it.each(casos.grafias)('$troca: $palavra vira $grafia', ({ palavra, grafia }) => {
     expect(grafiaSimplificada(palavra)).toBe(grafia)

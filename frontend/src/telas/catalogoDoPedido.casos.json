@@ -1,5 +1,5 @@
 {
-  "descricao": "Casos do corte do catálogo do pedido, lidos pelo teste do aplicativo e pelo teste do eval, que repete o corte em Java: os dois lados têm de dar o mesmo resultado. Cada grafia prende uma troca da grafia simplificada; cada corte prende uma parte da regra, com um máximo pequeno para a lista enviada caber no caso.",
+  "descricao": "Casos do corte do catálogo do pedido, lidos pelo teste do aplicativo e pelos testes do servidor: o do eval, que repete o corte em Java, e o da conferência do trecho, que usa a mesma grafia simplificada. Os dois lados têm de dar o mesmo resultado. Cada grafia prende uma troca da grafia simplificada; cada corte prende uma parte da regra, com um máximo pequeno para a lista enviada caber no caso.",
   "grafias": [
     {"troca": "o ç vira s antes de sair o acento, e o c restante vira k", "palavra": "Açúcar", "grafia": "asukar"},
     {"troca": "sai o acento", "palavra": "Jiló", "grafia": "jilo"},
