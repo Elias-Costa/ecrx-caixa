@@ -23,9 +23,9 @@ import tools.jackson.databind.json.JsonMapper;
  * esta marca, para as duas não se afastarem. A quantidade que fura uma regra vem vazia, com a pendência,
  * para o operador informar antes de criar a comanda; nunca é arredondada.
  *
- * <p><strong>O trecho é conferido contra o pedido e contra o nome do item</strong>, pela
- * {@link ConferenciaDoTrecho}: o que não passa leva aviso, e a tela traz o item desmarcado. O aviso não é
- * pendência; a quantidade e as pendências do item não mudam por ele.
+ * <p><strong>O trecho é conferido contra o pedido, contra o nome do item e contra o tamanho dele</strong>,
+ * pela {@link ConferenciaDoTrecho}: o que não passa leva aviso, e a tela traz o item desmarcado. O aviso não
+ * é pendência; a quantidade e as pendências do item não mudam por ele.
  *
  * <p>O schema guia o modelo e não prova nada: o modelo local, em especial, pode escrever fora dele. Por
  * isso cada campo é lido com tolerância, e só a resposta sem a lista de itens é recusada inteira.

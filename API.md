@@ -274,9 +274,15 @@ ou ela fura a regra do item da venda, `trecho`, as palavras do pedido que deram 
 devolve fora do catálogo enviado vira não achado. O servidor confere cada trecho sem modelo, com as
 palavras separadas por tudo o que não é letra nem dígito, sem acento e em minúsculas: a palavra de três
 caracteres ou mais, que não seja só número, que o texto enviado ao modelo não tem, põe em `avisos` a
-frase "O trecho não está assim no pedido."; e o trecho sem nenhuma palavra com o mesmo começo de três
+frase "O trecho não está assim no pedido."; o trecho sem nenhuma palavra com o mesmo começo de três
 letras de uma do nome do item, nem pela grafia simplificada que o aplicativo usa para escolher o
-catálogo, põe "O trecho não se parece com o nome do item.". A lista vem vazia quando o trecho confirma o
+catálogo, põe "O trecho não se parece com o nome do item."; e o tamanho de massa ou volume do nome do
+item (g, gr, grama, kg, quilo, ml, l, lt, litro, também no plural, com 1 kg valendo 1.000 g e 1 litro,
+1.000 ml) sem nenhum valor igual ao que o trecho traz na mesma dimensão põe "O pedido traz outro
+tamanho: 400 g.", com os tamanhos do pedido como ele os escreveu, ligados por "ou" quando são mais de
+um. O trecho sem tamanho é comparado pelo pedaço do texto de onde veio, com o texto partido na quebra
+de linha, no ponto e na vírgula fora de um número, no ponto e vírgula e na palavra "e" sozinha; vale o
+pedaço com mais palavras do trecho, e no empate o primeiro. A lista vem vazia quando o trecho confirma o
 item. O aviso não é pendência: não esvazia a quantidade nem impede lançar o item, e o aplicativo de
 antes do campo o ignora. `GET /api/pedidos/uso` responde `ligado`, `teto`, `restantesHoje` e
 `voltaEm`, contados à parte do cadastro por foto.

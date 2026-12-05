@@ -392,8 +392,9 @@ tira a pendência da B, que não enxerga a linha, e o aceite da B grava a dela s
   itens, que o administrador revisa antes de qualquer cadastro; no pedido, os itens de uma lista que
   o aparelho mandou, que o operador confere antes de a comanda existir. O trecho do pedido que o
   modelo escreve ao lado de cada item é conferido sem modelo, contra o texto enviado e contra o nome
-  do item, porque um trecho escrito pelo nome do item errado faria a troca parecer confirmada; o item
-  que não confere chega à conferência desmarcado, com o aviso. Ele não grava nada e não
+  do item, porque um trecho escrito pelo nome do item errado faria a troca parecer confirmada, e o
+  tamanho do item contra o que o pedido escreveu, porque o trecho copiado não mostra a troca de
+  tamanho; o item que não confere chega à conferência desmarcado, com o aviso. Ele não grava nada e não
   recebe a Conta nem o usuário, e a instrução manda tratar o que está escrito na foto, no texto ou no
   pedido como dado, não como ordem. Os dois evals têm uma instrução escondida, e o item que ela pede
   conta contra o modelo. O telefone e o e-mail saem do pedido por regra, antes do envio. A foto e o texto ficam na memória da requisição, o multipart não os escreve em arquivo
@@ -897,7 +898,9 @@ esperado que o corte deixou fora dos enviados é erro do corte, não do modelo, 
 de uns 1.500 itens faz o corte deixar item de fora. O corte roda no aparelho, e o eval o repete em Java;
 um arquivo de casos ao lado do corte do aplicativo é lido pelo teste dele e por testes da suíte Java,
 para as duas cópias darem a mesma lista, na mesma ordem, e para a grafia simplificada do corte e a do
-servidor, que confere o trecho de cada item lido, darem a mesma palavra. O eval conta os itens do modelo
+servidor, que confere o trecho de cada item lido, darem a mesma palavra. A referência e o servidor partem
+o pedido em pedaços cada um com a sua cópia, para a régua não mudar quando o aviso mudar, e um teste
+parte as entradas do eval pelas duas e exige os mesmos pedaços. O eval conta os itens do modelo
 com aviso entre os certos e entre os inventados, e mede à parte a primeira chamada da rodada com o
 pedido longo, a mais lenta quando o provedor ainda não compilou o schema da saída. O máximo do catálogo é uma propriedade do
 eval, para medir outro antes de mudá-lo no aparelho e no servidor. As consultas, que perguntam sem

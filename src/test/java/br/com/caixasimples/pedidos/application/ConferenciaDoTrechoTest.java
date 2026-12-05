@@ -10,6 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -121,5 +122,96 @@ class ConferenciaDoTrechoTest {
         assertThat(avisos("2 xbacon", "", "X-Bacon")).containsExactly(DIFERENTE_DO_ITEM);
         assertThat(avisos("2 xbacon", null, "X-Bacon")).containsExactly(DIFERENTE_DO_ITEM);
         assertThat(avisos("2 x 1", "2 x 1", "X-Bacon")).containsExactly(DIFERENTE_DO_ITEM);
+    }
+
+    @Test
+    @DisplayName("o tamanho do trecho sem valor igual ao do nome dá o terceiro aviso, com o tamanho do pedido")
+    void tamanhoDoTrecho() {
+        assertThat(avisos("1 ketchup 400 g", "ketchup 400 g", "Ketchup 200 g"))
+                .containsExactly("O pedido traz outro tamanho: 400 g.");
+    }
+
+    @Test
+    @DisplayName("o trecho sem tamanho é comparado pelo pedaço do pedido de onde veio")
+    void tamanhoDoPedaco() {
+        assertThat(avisos("1 ketchup 400 g\n1 maionese 500 g", "ketchup", "Ketchup 200 g"))
+                .containsExactly("O pedido traz outro tamanho: 400 g.");
+        assertThat(avisos("1 ketchup 400 g, 1 maionese 500 g", "maionese", "Maionese 500 g")).isEmpty();
+    }
+
+    @ParameterizedTest(name = "{1} e {2}")
+    @CsvSource(delimiter = '|', value = {
+            "1 arroz 5kg | arroz 5kg | Arroz 5 kg",
+            "2 guaraná 2l | guaraná 2l | Guaraná 2 litros",
+            "1 leite 1,5 l | leite 1,5 l | Leite 1500 ml",
+            "1 leite 1.5 L | leite 1.5 L | Leite 1500 ml",
+            "1 queijo 500 gr | queijo 500 gr | Queijo 500 g",
+            "1 feijão 1 quilo | feijão 1 quilo | Feijão 1000 g",
+            "1 farinha 2 quilos | farinha 2 quilos | Farinha 2000 gramas",
+            "1 suco 1 lt | suco 1 lt | Suco 1000 ml"})
+    @DisplayName("o mesmo tamanho escrito de outro jeito não dá aviso")
+    void mesmoTamanho(String pedido, String trecho, String nomeDoItem) {
+        assertThat(avisos(pedido, trecho, nomeDoItem)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("sem tamanho de um dos lados na mesma dimensão, a terceira regra não diz nada")
+    void semTamanhoDeUmLado() {
+        assertThat(avisos("1 tempero 500 g", "tempero 500 g", "Tempero pronto completo")).isEmpty();
+        assertThat(avisos("2 sardinha em lata", "sardinha", "Sardinha em lata 125 g")).isEmpty();
+        assertThat(avisos("1 sorvete 1 litro", "sorvete 1 litro", "Sorvete 500 g")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("rolo, lata e gelo não são tamanho")
+    void naoETamanho() {
+        assertThat(avisos("1 papel higiênico 12 rolos", "papel higiênico 12 rolos", "Papel higiênico 4 rolos"))
+                .isEmpty();
+        assertThat(avisos("2 lata de cerveja", "lata de cerveja", "Cerveja lata 350 ml")).isEmpty();
+        assertThat(avisos("2 gelo", "2 gelo", "Gelo 2 kg")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("um valor igual entre vários basta, e os diferentes saem ligados por ou, sem repetir")
+    void variosTamanhos() {
+        assertThat(avisos("1 refrigerante 2 litros ou 1 litro", "refrigerante 2 litros ou 1 litro",
+                "Refrigerante 1 litro")).isEmpty();
+        assertThat(avisos("1 refrigerante 2 litros ou 600 ml", "refrigerante 2 litros ou 600 ml ou 2 litros",
+                "Refrigerante 1 litro")).containsExactly("O pedido traz outro tamanho: 2 litros ou 600 ml.");
+    }
+
+    @Test
+    @DisplayName("o trecho com tamanho não é comparado pelo pedaço, mesmo diferente dele")
+    void trechoComTamanhoVale() {
+        assertThat(avisos("1 ketchup 400 g", "ketchup 200 g", "Ketchup 200 g")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("no empate de palavras entre dois pedaços, vale o primeiro do pedido")
+    void empateDePedacos() {
+        assertThat(avisos("1 sal refinado 1 kg\n1 manteiga 200 g", "manteiga sem sal", "Manteiga sem sal 200 g"))
+                .containsExactly(FORA_DO_PEDIDO, "O pedido traz outro tamanho: 1 kg.");
+    }
+
+    @Test
+    @DisplayName("sem pedaço com palavra do trecho, a terceira regra não diz nada")
+    void semPedaco() {
+        assertThat(avisos("1 ketchup 400 g", "mostarda", "Mostarda 200 g")).containsExactly(FORA_DO_PEDIDO);
+    }
+
+    @Test
+    @DisplayName("a citação do tamanho sai em minúsculas e com um espaço só")
+    void citacao() {
+        assertThat(avisos("1 REFRIGERANTE 2 LITROS", "refrigerante", "Refrigerante 1 litro"))
+                .containsExactly("O pedido traz outro tamanho: 2 litros.");
+        assertThat(avisos("1 ketchup 400 \t G", "ketchup", "Ketchup 200 g"))
+                .containsExactly("O pedido traz outro tamanho: 400 g.");
+    }
+
+    @Test
+    @DisplayName("o trecho que falha nas três regras leva os três avisos, na ordem das regras")
+    void tresRegras() {
+        assertThat(avisos("1 saco de lixo 50 litros", "saco de lixo 50 litros preto", "Detergente 500 ml"))
+                .containsExactly(FORA_DO_PEDIDO, DIFERENTE_DO_ITEM, "O pedido traz outro tamanho: 50 litros.");
     }
 }
