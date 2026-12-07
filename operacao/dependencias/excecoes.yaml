@@ -197,30 +197,3 @@ vulnerabilities:
       como o busybox-extras, que traz o httpd, e o OpenRC. O aviso marca o busybox, o busybox-binsh e o
       ssl_client só por saírem da mesma origem, e nenhum deles contém o script nem o httpd.
     expired_at: 2026-12-28
-
-  # O cross-spawn 7.0.6 chega ao package-lock só pelas ferramentas do build: o gerador do service worker
-  # usa o glob, que depende do foreground-child, que depende dele. A correção dos dois avisos abaixo está
-  # na 7.1.0, de 2026-11-28, dentro da faixa ^7.0.6 do foreground-child, e entra só no package-lock quando
-  # completar os 7 dias de espera de toda versão nova, em 2026-12-05; a 7.1.2, a mais nova da faixa,
-  # completa a espera em 2026-12-06. As exceções vencem logo depois, para a atualização não esperar a
-  # revisão das outras.
-  - id: CVE-2026-137199
-    purls:
-      - pkg:npm/cross-spawn@7.0.6
-    statement: >-
-      No Windows, um argumento de fora passado pelo cmd.exe a um arquivo de lote pode escapar das aspas e
-      executar outro comando. O aviso não alcança o build: dos pacotes instalados, só o programa de linha
-      de comando do glob importa o foreground-child, e o gerador do service worker usa o glob como
-      biblioteca, sem chamar esse programa. Nenhum argumento do build vem de fora.
-    expired_at: 2026-12-08
-
-  - id: CVE-2026-137198
-    purls:
-      - pkg:npm/cross-spawn@7.0.6
-    statement: >-
-      No Windows, barras invertidas antes de aspas num argumento de fora passado pelo cmd.exe podem fechar
-      as aspas antes da hora e transformar o resto em argumentos extras. O aviso não alcança o build: dos
-      pacotes instalados, só o programa de linha de comando do glob importa o foreground-child, e o
-      gerador do service worker usa o glob como biblioteca, sem chamar esse programa. Nenhum argumento do
-      build vem de fora.
-    expired_at: 2026-12-08
