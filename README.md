@@ -28,6 +28,13 @@ internet. Monolito modular em Java com Spring Boot e Spring Modulith, com um PWA
   venda espera a sincronização com o servidor.</sub>
 </p>
 
+<p align="center">
+  <b><a href="https://elias-costa.github.io/#ecrx-caixa">▶ Demonstração em vídeo, 1 min 27 s</a></b>
+  <br>
+  <sub>Numa conta fictícia: venda com troco, venda sem internet com o QR do Pix montado no aparelho, a
+  fila que sai sozinha quando a rede volta, fechamento do caixa e relatório do dia.</sub>
+</p>
+
 ---
 
 ## Sumário
@@ -87,6 +94,14 @@ As capturas são de uma conta de demonstração, com dados fictícios.
 </p>
 
 <p align="center">
+  <img src=".github/imagens/pix-sem-conexao.png" width="340"
+       alt="Comanda de uma venda feita sem internet em Pix manual: o cabeçalho mostra Sem conexão e 2 por enviar, e o QR Pix do valor aparece com o código copia e cola">
+  <br>
+  <sub>Pix sem internet: o QR do valor é montado no próprio aparelho, e a venda espera a
+  sincronização com o servidor.</sub>
+</p>
+
+<p align="center">
   <img src=".github/imagens/revisao-da-conta.png" width="760"
        alt="Tela Sincronização com a lista de revisões da Conta: uma venda feita sem rede foi aplicada com revisão porque deixou o estoque negativo">
   <br>
@@ -100,13 +115,6 @@ As capturas são de uma conta de demonstração, com dados fictícios.
   <br>
   <sub>Relatórios do dia: faturamento por forma de pagamento, fluxo de caixa da gaveta e os mais
   vendidos, com o resumo mensal em planilha.</sub>
-</p>
-
-<p align="center">
-  <img src=".github/imagens/navegacao.png" width="760"
-       alt="O aplicativo no computador, com o menu na lateral, e no celular, com os itens do balcão à vista e o resto no botão Mais">
-  <br>
-  <sub>O mesmo aplicativo no computador, com o menu na lateral, e no celular, com o resto no botão Mais.</sub>
 </p>
 
 ## O que o sistema faz
@@ -399,7 +407,7 @@ O desenho completo está em [ARQUITETURA.md](ARQUITETURA.md#implantação), e o 
 | Build | Maven, via wrapper versionado, que confere o checksum da distribuição |
 | E-mail | Amazon SES no Brasil, pela API do SDK da AWS, por HTTPS |
 | Modelo de linguagem | Chamado direto, sem framework de IA: o Ollama local no desenvolvimento e o Amazon Bedrock em São Paulo, pelo SDK da AWS, com a saída estruturada por JSON Schema |
-| Testes | JUnit 5, AssertJ e Testcontainers; Vitest no front-end |
+| Testes | JUnit 5, AssertJ, Mockito, Testcontainers e ArchUnit; Vitest no front-end |
 | Frontend | PWA em React 19, Vite 8 e TypeScript, com React Router, service worker gerado por Workbox, IndexedDB via `idb` e leitura de código de barras pela câmera com o ZXing em WebAssembly (`barcode-detector`); empacotado no jar pelo Maven, com o Node fixado no `pom.xml` |
 | Infraestrutura | Docker Compose numa VPS com AlmaLinux 9 e o proxy Caddy; GitHub Actions com Trivy e Dependabot; cópia cifrada com age, enviada pelo rclone ao S3 da AWS no Brasil |
 
@@ -468,8 +476,9 @@ um só.
 
 ## Autor
 
-**Elias Costa**
+**Elias da Costa Rodrigues**
 
+- Portfólio: https://elias-costa.github.io/
 - LinkedIn: https://www.linkedin.com/in/elias-rodrigues-288450254/
 - E-mail: ecrprofessional@gmail.com
 
