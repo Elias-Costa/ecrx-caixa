@@ -72,6 +72,14 @@ public class Usuario {
     @Column(name = "recebe_resumo", nullable = false)
     private boolean recebeResumo;
 
+    /**
+     * Se o administrador recebe por e-mail, na segunda-feira, o resumo da semana que terminou. É uma
+     * escolha à parte da outra: quem acha demais um e-mail por caixa pode ficar só com este. Também
+     * começa ligada e também não tem efeito no operador.
+     */
+    @Column(name = "recebe_resumo_semanal", nullable = false)
+    private boolean recebeResumoSemanal;
+
     protected Usuario() {
         // exigido pelo JPA
     }
@@ -84,6 +92,7 @@ public class Usuario {
         this.ativo = true;
         this.criadoEm = Instant.now();
         this.recebeResumo = true;
+        this.recebeResumoSemanal = true;
     }
 
     private static String exigirTexto(String valor, String campo) {
@@ -127,6 +136,14 @@ public class Usuario {
 
     public void definirRecebeResumo(boolean recebe) {
         this.recebeResumo = recebe;
+    }
+
+    public boolean isRecebeResumoSemanal() {
+        return recebeResumoSemanal;
+    }
+
+    public void definirRecebeResumoSemanal(boolean recebe) {
+        this.recebeResumoSemanal = recebe;
     }
 
     /** Todo token emitido até agora deixa de valer na requisição seguinte. */

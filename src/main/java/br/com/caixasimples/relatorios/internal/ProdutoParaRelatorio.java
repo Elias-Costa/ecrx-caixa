@@ -27,9 +27,10 @@ import org.hibernate.annotations.TenantId;
  * existe para ser alvo de junção na consulta do ranking, e só. Somente leitura garantido como nas
  * irmãs: {@link Immutable} e nenhum construtor com argumentos.
  *
- * <p>Sem a coluna {@code ativo}, de propósito: produto inativado continua aparecendo no ranking do
- * período em que foi vendido, porque o histórico aponta para ele (RF05). O nome é o atual, não o
- * da época da venda, como no comprovante.
+ * <p>A coluna {@code ativo} só entra na pergunta do resumo da semana sobre o que parou de vender: o
+ * item que saiu do catálogo parou porque alguém o tirou. O ranking não a olha, de propósito: produto
+ * inativado continua aparecendo no período em que foi vendido, porque o histórico aponta para ele
+ * (RF05). O nome é o atual, não o da época da venda, como no comprovante.
  */
 @Entity
 @Immutable
@@ -58,6 +59,10 @@ public class ProdutoParaRelatorio {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipoProduto tipo;
+
+    /** Falso no item que o cadastro tirou do catálogo. */
+    @Column(nullable = false)
+    private boolean ativo;
 
     protected ProdutoParaRelatorio() {
         // exigido pelo JPA, e o unico construtor de proposito: ninguem instancia esta classe

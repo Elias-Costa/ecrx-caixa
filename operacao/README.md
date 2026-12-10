@@ -165,6 +165,9 @@ com `--format json`.
 - As imagens da cópia e do banco apagam o `gosu` que a imagem base traz. A da cópia não usa o ponto
   de entrada da base, e a do banco começa já como o usuário `postgres`, então o ponto de entrada nunca
   chama o `gosu`.
+- A imagem da aplicação tira o GnuPG que a imagem base traz, e com ele as bibliotecas que só ele usava,
+  como a SQLite. Nada nela chama o GnuPG. O comando roda sem rede e só tira pacotes; com uma base nova que
+  venha sem o GnuPG, o build para nele, e a linha sai do [`Dockerfile`](../Dockerfile) na mesma troca.
 
 **O que fica de fora:** as dependências de teste do Java e os plugins do Maven, que não vão para a
 imagem; os binários do PostgreSQL das imagens do banco e da cópia, compilados na base, sem registro de
@@ -313,7 +316,7 @@ variáveis que o compose lista para ele.
 | `ECRX_CAIXA_MENSALIDADE_COMPLETO` | À mão, em reais, com ponto decimal | A mensalidade do plano, o valor de cada pedido. A aplicação não sobe sem ela |
 | `ECRX_CAIXA_REMOCOES_BUCKET` e `ECRX_CAIXA_REMOCOES_AWS_*` | O bucket de remoções e a credencial que só grava nele | O registro mínimo antes de uma exclusão; ver [Remoção](#remoção-de-dados-e-encerramento-da-conta) |
 | `ECRX_CAIXA_REMOCOES_DESTINO` | `s3:<bucket de remoções>/remocoes` | O encerramento grava ali, e a restauração lê dali |
-| `ECRX_CAIXA_RESUMO_REMETENTE` | `resumo@caixa.ecrxtecnologia.com.br`, depois de a identidade estar verificada no SES | O remetente do resumo do caixa por e-mail; ver [Resumo do caixa por e-mail](#resumo-do-caixa-por-e-mail). Vazio, o resumo fica desligado |
+| `ECRX_CAIXA_RESUMO_REMETENTE` | `resumo@caixa.ecrxtecnologia.com.br`, depois de a identidade estar verificada no SES | O remetente dos dois resumos por e-mail; ver [Resumo do caixa por e-mail](#resumo-do-caixa-por-e-mail) e [Resumo da semana por e-mail](#resumo-da-semana-por-e-mail). Vazio, os dois ficam desligados |
 | `ECRX_CAIXA_COPIA_CHAVE_PUBLICA` | A linha `age1...` da chave pública | A cópia é cifrada para ela |
 | `ECRX_CAIXA_COPIA_DESTINO` e `ECRX_CAIXA_COPIA_DESTINO_DIARIA` | `s3:<bucket>/horaria` e `s3:<bucket>/diaria` | Os dois destinos da cópia |
 | `ECRX_CAIXA_COPIA_HORA_DIARIA` | `6` | A hora UTC da cópia que fica 30 dias |
@@ -429,7 +432,7 @@ os que mudaram, e a troca da aplicação para o serviço, então vai na janela.
 
 ### Resumo do caixa por e-mail
 
-Ao fechar um caixa numa Conta do Completo em dia, cada administrador ativo recebe por e-mail o resumo
+Ao fechar um caixa numa Conta que não esteja suspensa, cada administrador ativo recebe por e-mail o resumo
 daquele caixa: faturamento, total por forma de pagamento, sangrias, diferença e os três mais vendidos,
 sem nome de pessoa. Quem não o quer desliga em Minha conta, e o pé do e-mail diz onde; o administrador
 que pedir isso ao atendimento recebe esse caminho como resposta. Com todos desligados, a aplicação
@@ -478,8 +481,9 @@ Sem `ECRX_CAIXA_RESUMO_REMETENTE`, o resumo fica desligado, e a aplicação regi
    de teste no Completo, abrir e fechar um caixa nela e conferir o e-mail e a linha
    `resumo.enviado conta=<id> sessao=<id> destinatarios=1` no log.
 6. **Saída do sandbox**, antes da primeira Conta real: no SES, Account dashboard, pedir o acesso de
-   produção, com o tipo transacional, o site e a descrição do envio (um resumo por caixa fechado,
-   só ao administrador da Conta, que aceitou os termos). A AWS pode pedir mais detalhes ou negar.
+   produção, com o tipo transacional, o site e a descrição do envio (um resumo por caixa fechado e um por
+   semana, na segunda-feira, só ao administrador da Conta, que aceitou os termos e desliga cada um no
+   aplicativo). A AWS pode pedir mais detalhes ou negar.
 
 A linha `resumo.falhou` traz só o tipo do erro, porque a mensagem da AWS pode trazer o endereço do
 destinatário. Para ler a mensagem, o mesmo envio pela linha de comando da AWS, com a credencial da
@@ -493,8 +497,44 @@ docker image rm amazon/aws-cli
 
 Cada falha de envio deixa `resumo.falhou` em WARN, e o reenvio tenta de novo a cada 15 minutos. Passadas
 24 horas do fechamento, a tentativa seguinte desiste com `resumo.abandonado` em ERROR, que o
-[vigia de erros](#vigia) alerta. A Conta fora do Completo em dia, ou sem administrador ativo, deixa
+[vigia de erros](#vigia) alerta. A Conta suspensa, ou sem administrador ativo que o queira, deixa
 `resumo.nao_enviado` em INFO.
+
+### Resumo da semana por e-mail
+
+Na segunda-feira, a partir das 7h no fuso America/Bahia (10h UTC), cada administrador ativo que não o
+desligou em Minha conta recebe o resumo da semana que terminou no domingo. Usa a identidade, a permissão e o
+remetente do resumo do caixa: não há nada a mais para configurar.
+
+A aplicação tenta de hora em hora, até as 23h (2h UTC da terça), e cada envio aceito fica em
+`envio_do_resumo_semanal`, uma linha por administrador e semana. Reiniciar a aplicação na segunda-feira não
+repete o e-mail: a volta seguinte manda só a quem não tem a linha. No log:
+
+| Linha | Nível | O que diz |
+|---|---|---|
+| `resumo_semanal.volta semana=<segunda> contas=<n> enviados=<n> falhas=<n>` | INFO | Uma volta terminou; sai em toda volta, mesmo sem envio |
+| `resumo_semanal.enviado conta=<id> semana=<segunda> destinatarios=<n>` | INFO | A Conta recebeu |
+| `resumo_semanal.falhou conta=<id> semana=<segunda> erro=<tipo>` | WARN | Um envio falhou; a volta seguinte tenta de novo |
+| `resumo_semanal.abandonado conta=<id> semana=<segunda> erro=<tipo e pilha>` | ERROR | Falhou na volta das 23h, a última; o [vigia de erros](#vigia) alerta |
+
+A semana sem venda concluída não gera e-mail nem linha da Conta. Para saber se uma Conta recebeu, na pasta
+`operacao/vps`, com o id dela pelo `read`:
+
+```bash
+read -rp 'Id da Conta: ' CONTA
+sh compose.sh exec -T banco psql -U postgres -d ecrx_caixa -v conta="$CONTA" <<'FIM'
+select semana, usuario_id, enviado_em from envio_do_resumo_semanal
+where conta_id = :'conta'::uuid order by semana desc, enviado_em limit 10;
+FIM
+unset CONTA
+```
+
+**Enquanto o SES estiver no sandbox,** a Conta de teste que vender na semana e tiver um administrador com
+endereço não verificado deixa uma linha `resumo_semanal.falhou` por volta e uma `resumo_semanal.abandonado` às
+23h, que alerta. Verifique o endereço no SES ou desligue o resumo da semana daquele administrador.
+
+Depois de restaurar uma cópia de antes do envio, as linhas da semana somem, e uma volta da mesma
+segunda-feira manda o resumo outra vez.
 
 ## Banco
 
@@ -734,9 +774,9 @@ juntas, o administrador de cada Conta aceita de novo no acesso seguinte.
 O administrador resolve sozinho, no aplicativo, a maior parte dos casos, na tela Minha conta:
 
 - **senha vazada:** troca a senha, informando a atual; todos os outros aparelhos dele saem na
-  requisição seguinte; e confere se o resumo por e-mail continua como ele deixou, porque desligá-lo é o
-  que alguém com o acesso dele faria para o fechamento não chegar (o evento
-  `resumo_por_email.definido` mostra quando e de onde);
+  requisição seguinte; e confere se os dois resumos por e-mail continuam como ele deixou, porque desligá-los
+  é o que alguém com o acesso dele faria para os números não chegarem (os eventos
+  `resumo_por_email.definido` e `resumo_semanal_por_email.definido` mostram quando e de onde);
 - **aparelho perdido ou furtado, senha intacta:** Sair de todos os aparelhos, inclusive o que ele
   está usando, e entra de novo;
 - **operador que esqueceu a senha, ou cujo aparelho sumiu:** o administrador redefine a senha dele na
@@ -1445,8 +1485,8 @@ como prova de que foram atendidos no prazo, e depois são apagados. O pedido do 
 cadastro da Conta ou o dele não é encaminhado: quem decide sobre esse cadastro é o ECRX Caixa.
 
 **Pedido do administrador ao ECRX Caixa.** O cadastro da Conta (o nome e o tipo do negócio, o plano)
-e o do administrador (o nome, o e-mail de entrada, o perfil, se recebe o resumo por e-mail, os aceites
-dos termos, os pedidos de plano e os eventos de segurança dele) são do ECRX Caixa, que atende o pedido direto. Os prazos são os do
+e o do administrador (o nome, o e-mail de entrada, o perfil, se recebe cada resumo por e-mail, as semanas
+em que o recebeu, os aceites dos termos, os pedidos de plano e os eventos de segurança dele) são do ECRX Caixa, que atende o pedido direto. Os prazos são os do
 agente de pequeno porte, em dobro.
 
 - **Correção.** O administrador corrige sozinho, no aplicativo: o nome dele e o de cada Usuário, na tela
@@ -1466,8 +1506,8 @@ agente de pequeno porte, em dobro.
      \x on
      select c.id as conta, c.nome_negocio, c.tipo_negocio, c.plano, c.proximo_vencimento,
             c.criado_em as conta_criada_em, u.id as usuario, u.nome, u.perfil, u.ativo,
-            u.criado_em as usuario_criado_em, u.recebe_resumo, cr.email, cr.senha_provisoria,
-            cr.criado_em as credencial_criada_em
+            u.criado_em as usuario_criado_em, u.recebe_resumo, u.recebe_resumo_semanal, cr.email,
+            cr.senha_provisoria, cr.criado_em as credencial_criada_em
      from credencial cr
      join usuario u on u.id = cr.usuario_id
      join conta c on c.id = cr.conta_id
@@ -1479,6 +1519,9 @@ agente de pequeno porte, em dobro.
      select p.tipo, p.plano, p.valor, p.situacao, p.criado_em, p.aplicado_em
      from pedido_de_plano p join credencial cr on cr.usuario_id = p.criado_por
      where lower(cr.email) = lower(:'email') order by p.criado_em;
+     select e.semana, e.enviado_em
+     from envio_do_resumo_semanal e join credencial cr on cr.usuario_id = e.usuario_id
+     where lower(cr.email) = lower(:'email') order by e.semana;
      FIM
      unset EMAIL
      ```
@@ -1492,7 +1535,7 @@ agente de pequeno porte, em dobro.
      ```
 
   4. Escreva a declaração do e-mail de atendimento ao e-mail de entrada que a consulta mostrou, e só a
-     ele: os dados das duas consultas; de onde veio cada um (o cadastro da Conta pelo ECRX Caixa, o
+     ele: os dados das consultas; de onde veio cada um (o cadastro da Conta pelo ECRX Caixa, o
      resto pelo próprio administrador no aplicativo, os eventos pela aplicação); para que servem, a base
      e por quanto tempo ficam, como no aviso de privacidade; e com quem são compartilhados, que é a
      hospedagem e a cópia no Brasil.

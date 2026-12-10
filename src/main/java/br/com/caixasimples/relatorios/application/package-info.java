@@ -5,7 +5,7 @@
  * o contrário, e para este pacote não se diz: nenhum outro módulo chama um relatório. Quem chama
  * daqui é a camada web deste mesmo módulo, e ninguém depende de relatórios.
  *
- * <p>Este módulo só lê. Ele pergunta ao banco, pelos mapeamentos somente leitura de
+ * <p>Este pacote só lê. Ele pergunta ao banco, pelos mapeamentos somente leitura de
  * {@code relatorios.internal}, e responde com um record; não move agregado de ninguém, não publica
  * evento e não ouve nenhum. Os três relatórios, faturamento, mais vendidos e fluxo de caixa,
  * recebem o mesmo período de dias do balcão e o tratam do mesmo jeito, em {@code Periodo}. Os

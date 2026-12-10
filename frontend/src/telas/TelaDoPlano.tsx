@@ -20,8 +20,8 @@ const NOME_DO_PLANO: Record<Plano, string> = {
 }
 
 const O_QUE_INCLUI = 'Cadastro, vendas e caixa, os relatórios de faturamento, mais vendidos e fluxo de'
-  + ' caixa, o resumo de cada caixa fechado por e-mail, o controle de estoque, mais de um usuário e o Pix'
-  + ' integrado, confirmado sem conferir o extrato.'
+  + ' caixa, o resumo de cada caixa fechado e o da semana por e-mail, o controle de estoque, mais de um'
+  + ' usuário e o Pix integrado, confirmado sem conferir o extrato.'
 
 const NOME_DO_TIPO: Record<TipoDePedido, string> = {
   ADESAO: 'Adesão',

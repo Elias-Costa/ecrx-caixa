@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { gravarIdentidade, gravarToken, lerIdentidade, lerToken } from '../sessao/armazenamento'
@@ -193,47 +193,83 @@ describe('TelaDaSenha', () => {
     expect(guardado.join('\n')).not.toContain('ana@exemplo.test')
   })
 
-  it('o administrador vê o resumo por e-mail como o servidor diz, desliga e religa só o dele', async () => {
+  it('o administrador vê cada resumo por e-mail como o servidor diz, e muda um sem mexer no outro', async () => {
     entrarComo(bia)
     const chamadas = servidor({
-      '/api/auth/meus-dados': () => respostaJson(200,
-        { nome: 'Bia', email: 'bia@exemplo.test', perfil: 'ADMIN', recebeResumo: true }),
+      '/api/auth/meus-dados': () => respostaJson(200, {
+        nome: 'Bia', email: 'bia@exemplo.test', perfil: 'ADMIN', recebeResumo: true, recebeResumoSemanal: true,
+      }),
       '/api/auth/resumo-por-email': () => new Response(null, { status: 204 }),
+      '/api/auth/resumo-semanal-por-email': () => new Response(null, { status: 204 }),
     })
     abrir('/senha')
 
     expect(await screen.findByRole('heading', { level: 3, name: 'Resumo por e-mail' })).toBeInTheDocument()
-    expect(screen.getByText('Ligado')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Deixar de receber o resumo' }))
+    const doCaixa = within(screen.getByRole('region', { name: 'A cada caixa fechado' }))
+    const daSemana = within(screen.getByRole('region', { name: 'Toda segunda-feira' }))
+    expect(doCaixa.getByText('Ligado')).toBeInTheDocument()
+    expect(daSemana.getByText('Ligado')).toBeInTheDocument()
 
-    expect(await screen.findByRole('status')).toHaveTextContent('O resumo deixa de chegar ao seu e-mail.')
-    expect(screen.getByText('Desligado')).toBeInTheDocument()
-    expect(chamadas.filter((chamada) => chamada.caminho === '/api/auth/resumo-por-email')
-      .map((chamada) => chamada.corpo)).toEqual([{ receber: false }])
+    fireEvent.click(doCaixa.getByRole('button', { name: 'Deixar de receber o resumo do caixa' }))
+    expect(await doCaixa.findByRole('status'))
+      .toHaveTextContent('O resumo do caixa deixa de chegar ao seu e-mail.')
+    expect(doCaixa.getByText('Desligado')).toBeInTheDocument()
+    // O da semana continua como estava, sem resposta nenhuma dentro dele.
+    expect(daSemana.getByText('Ligado')).toBeInTheDocument()
+    expect(daSemana.queryByRole('status')).not.toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar a receber o resumo' }))
-    expect(await screen.findByText('Ligado')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('volta a chegar ao seu e-mail')
-    expect(chamadas.filter((chamada) => chamada.caminho === '/api/auth/resumo-por-email')
-      .map((chamada) => chamada.corpo)).toEqual([{ receber: false }, { receber: true }])
+    fireEvent.click(daSemana.getByRole('button', { name: 'Deixar de receber o resumo da semana' }))
+    expect(await daSemana.findByRole('status'))
+      .toHaveTextContent('O resumo da semana deixa de chegar ao seu e-mail.')
+    expect(daSemana.getByText('Desligado')).toBeInTheDocument()
+
+    fireEvent.click(doCaixa.getByRole('button', { name: 'Voltar a receber o resumo do caixa' }))
+    expect(await doCaixa.findByText('Ligado')).toBeInTheDocument()
+    expect(doCaixa.getByRole('status')).toHaveTextContent('volta a chegar ao seu e-mail a cada caixa fechado.')
+    fireEvent.click(daSemana.getByRole('button', { name: 'Voltar a receber o resumo da semana' }))
+    expect(await daSemana.findByText('Ligado')).toBeInTheDocument()
+    expect(daSemana.getByRole('status')).toHaveTextContent('volta a chegar ao seu e-mail na segunda-feira.')
+
+    expect(chamadas.filter((chamada) => chamada.caminho.startsWith('/api/auth/resumo'))).toEqual([
+      { caminho: '/api/auth/resumo-por-email', corpo: { receber: false } },
+      { caminho: '/api/auth/resumo-semanal-por-email', corpo: { receber: false } },
+      { caminho: '/api/auth/resumo-por-email', corpo: { receber: true } },
+      { caminho: '/api/auth/resumo-semanal-por-email', corpo: { receber: true } },
+    ])
   })
 
-  it('a recusa do servidor ao resumo por e-mail aparece junto, e o estado fica o que era', async () => {
+  it('a recusa do servidor a um resumo aparece junto dele, e o estado fica o que era', async () => {
     entrarComo(bia)
     servidor({
-      '/api/auth/meus-dados': () => respostaJson(200,
-        { nome: 'Bia', email: 'bia@exemplo.test', perfil: 'ADMIN', recebeResumo: false }),
-      '/api/auth/resumo-por-email': () => respostaJson(403,
+      '/api/auth/meus-dados': () => respostaJson(200, {
+        nome: 'Bia', email: 'bia@exemplo.test', perfil: 'ADMIN', recebeResumo: true, recebeResumoSemanal: false,
+      }),
+      '/api/auth/resumo-semanal-por-email': () => respostaJson(403,
         { title: 'Forbidden', detail: 'Esta operação é do administrador da Conta.' }),
     })
     abrir('/senha')
 
-    expect(await screen.findByText('Desligado')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Voltar a receber o resumo' }))
+    const daSemana = within(await screen.findByRole('region', { name: 'Toda segunda-feira' }))
+    expect(daSemana.getByText('Desligado')).toBeInTheDocument()
+    fireEvent.click(daSemana.getByRole('button', { name: 'Voltar a receber o resumo da semana' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Esta operação é do administrador da Conta.')
-    expect(screen.getByText('Desligado')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Voltar a receber o resumo' })).toBeEnabled()
+    expect(await daSemana.findByRole('alert')).toHaveTextContent('Esta operação é do administrador da Conta.')
+    expect(daSemana.getByText('Desligado')).toBeInTheDocument()
+    expect(daSemana.getByRole('button', { name: 'Voltar a receber o resumo da semana' })).toBeEnabled()
+    expect(within(screen.getByRole('region', { name: 'A cada caixa fechado' })).queryByRole('alert'))
+      .not.toBeInTheDocument()
+  })
+
+  it('com o servidor de antes do resumo da semana, só o do caixa aparece', async () => {
+    entrarComo(bia)
+    servidor({
+      '/api/auth/meus-dados': () => respostaJson(200,
+        { nome: 'Bia', email: 'bia@exemplo.test', perfil: 'ADMIN', recebeResumo: true }),
+    })
+    abrir('/senha')
+
+    expect(await screen.findByRole('region', { name: 'A cada caixa fechado' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Toda segunda-feira' })).not.toBeInTheDocument()
   })
 
   it('o operador, que nunca recebe o resumo, não tem o que escolher', async () => {

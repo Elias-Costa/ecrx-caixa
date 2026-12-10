@@ -1,5 +1,6 @@
 package br.com.caixasimples.contas.internal;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.Optional;
 import jakarta.persistence.LockModeType;
@@ -33,4 +34,15 @@ public interface ContaRepository extends JpaRepository<Conta, UUID> {
      */
     @Query("select count(c) > 0 from Conta c where c.id = :id and c.suspensaEm is not null")
     boolean estaSuspensa(UUID id);
+
+    /**
+     * O id de cada Conta, da mais antiga para a mais nova.
+     *
+     * <p><strong>É a única consulta do sistema que devolve mais de uma Conta</strong>, e por isso não
+     * traz nada além do id: quem a chama põe uma Conta de cada vez no contexto, e tudo o que lê depois
+     * volta a ser filtrado por ela. Serve à tarefa agendada, que não tem requisição de onde tirar a
+     * Conta; um fluxo de requisição que precise dela está errado.
+     */
+    @Query("select c.id from Conta c order by c.criadoEm, c.id")
+    List<UUID> idsDeTodas();
 }

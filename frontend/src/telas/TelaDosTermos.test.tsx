@@ -125,11 +125,21 @@ describe('TelaDosTermos', () => {
     expect(paragrafo).toHaveTextContent('O ECRX Caixa não cobra nada além da mensalidade.')
   })
 
-  it('o resumo por e-mail vai a cada administrador que não o desligou, nas instruções da Conta', () => {
+  it('os dois resumos por e-mail vão a cada administrador que não os desligou, nas instruções da Conta', () => {
     servidor({})
     abrir('/termos')
 
-    expect(screen.getByText(/a cada administrador que não o desligou em Minha conta/)).toBeInTheDocument()
+    const instrucoes = screen.getByText(/a cada administrador que não os desligou em Minha conta/)
+    expect(instrucoes).toHaveTextContent('enviar por e-mail o resumo de cada caixa fechado e, na segunda-feira,'
+      + ' o da semana que terminou, os dois sem nome de pessoa')
+  })
+
+  it('a cobrança do fiado é preparada no aparelho, e quem a envia é a Conta', () => {
+    servidor({})
+    abrir('/termos')
+
+    expect(screen.getByText(/preparar no aparelho a mensagem de cobrança do fiado, que a Conta envia pelo aplicativo que escolher/))
+      .toBeInTheDocument()
   })
 
   it('o login aponta para os termos, ao lado do aviso de privacidade', () => {

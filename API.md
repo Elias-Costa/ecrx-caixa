@@ -44,12 +44,14 @@ devolve no corpo o token novo deste aparelho; a senha atual errada responde 400 
 contenção do login, com 429 além do limite. `POST /api/auth/sair-de-todos` responde 204 e derruba
 todos os tokens de quem pediu, inclusive o desta requisição. `GET /api/auth/meus-dados` devolve o
 nome, o e-mail de entrada e o perfil de quem pede, que o aplicativo não guarda no aparelho, e, só ao
-administrador, `recebeResumo`, se ele recebe o resumo de cada caixa fechado por e-mail;
+administrador, `recebeResumo`, se ele recebe o resumo de cada caixa fechado por e-mail, e
+`recebeResumoSemanal`, se recebe o da semana;
 `POST /api/auth/email` troca o e-mail de entrada com a senha atual, que passa pela mesma contenção,
 responde 204 e mantém os tokens, que não levam o e-mail; o e-mail que já entra em outra credencial,
 de qualquer Conta, responde 409. `PUT /api/auth/resumo-por-email`, com `{ "receber": true }` ou
-`false`, liga ou desliga esse resumo só para o administrador que pede e responde 204; sem o campo,
-400, e o operador, que nunca recebe o resumo, 403. A identidade traz também a chave Pix e a cidade do QR do Pix
+`false`, liga ou desliga o resumo do caixa só para o administrador que pede e responde 204; sem o
+campo, 400, e o operador, que nunca recebe o resumo, 403. `PUT /api/auth/resumo-semanal-por-email` faz
+o mesmo com o resumo da semana, sem mexer no do caixa. A identidade traz também a chave Pix e a cidade do QR do Pix
 manual, para todo aparelho da Conta, e a marca de que a Conta pode cobrar pelo Pix integrado hoje:
 ela não está só leitura, e o provedor está configurado.
 

@@ -12,7 +12,7 @@ import { VoltarDaPaginaPublica } from './VoltarDaPaginaPublica'
 export function TelaDePrivacidade() {
   return <main className="cadastro">
     <h1>Aviso de privacidade</h1>
-    <p className="cadastro__apoio">Versão de 28/11/2026. Diz como o ECRX Caixa trata os dados
+    <p className="cadastro__apoio">Versão de 10/12/2026. Diz como o ECRX Caixa trata os dados
       pessoais de quem usa o sistema e de quem aparece nele, conforme a Lei Geral de Proteção de Dados
       (LGPD).</p>
 
@@ -52,10 +52,12 @@ export function TelaDePrivacidade() {
         caixa; e-mail de acesso e senha, guardada só como um resumo protegido, para entrar no
         sistema.</li>
       <li><strong>Administrador e Conta:</strong> nome e tipo do negócio, plano e vencimento; nome,
-        e-mail de acesso e senha do administrador e se ele recebe o resumo por e-mail; o aceite dos
+        e-mail de acesso e senha do administrador e se ele recebe cada resumo por e-mail; o aceite dos
         termos e os pedidos de plano, para executar o contrato. O e-mail de cada administrador ativo
-        também recebe o resumo de cada caixa fechado, com valores e nomes de produto, sem nome de
-        pessoa; quem não quiser recebê-lo desliga em Minha conta.</li>
+        também recebe o resumo de cada caixa fechado e, na segunda-feira, o da semana que terminou, com
+        valores, nomes de produto e o total do fiado em aberto, sem nome de pessoa; quem não quiser
+        recebê-los desliga em Minha conta. O envio do resumo da semana a cada administrador fica
+        registrado, para o mesmo e-mail não ir duas vezes.</li>
       <li><strong>Pix:</strong> a chave Pix da Conta, que pode ser o CPF, o telefone ou o e-mail do
         dono, e a cidade do recebedor, que o aparelho põe, com o nome do negócio, no QR do Pix manual,
         à vista de cada cliente que paga; e o código copia e cola de cada cobrança do Pix integrado,
@@ -142,8 +144,8 @@ export function TelaDePrivacidade() {
       <li><strong>HostGator</strong>, que hospeda o servidor no Brasil e por isso guarda tudo o que está
         nele.</li>
       <li><strong>Amazon Web Services</strong>, que guarda no Brasil as cópias de segurança, cifradas
-        com uma chave que fica fora do servidor, e o registro das remoções, e envia do Brasil o resumo
-        do caixa fechado ao e-mail do administrador.</li>
+        com uma chave que fica fora do servidor, e o registro das remoções, e envia do Brasil os
+        resumos ao e-mail do administrador.</li>
       <li><strong>Efí</strong> ou <strong>Inter</strong>, a instituição que a própria Conta contratou
         para a cobrança Pix integrada: em cada cobrança, o ECRX Caixa manda a ela só o valor, a chave
         Pix e a validade.</li>
@@ -154,8 +156,9 @@ export function TelaDePrivacidade() {
     </ul>
     <p>Os dados não são vendidos nem usados em publicidade, e o ECRX Caixa não entra em contato com
       os Clientes da Conta. Fora o pedido de encerramento pelo Gmail, nenhum dado pessoal sai do
-      Brasil. A troca de um fornecedor que guarde dados da Conta vem numa versão nova dos termos de
-      uso.</p>
+      Brasil pelo ECRX Caixa; o que a Conta compartilha pelo aparelho, como um comprovante, sai pelo
+      aplicativo que ela escolher. A troca de um fornecedor que guarde dados da Conta vem numa versão
+      nova dos termos de uso.</p>
 
     <h2>Seus direitos</h2>
     <p>A LGPD, no art. 18, garante a quem tem dados tratados: a confirmação de que há tratamento; o

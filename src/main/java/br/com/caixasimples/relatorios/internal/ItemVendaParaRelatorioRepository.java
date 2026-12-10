@@ -138,4 +138,31 @@ public interface ItemVendaParaRelatorioRepository extends Repository<ItemVendaPa
             """)
     List<ItemParaRateio> itensDasVendasEntre(@Param("status") StatusVenda status,
             @Param("inicio") Instant inicio, @Param("fim") Instant fim);
+
+    /**
+     * Cada produto ou serviço ainda ativo que teve venda de um status no intervalo, uma linha por item
+     * e sem ordem, para o resumo da semana comparar uma semana com a outra.
+     *
+     * <p>É a conta do ranking, com o mesmo valor por item, sem o corte e só com o que continua no
+     * catálogo: o item inativado parou de vender porque alguém o tirou, e isso não é novidade para
+     * ninguém. O catálogo de um negócio pequeno são algumas centenas de itens, e a lista é curta.
+     *
+     * <p>O isolamento vem do tenant de cada mapeamento, o item, a venda e o produto (RNF05).
+     */
+    @Query("""
+            select new br.com.caixasimples.relatorios.internal.ProdutoVendido(
+                p.id, p.nome, p.unidade,
+                sum(i.quantidade),
+                sum(round(i.quantidade * i.precoUnitario, 2) - i.desconto))
+            from ItemVendaParaRelatorio i
+              join VendaParaRelatorio v on v.id = i.vendaId
+              join ProdutoParaRelatorio p on p.id = i.produtoId
+            where v.status = :status
+              and v.concluidoEm >= :inicio
+              and v.concluidoEm < :fim
+              and p.ativo = true
+            group by p.id, p.nome, p.unidade
+            """)
+    List<ProdutoVendido> ativosVendidosEntre(@Param("status") StatusVenda status,
+            @Param("inicio") Instant inicio, @Param("fim") Instant fim);
 }

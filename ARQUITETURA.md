@@ -128,9 +128,10 @@ concluída entrando num pacote cuja fronteira já era testada; e `relatorios`, o
 o faturamento dentro de uma fronteira que já dizia que ele só lê. `estoque` não tem `domain/` nem
 tabela própria, e não é omissão: ele é política, a conta participa ou não, e o agregado que ele
 move é do cadastro. Os ouvintes em `internal/` e os casos de uso em `application/` decidem e
-pedem; quem executa é o dono do agregado. `relatorios` também não tem `domain/` nem tabela: ele
-lê as tabelas dos outros por mapeamentos próprios, toma dos módulos donos só os enums do
-pacote-base, e ninguém depende dele. `sincronizacao` também não tem `domain/`: a regra de cada
+pedem; quem executa é o dono do agregado. `relatorios` também não tem `domain/`: ele lê as tabelas
+dos outros por mapeamentos próprios, toma dos módulos donos os enums do pacote-base, pergunta ao
+cadastro só o estoque baixo, cuja regra é dele, e ninguém depende dele. A única tabela que ele grava
+diz quem já recebeu o resumo de cada semana. `sincronizacao` também não tem `domain/`: a regra de cada
 gesto é do módulo dono, e são os donos que dependem dele, pela porta que ele declara.
 `ia` é a base dos dois módulos de leitura, `importacao` e `pedidos`: a porta do provedor do modelo,
 os adaptadores, o registro de uso e o teto de cada recurso. Uma abstração se justifica com dois usos
@@ -187,6 +188,14 @@ uso hoje:
   abertura, lê o resumo numa transação só de leitura e envia fora dela. A entrega que falha, ou que
   um reinício deixou no meio, volta por uma tarefa agendada, que só existe com servidor web, para
   as execuções avulsas terminarem; passadas 24 horas, o ouvinte desiste com uma linha de erro.
+- **Tarefa agendada que percorre as Contas**, para o resumo da semana por e-mail, que não nasce de
+  evento nenhum. Na segunda-feira, das 7h às 23h no fuso do balcão, uma volta por hora pega as Contas
+  uma de cada vez, põe cada uma no contexto antes de abrir a transação, lê o resumo em leitura
+  repetível e envia fora dela. Cada envio aceito vira uma linha numa tabela do próprio módulo, uma por
+  administrador e semana, e a volta seguinte manda só a quem falta: um reinício no meio da lista não
+  deixa ninguém sem o e-mail, e só uma queda entre o envio e a gravação da linha o repetiria. Não é um
+  evento por Conta no outbox porque todas venceriam no mesmo instante, com o balcão abrindo, e
+  disputariam a máquina com ele.
 - **Evento síncrono no primeiro acesso da Conta** para o cadastro copiar o catálogo sugerido na
   mesma transação que grava a marca. Uma falha na cópia desfaz a marca, e dois logins simultâneos
   são serializados pela linha da Conta.
@@ -413,6 +422,11 @@ tira a pendência da B, que não enxerga a linha, e o aceite da B grava a dela s
 - **A pergunta sobre a conta não aceita conta.** A tabela de contas é a única sem filtro
   automático, porque o id dela é o tenant; em troca, o serviço que responde por ela lê a conta do
   contexto e nada mais, sem assinatura por onde perguntar sobre outra.
+- **A única leitura que devolve mais de uma Conta traz só ids.** A tarefa do resumo da semana pede a
+  lista das Contas e põe uma de cada vez no contexto; tudo o que lê depois volta a ser filtrado por
+  ela, e nenhuma rota chega a essa lista. `ResumoSemanalTest` prova que o e-mail de uma Conta não traz
+  venda, item, estoque nem fiado de outra, mesmo com uma venda de outra Conta apontando para o produto e
+  a sessão dela, e que o registro de quem já recebeu é só dela.
 - **O perfil não vem do token nem de parâmetro.** O filtro que resolve o token lê o usuário no
   banco a cada requisição, pela chave, já sob o tenant: inativo recebe 401 antes de qualquer caso
   de uso, e o perfil que entra no contexto, e no token renovado, é o do banco. Cada caso de uso
@@ -720,6 +734,11 @@ editar um agregado através de outro.
   disputam a mesma ordem, e o segundo é recusado. O cadastro do catálogo e a leitura do pedido têm
   tetos separados, e um CHECK amarra cada funcionalidade ao recurso dela. Como o registro
   das operações, é entidade única sem regra de negócio, com repositório próprio.
+- **O registro do resumo da semana** guarda quem já recebeu o de cada uma: a Conta, o administrador, a
+  segunda-feira em que a semana começa e o instante do envio. A linha só nasce, depois que o provedor
+  aceitou o e-mail, e o índice único pela Conta, pela semana e pelo administrador recusa a segunda. É
+  uma por administrador, e não por Conta, para a falha no envio a um não repetir o e-mail ao outro.
+  Também é entidade única sem regra de negócio, e o repositório dela só grava e lê.
 - **O NSU do cartão é anotação da parcela, e a exigência é da Conta.** O número do comprovante da
   maquininha não passa pela estratégia de pagamento, que decide status e troco; a parcela e o
   recebimento o guardam como texto livre de até 40 caracteres, sem os espaços das pontas, e o
@@ -914,7 +933,7 @@ servidores no país. A única exceção é o pedido de encerramento da Conta, qu
 identificação da Conta, ao endereço do Gmail indicado no aviso de privacidade, que informa a
 transferência; ela acaba quando o e-mail de atendimento num provedor no Brasil existir. Tudo roda em contêineres numa VPS da HostGator no Brasil, e a cópia vai para o
 armazenamento de objetos da AWS, também no Brasil, um segundo fornecedor, que também envia, do
-Brasil, o resumo do caixa por e-mail.
+Brasil, os resumos por e-mail.
 
 O artefato é um só: o jar com a API e o aplicativo na mesma origem, numa imagem Docker que roda
 sem root. O build da imagem só enxerga o que compila o jar: configuração local, chave, certificado
@@ -1023,6 +1042,7 @@ Atalhos para avaliar o código sem percorrer o repositório inteiro.
 | Dependência num sentido só | [CaixaParaVenda.java](src/main/java/br/com/caixasimples/vendas/CaixaParaVenda.java) | As perguntas da venda ao caixa são uma interface declarada em vendas e implementada no caixa, porque o caixa já depende de vendas para ouvir o evento e a verificação de fronteiras recusa ciclo |
 | Schema gerado do framework, não adivinhado | [V8\_\_event_publication.sql](src/main/resources/db/migration/V8__event_publication.sql) | A tabela do outbox é mapeada por entidade do Modulith; a migration nasceu do DDL gerado dela, com a receita para repetir numa atualização e os dois ajustes tirados do schema oficial |
 | Ouvinte assíncrono que põe a Conta antes da transação | [ResumoDoFechamentoListener.java](src/main/java/br/com/caixasimples/relatorios/internal/ResumoDoFechamentoListener.java) | O resumo do caixa por e-mail sai depois do commit, pelo outbox, sem a anotação composta do Modulith, que abriria a transação sem a Conta; a falha já anotada volta só para a entrega ser reenviada, e desiste com uma linha de erro depois de 24 horas |
+| Tarefa que percorre as Contas sem perder o isolamento | [VoltaDoResumoSemanal.java](src/main/java/br/com/caixasimples/relatorios/internal/VoltaDoResumoSemanal.java) | O resumo da semana sai uma Conta por vez, cada uma no contexto antes da transação; a linha de quem já recebeu torna a volta seguinte inofensiva, e a falha de uma Conta não para as outras |
 | Value object monetário | [Money.java](src/main/java/br/com/caixasimples/shared/Money.java) | Arredondamento explícito no ponto de uso, sem `double` e sem construtor que reescreve valor em silêncio |
 | Uma decisão explicada onde ela mora | [FusoDeReferencia.java](src/main/java/br/com/caixasimples/shared/FusoDeReferencia.java) | Por que o fuso é constante única e não coluna, e o que precisa acontecer para reabrir a decisão |
 | Strategy sem `switch` | [PaymentService.java](src/main/java/br/com/caixasimples/pagamentos/application/PaymentService.java) | Forma de pagamento nova é classe nova; duas estratégias para a mesma forma derrubam a aplicação na subida, em vez de uma sobrescrever a outra em silêncio |

@@ -96,11 +96,11 @@ class ResumoDoFechamentoListener {
                 return;
             }
             Preparado mensagem = preparado.get();
-            for (String destinatario : mensagem.destino().emails()) {
-                envio.enviar(remetente, destinatario, mensagem.assunto(), mensagem.corpo());
+            for (DestinatariosDoResumo.Destinatario destinatario : mensagem.destino().destinatarios()) {
+                envio.enviar(remetente, destinatario.email(), mensagem.assunto(), mensagem.corpo());
             }
             log.info("resumo.enviado conta={} sessao={} destinatarios={}", evento.contaId(),
-                    evento.sessaoCaixaId(), mensagem.destino().emails().size());
+                    evento.sessaoCaixaId(), mensagem.destino().destinatarios().size());
         } catch (RuntimeException falha) {
             // Só o tipo: a mensagem do provedor pode trazer o endereço do destinatário.
             log.warn("resumo.falhou conta={} sessao={} erro={}", evento.contaId(),
@@ -110,11 +110,11 @@ class ResumoDoFechamentoListener {
     }
 
     /**
-     * O resumo e os destinatários, ou vazio quando não há o que mandar: a Conta fora do Completo em
-     * dia ou sem administrador ativo, ou a sessão que já não existe, encerrada junto com a Conta.
+     * O resumo e os destinatários, ou vazio quando não há o que mandar: a Conta suspensa ou sem
+     * administrador que o queira, ou a sessão que já não existe, encerrada junto com a Conta.
      */
     private Optional<Preparado> preparar(SessaoCaixaFechada evento) {
-        Optional<DestinatariosDoResumo.Destino> destino = destinatarios.daContaAtual();
+        Optional<DestinatariosDoResumo.Destino> destino = destinatarios.doResumoDoCaixa();
         if (destino.isEmpty()) {
             return Optional.empty();
         }

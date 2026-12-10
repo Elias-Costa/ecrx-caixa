@@ -3,6 +3,7 @@ package br.com.caixasimples.relatorios.internal;
 import br.com.caixasimples.pagamentos.FormaPagamento;
 import br.com.caixasimples.pagamentos.StatusPagamento;
 import br.com.caixasimples.vendas.StatusVenda;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -244,4 +245,53 @@ public interface VendaParaRelatorioRepository extends Repository<VendaParaRelato
               and r.criadoEm < :fim
             """)
     TotaisDeVendas recebimentosEntre(@Param("inicio") Instant inicio, @Param("fim") Instant fim);
+
+    /**
+     * Quando a Conta concluiu a primeira venda de um status, para o resumo da semana saber se ela já
+     * vendia na semana com que se compara. Nulo quando não há nenhuma.
+     */
+    @Query("select min(v.concluidoEm) from VendaParaRelatorio v where v.status = :status")
+    Instant primeiraConclusao(@Param("status") StatusVenda status);
+
+    /**
+     * Quanto foi vendido no fiado que ainda não está quitado, e quantos clientes devem, entre as vendas
+     * de um status, de qualquer dia.
+     *
+     * <p>A parcela FIADO fica PENDENTE até o último recebimento, quando a venda a confirma; por isso o
+     * que está em aberto é a parcela pendente, e o que já foi recebido dela sai por
+     * {@link #recebidoDoFiadoEmAberto}. A venda cancelada não deve nada, e o status a deixa de fora.
+     *
+     * <p>Mesmo record das somas acima: aqui, a quantidade conta clientes, e não vendas.
+     */
+    @Query("""
+            select new br.com.caixasimples.relatorios.internal.TotaisDeVendas(
+                sum(p.valor), count(distinct v.clienteId))
+            from VendaParaRelatorio v
+              join PagamentoParaRelatorio p on p.vendaId = v.id
+            where v.status = :status
+              and p.forma = :fiado
+              and p.status = :pendente
+            """)
+    TotaisDeVendas fiadoNaoQuitado(@Param("status") StatusVenda status,
+            @Param("fiado") FormaPagamento fiado, @Param("pendente") StatusPagamento pendente);
+
+    /**
+     * Quanto já foi recebido das vendas de {@link #fiadoNaoQuitado}: a diferença entre as duas somas é
+     * o que os clientes devem. Nulo quando nada foi recebido.
+     *
+     * <p>São duas consultas, e não uma, porque juntar a parcela e os recebimentos na mesma soma
+     * repetiria a parcela a cada recebimento. Aqui a junção com a parcela só escolhe a venda, que tem
+     * no máximo uma parcela no fiado, e por isso não repete recebimento nenhum.
+     */
+    @Query("""
+            select sum(r.valor)
+            from VendaParaRelatorio v
+              join PagamentoParaRelatorio p on p.vendaId = v.id
+              join RecebimentoParaRelatorio r on r.vendaId = v.id
+            where v.status = :status
+              and p.forma = :fiado
+              and p.status = :pendente
+            """)
+    BigDecimal recebidoDoFiadoEmAberto(@Param("status") StatusVenda status,
+            @Param("fiado") FormaPagamento fiado, @Param("pendente") StatusPagamento pendente);
 }

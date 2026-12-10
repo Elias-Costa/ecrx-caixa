@@ -1,5 +1,7 @@
 package br.com.caixasimples.relatorios.internal;
 
+import static br.com.caixasimples.relatorios.internal.SesFalso.assunto;
+import static br.com.caixasimples.relatorios.internal.SesFalso.corpo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
@@ -36,35 +38,27 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.modulith.events.CompletedEventPublications;
 import org.springframework.modulith.events.EventPublication;
 import org.springframework.modulith.events.core.EventPublicationRegistry;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.support.TransactionTemplate;
-import software.amazon.awssdk.services.sesv2.SesV2Client;
 import software.amazon.awssdk.services.sesv2.model.SendEmailRequest;
-import software.amazon.awssdk.services.sesv2.model.SendEmailResponse;
 
 /**
  * O resumo do caixa fechado por e-mail, de ponta a ponta: o fechamento pelo caso de uso, o evento
@@ -77,12 +71,10 @@ import software.amazon.awssdk.services.sesv2.model.SendEmailResponse;
  * <p>Cada teste espera a entrega da própria sessão terminar, concluída ou marcada como falha, antes
  * de olhar o que o falso recebeu: o ouvinte roda noutra thread, depois do commit.
  */
-@TestPropertySource(properties = "ecrx-caixa.resumo.remetente=" + ResumoDoFechamentoTest.REMETENTE)
-@Import(ResumoDoFechamentoTest.ComSesFalso.class)
+@TestPropertySource(properties = "ecrx-caixa.resumo.remetente=" + SesFalso.REMETENTE)
+@Import(SesFalso.NoContexto.class)
 @ExtendWith(OutputCaptureExtension.class)
 class ResumoDoFechamentoTest extends TesteDeIntegracao {
-
-    static final String REMETENTE = "resumo@caixa.exemplo.test";
 
     private static final String SENHA_DE_TESTE = "uma senha longa de teste";
 
@@ -163,7 +155,7 @@ class ResumoDoFechamentoTest extends TesteDeIntegracao {
         esperarConcluida(sessaoId);
         assertThat(ses.pedidos()).hasSize(1);
         SendEmailRequest pedido = ses.pedidos().getFirst();
-        assertThat(pedido.fromEmailAddress()).isEqualTo(REMETENTE);
+        assertThat(pedido.fromEmailAddress()).isEqualTo(SesFalso.REMETENTE);
         assertThat(pedido.destination().toAddresses()).containsExactly(conta.email());
         assertThat(assunto(pedido))
                 .isEqualTo("Resumo do caixa de Cafeteria Aurora, fechado em 18/11/2026 às 18:40");
@@ -490,67 +482,6 @@ class ResumoDoFechamentoTest extends TesteDeIntegracao {
         assertThat(alteradas).isEqualTo(1);
     }
 
-    private static String assunto(SendEmailRequest pedido) {
-        return pedido.content().simple().subject().data();
-    }
-
-    private static String corpo(SendEmailRequest pedido) {
-        return pedido.content().simple().body().text().data();
-    }
-
     private record Catalogo(UUID cafe, UUID paoDeQueijo, UUID queijo, UUID bolo) {
-    }
-
-    /** O SES deste contexto: grava cada pedido e, fora do ar, recusa como o provedor recusaria. */
-    static class SesFalso implements SesV2Client {
-
-        private final List<SendEmailRequest> pedidos = new CopyOnWriteArrayList<>();
-
-        private volatile boolean foraDoAr;
-
-        @Override
-        public SendEmailResponse sendEmail(SendEmailRequest pedido) {
-            if (foraDoAr) {
-                throw new IllegalStateException("SES fora do ar para " + Stream.of(pedido)
-                        .flatMap(p -> p.destination().toAddresses().stream()).toList());
-            }
-            pedidos.add(pedido);
-            return SendEmailResponse.builder().messageId(UUID.randomUUID().toString()).build();
-        }
-
-        List<SendEmailRequest> pedidos() {
-            return new ArrayList<>(pedidos);
-        }
-
-        void ficarForaDoAr() {
-            foraDoAr = true;
-        }
-
-        void voltar() {
-            foraDoAr = false;
-        }
-
-        void limpar() {
-            pedidos.clear();
-        }
-
-        @Override
-        public String serviceName() {
-            return "ses";
-        }
-
-        @Override
-        public void close() {
-        }
-    }
-
-    @TestConfiguration(proxyBeanMethods = false)
-    static class ComSesFalso {
-
-        @Bean
-        @Primary
-        SesFalso sesFalso() {
-            return new SesFalso();
-        }
     }
 }

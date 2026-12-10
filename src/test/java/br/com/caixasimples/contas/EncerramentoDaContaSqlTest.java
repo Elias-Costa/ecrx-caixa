@@ -46,7 +46,7 @@ class EncerramentoDaContaSqlTest extends TesteDeIntegracao {
     private static final List<String> TABELAS_DA_CONTA = List.of("usuario", "credencial",
             "cliente", "produto", "sessao_caixa", "movimento_caixa", "venda", "item_venda",
             "pagamento", "recebimento", "movimento_estoque", "operacao_sincronizada",
-            "pedido_de_plano", "aceite_dos_termos", "uso_do_modelo");
+            "pedido_de_plano", "aceite_dos_termos", "uso_do_modelo", "envio_do_resumo_semanal");
 
     @Autowired CriadorDeContaDeTeste criador;
     @Autowired ClienteService clientes;
@@ -206,6 +206,11 @@ class EncerramentoDaContaSqlTest extends TesteDeIntegracao {
             // Uma leitura do catálogo, pelo modelo falso da suíte, dá o registro de uso.
             leitura.lerTexto("Café 10,00");
         });
+        // O envio do resumo da semana é de uma tarefa agendada, que este ensaio não espera: a linha
+        // dele, que também aponta para o usuário, entra por SQL. O dia é uma segunda-feira.
+        banco.update("INSERT INTO envio_do_resumo_semanal (id, conta_id, usuario_id, semana,"
+                        + " enviado_em) VALUES (?, ?, ?, DATE '2026-11-30', now())",
+                UUID.randomUUID(), conta.contaId().valor(), conta.usuarioId());
     }
 
     /** Quantas linhas a Conta tem em cada tabela da lista, na ordem dela. */

@@ -9,6 +9,7 @@ import br.com.caixasimples.contas.application.AutenticacaoService;
 import br.com.caixasimples.contas.application.ContaService;
 import br.com.caixasimples.contas.application.ContaSomenteLeituraException;
 import br.com.caixasimples.contas.application.DestinatariosDoResumo;
+import br.com.caixasimples.contas.application.DestinatariosDoResumo.Destinatario;
 import br.com.caixasimples.contas.application.PedidoDePlanoNaoEncontradoException;
 import br.com.caixasimples.contas.application.PlanoService;
 import br.com.caixasimples.contas.application.PlanoService.EstadoDoPlano;
@@ -282,12 +283,55 @@ class IsolamentoEntreContasTest extends TesteDeIntegracao {
 
         contaA.comoUsuario(() -> {
             assertThat(autenticacao.meusDados().recebeResumo()).isTrue();
-            assertThat(destinatarios.daContaAtual()).hasValueSatisfying(destino ->
-                    assertThat(destino.emails()).containsExactly(contaA.email()));
+            assertThat(destinatarios.doResumoDoCaixa()).hasValueSatisfying(destino ->
+                    assertThat(destino.destinatarios()).containsExactly(
+                            new Destinatario(contaA.usuarioId(), contaA.email())));
         });
         contaB.comoUsuario(() -> {
             assertThat(autenticacao.meusDados().recebeResumo()).isFalse();
-            assertThat(destinatarios.daContaAtual()).isEmpty();
+            assertThat(destinatarios.doResumoDoCaixa()).isEmpty();
+            // O da semana é outra escolha, e continua como estava.
+            assertThat(destinatarios.doResumoSemanal()).isPresent();
+        });
+    }
+
+    @Test
+    @DisplayName("o ADMIN da conta B desliga só o próprio resumo da semana, e o da conta A continua chegando")
+    void resumoSemanalNaoAtravessaConta() {
+        ContaCriada contaA = criador.criar("Cafeteria Aurora", SENHA_DE_TESTE);
+        ContaCriada contaB = criador.criar("Salao Vizinho", SENHA_DE_TESTE);
+
+        contaB.comoUsuario(() -> autenticacao.definirResumoSemanalPorEmail(false));
+
+        contaA.comoUsuario(() -> {
+            assertThat(autenticacao.meusDados().recebeResumoSemanal()).isTrue();
+            assertThat(destinatarios.doResumoSemanal()).hasValueSatisfying(destino ->
+                    assertThat(destino.destinatarios()).containsExactly(
+                            new Destinatario(contaA.usuarioId(), contaA.email())));
+        });
+        contaB.comoUsuario(() -> {
+            assertThat(autenticacao.meusDados().recebeResumoSemanal()).isFalse();
+            assertThat(destinatarios.doResumoSemanal()).isEmpty();
+            assertThat(destinatarios.doResumoDoCaixa()).isPresent();
+        });
+    }
+
+    @Test
+    @DisplayName("a lista das Contas para o resumo da semana traz só o id de cada uma, e o resto volta a ser da Conta do contexto")
+    void listaDeContasSoTrazIds() {
+        ContaCriada contaA = criador.criar("Cafeteria Aurora", SENHA_DE_TESTE);
+        ContaCriada contaB = criador.criar("Salao Vizinho", SENHA_DE_TESTE);
+
+        assertThat(destinatarios.todasAsContas()).contains(contaA.contaId(), contaB.contaId());
+
+        // Com a Conta A no contexto, quem recebe é só dela, mesmo depois de listar todas.
+        TenantContext.executarComo(contaA.contaId(), () -> {
+            destinatarios.todasAsContas();
+            assertThat(destinatarios.doResumoSemanal()).hasValueSatisfying(destino -> {
+                assertThat(destino.nomeNegocio()).isEqualTo("Cafeteria Aurora");
+                assertThat(destino.destinatarios()).extracting(Destinatario::email)
+                        .containsExactly(contaA.email());
+            });
         });
     }
 

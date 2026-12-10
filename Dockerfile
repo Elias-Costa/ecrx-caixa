@@ -42,6 +42,11 @@ FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4e
 # Liga a imagem publicada a este repositório no registro, e é por ele que o deploy acha as versões
 # antigas para apagar.
 LABEL org.opencontainers.image.source=https://github.com/Elias-Costa/ecrx-caixa
+# O GnuPG vem da imagem base, e nada aqui o chama. Tirado, ele não traz para cá os avisos de segurança
+# das bibliotecas que só ele usava, como a SQLite. Sem a rede, o comando só tira pacotes, e o conteúdo
+# da imagem continua a depender só do digest da base. Se uma base nova vier sem ele, o comando falha, e
+# a linha sai na mesma troca.
+RUN apk del --no-network gnupg
 # Uid e gid fixos, para o servidor dar a este usuário, e só a ele, a leitura dos certificados Pix
 # montados no contêiner.
 RUN addgroup -S -g 10001 caixa && adduser -S -u 10001 -G caixa caixa

@@ -7,9 +7,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 /**
  * Repositório de {@link Credencial}.
  *
- * <p>{@link #findByEmailIgnoreCase(String)} é a <strong>única consulta do sistema que roda
- * legitimamente sem tenant no contexto</strong>. Isso não é exceção à regra de isolamento: a tabela
- * {@code credencial} não pertence a nenhuma conta, porque ela é o que descobre a conta.
+ * <p>{@link #findByEmailIgnoreCase(String)} roda <strong>legitimamente sem tenant no
+ * contexto</strong>, e nenhuma busca por dado de negócio pode alegar o mesmo. Isso não é exceção à
+ * regra de isolamento: a tabela {@code credencial} não pertence a nenhuma conta, porque ela é o que
+ * descobre a conta.
  *
  * <p>Toda consulta que dependa de conta deve usar {@link UsuarioRepository} ou os repositórios dos
  * demais módulos, que são filtrados automaticamente.
