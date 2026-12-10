@@ -51,7 +51,7 @@ import tools.jackson.databind.json.JsonMapper;
  * <pre>
  * ./mvnw -B -ntp test -Dtest=EvalDoCatalogoTest -Deval.alvo=ollama -Deval.modelo=ministral-3:8b
  * ./mvnw -B -ntp test -Dtest=EvalDoCatalogoTest -Deval.alvo=bedrock
- *     -Deval.modelo=mistral.ministral-3-14b-instruct -Deval.preco-entrada=0.24 -Deval.preco-saida=0.24
+ *     -Deval.modelo=mistral.mistral-large-3-675b-instruct -Deval.preco-entrada=0.61 -Deval.preco-saida=1.82
  *     -Deval.privado=C:/caminho/da/pasta/com/as/fotos/reais
  * </pre>
  *
@@ -164,6 +164,7 @@ class EvalDoCatalogoTest {
         try {
             resposta = modelo.ler(pedido);
         } catch (FalhaDoModelo falha) {
+            ModeloDoEval.relatarFalha(nome, falha);
             resultado.put("falha", falha.motivo().name());
             resultado.put("ms", (System.nanoTime() - inicio) / 1_000_000);
             return resultado;

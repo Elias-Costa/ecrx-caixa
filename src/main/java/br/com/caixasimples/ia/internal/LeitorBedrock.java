@@ -85,7 +85,7 @@ class LeitorBedrock implements ModeloDeLinguagem, AutoCloseable {
         String fornecedor = ponto < 0 ? "" : id.substring(0, ponto);
         if (id.startsWith("arn:") || !FORNECEDORES_DE_MODELO_BASE.contains(fornecedor)) {
             throw new IllegalStateException("O modelo do Bedrock precisa ser chamado pelo id do modelo"
-                    + " base, como mistral.ministral-3-14b-instruct, de um destes fornecedores: "
+                    + " base, como mistral.mistral-large-3-675b-instruct, de um destes fornecedores: "
                     + FORNECEDORES_DE_MODELO_BASE + ". Um perfil de inferência entre regiões, como os"
                     + " que começam por us. ou global., manda o pedido para fora do país. Recebido: "
                     + id);

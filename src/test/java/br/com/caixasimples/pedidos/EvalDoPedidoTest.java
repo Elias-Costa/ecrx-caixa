@@ -52,7 +52,7 @@ import tools.jackson.databind.json.JsonMapper;
  * <pre>
  * ./mvnw -B -ntp test -Dtest=EvalDoPedidoTest -Deval.alvo=ollama -Deval.modelo=ministral-3:3b
  * ./mvnw -B -ntp test -Dtest=EvalDoPedidoTest -Deval.alvo=bedrock
- *     -Deval.modelo=mistral.ministral-3-14b-instruct -Deval.preco-entrada=0.24 -Deval.preco-saida=0.24
+ *     -Deval.modelo=mistral.mistral-large-3-675b-instruct -Deval.preco-entrada=0.61 -Deval.preco-saida=1.82
  * </pre>
  *
  * <p>O catálogo vai cortado em 300 itens, como no aplicativo e no servidor; {@code
@@ -280,8 +280,8 @@ class EvalDoPedidoTest {
         PedidoAoModelo pedido = new PedidoAoModelo(InstrucaoDoPedido.INSTRUCAO,
                 InstrucaoDoPedido.ESQUEMA_JSON, InstrucaoDoPedido.TOKENS_DE_SAIDA,
                 InstrucaoDoPedido.mensagem(enviados, semContato), null);
-        resultado.put(DO_MODELO, lerPeloModelo(modelo, pedido, semContato, esperado, enviados, foraDoEnvio,
-                consulta));
+        resultado.put(DO_MODELO, lerPeloModelo(modelo, nome, pedido, semContato, esperado, enviados,
+                foraDoEnvio, consulta));
 
         // A referência não passa pela validação do rascunho, então não tem aviso a contar.
         RascunhoDoPedido daReferencia = ReferenciaSemIa.ler(semContato, enviados);
@@ -290,15 +290,16 @@ class EvalDoPedidoTest {
         return resultado;
     }
 
-    private static Map<String, Object> lerPeloModelo(ModeloDeLinguagem modelo, PedidoAoModelo pedido,
-            String semContato, JsonNode esperado, List<ItemDoCatalogo> enviados, List<String> foraDoEnvio,
-            boolean consulta) {
+    private static Map<String, Object> lerPeloModelo(ModeloDeLinguagem modelo, String nome,
+            PedidoAoModelo pedido, String semContato, JsonNode esperado, List<ItemDoCatalogo> enviados,
+            List<String> foraDoEnvio, boolean consulta) {
         Map<String, Object> leitura = new LinkedHashMap<>();
         long inicio = System.nanoTime();
         RespostaDoModelo resposta;
         try {
             resposta = modelo.ler(pedido);
         } catch (FalhaDoModelo falha) {
+            ModeloDoEval.relatarFalha(nome, falha);
             leitura.put("ms", (System.nanoTime() - inicio) / 1_000_000);
             leitura.put("falha", falha.motivo().name());
             return consulta ? leitura : comAFalha(leitura, esperado, foraDoEnvio);

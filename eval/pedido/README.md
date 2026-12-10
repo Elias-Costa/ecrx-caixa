@@ -177,11 +177,11 @@ Contra o modelo local, com o Ollama rodando e o modelo baixado:
 ./mvnw -B -ntp test -Dtest=EvalDoPedidoTest -Deval.alvo=ollama -Deval.modelo=ministral-3:3b
 ```
 
-Contra o Bedrock em São Paulo, com as credenciais da AWS no ambiente e o preço por milhão de tokens
-para o custo:
+Contra o Bedrock em São Paulo, com as credenciais da AWS no ambiente, ou a chave curta do Bedrock
+em `AWS_BEARER_TOKEN_BEDROCK`, o id do modelo base e o preço por milhão de tokens, para o custo:
 
 ```
-./mvnw -B -ntp test -Dtest=EvalDoPedidoTest -Deval.alvo=bedrock -Deval.modelo=<id do modelo base> -Deval.preco-entrada=0.24 -Deval.preco-saida=0.24
+./mvnw -B -ntp test -Dtest=EvalDoPedidoTest -Deval.alvo=bedrock -Deval.modelo=mistral.mistral-large-3-675b-instruct -Deval.preco-entrada=0.61 -Deval.preco-saida=1.82
 ```
 
 `-Deval.rodadas=3` repete cada entrada; `-Deval.ollama-url=` troca o endereço do Ollama;
