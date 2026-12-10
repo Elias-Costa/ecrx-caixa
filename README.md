@@ -144,8 +144,9 @@ As capturas são de uma conta de demonstração, com dados fictícios.
 - **Estoque, opcional por Conta.** Baixa pela venda, devolução no cancelamento, entrada de
   mercadoria, ajuste com motivo, mínimo por produto e alerta de estoque baixo.
 - **Relatórios.** Faturamento, mais vendidos, fluxo de caixa da gaveta, conferências do cartão e do
-  Pix contra os extratos, resumo mensal em planilha (RF67) e o resumo de cada caixa fechado, por
-  e-mail, ao administrador.
+  Pix contra os extratos, resumo mensal em planilha (RF67) e dois resumos por e-mail ao administrador:
+  o de cada caixa fechado e, na segunda-feira, o da semana, ao lado da anterior, com o que parou de
+  vender.
 - **Sem internet.** Venda, caixa e cadastro continuam no aparelho sem rede ou sem resposta do
   servidor. A fila de gestos sai sozinha quando ele volta, cada gesto é aplicado uma vez, e o que
   diverge do servidor vai para a revisão do administrador.
@@ -199,7 +200,7 @@ fronteira quebra o build.
 | `caixa` | A `SessaoCaixa`: abertura, sangria, suprimento e fechamento com conferência |
 | `pagamentos` | Strategy por forma de pagamento e um adapter por provedor de Pix |
 | `estoque` | A política do estoque: decide a baixa, a devolução, o ajuste e o alerta, e pede ao cadastro |
-| `relatorios` | Consultas só de leitura e o resumo do caixa por e-mail |
+| `relatorios` | Consultas só de leitura e os resumos por e-mail, o do caixa e o da semana |
 | `sincronizacao` | Recebe o lote de gestos feitos sem rede e aplica cada um uma vez, pelo módulo dono |
 | `importacao` | Lê o catálogo de uma foto ou de um texto e devolve o rascunho que o administrador revisa |
 | `pedidos` | Lê o pedido colado e devolve os itens do catálogo e as quantidades, para a conferência que vira comanda |
@@ -224,6 +225,7 @@ flowchart TB
     estoque --> cadastro
     estoque --> contas
     relatorios --> contas
+    relatorios --> cadastro
     contas -->|MovimentosDeEstoqueDaConta| cadastro
     contas --> pagamentos
     sincronizacao -->|AplicadorDeOperacoes| vendas
@@ -249,7 +251,8 @@ flowchart LR
 ```
 
 Todos dependem de `shared`, e os diagramas omitem a dependência que só lê um enum de outro módulo;
-`relatorios` lê as tabelas dos outros por mapeamentos próprios, só de leitura.
+`relatorios` lê as tabelas dos outros por mapeamentos próprios, só de leitura, e pergunta ao `cadastro`
+só o estoque baixo, cuja regra é dele.
 
 Dentro de cada módulo:
 

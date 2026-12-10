@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useId, useState, type FormEvent } from 'react'
 import { ErroDaApi, SemConexao } from '../api/cliente'
 import { contas, type MeusDados } from '../api/contas'
 import { marcarSessaoEncerrada, renovarTokenDaSessao, sessaoAtual } from '../sessao/armazenamento'
@@ -218,16 +218,67 @@ function SeusDados() {
       <button className="botao" disabled={enviando}>{enviando ? 'Trocando...' : 'Trocar o e-mail'}</button>
     </form>
   </div>
-  {dados?.recebeResumo !== undefined && <ResumoPorEmail recebeNoServidor={dados.recebeResumo} />}
+  {dados?.recebeResumo !== undefined && <ResumosPorEmail doCaixa={dados.recebeResumo}
+    daSemana={dados.recebeResumoSemanal} />}
   </>
 }
 
+type TextosDoResumo = {
+  titulo: string
+  traz: string
+  desligar: string
+  ligar: string
+  desligado: string
+  ligado: string
+}
+
+const DO_CAIXA: TextosDoResumo = {
+  titulo: 'A cada caixa fechado',
+  traz: 'O faturamento, as formas de pagamento, as sangrias, a diferença e os mais vendidos daquele caixa.',
+  desligar: 'Deixar de receber o resumo do caixa',
+  ligar: 'Voltar a receber o resumo do caixa',
+  desligado: 'O resumo do caixa deixa de chegar ao seu e-mail.',
+  ligado: 'O resumo do caixa volta a chegar ao seu e-mail a cada caixa fechado.',
+}
+
+const DA_SEMANA: TextosDoResumo = {
+  titulo: 'Toda segunda-feira',
+  traz: 'A semana que terminou no domingo: o faturamento ao lado do da semana anterior, o melhor dia, o que'
+    + ' parou de vender, o estoque baixo e o fiado em aberto. Sem venda na semana, nada chega.',
+  desligar: 'Deixar de receber o resumo da semana',
+  ligar: 'Voltar a receber o resumo da semana',
+  desligado: 'O resumo da semana deixa de chegar ao seu e-mail.',
+  ligado: 'O resumo da semana volta a chegar ao seu e-mail na segunda-feira.',
+}
+
 /**
- * O resumo de cada caixa fechado, que vai por e-mail a cada administrador e que cada um liga ou
- * desliga para si. Só aparece ao administrador, o único que o recebe, e só com os dados lidos do
- * servidor: a escolha vale lá, e sem rede não teria como ser gravada.
+ * Os resumos que vão por e-mail a cada administrador, o de cada caixa fechado e o da semana, ligados e
+ * desligados um à parte do outro: quem acha demais um e-mail por caixa pode ficar só com o da semana.
+ * Só aparece ao administrador, o único que os recebe, e só com os dados lidos do servidor: a escolha
+ * vale lá, e sem rede não teria como ser gravada.
+ *
+ * O da semana fica de fora quando o servidor ainda não o conhece e não manda o campo.
  */
-function ResumoPorEmail({ recebeNoServidor }: { recebeNoServidor: boolean }) {
+function ResumosPorEmail({ doCaixa, daSemana }: { doCaixa: boolean; daSemana?: boolean }) {
+  return <div className="cadastro__formulario">
+    <h3>Resumo por e-mail</h3>
+    <p>Os resumos vão ao seu e-mail de entrada, sem nome de pessoa. Valem só para você: cada
+      administrador escolhe os seus.</p>
+    <EscolhaDoResumo textos={DO_CAIXA} recebeNoServidor={doCaixa} gravar={contas.definirResumoPorEmail} />
+    {daSemana !== undefined && <EscolhaDoResumo textos={DA_SEMANA} recebeNoServidor={daSemana}
+      gravar={contas.definirResumoSemanalPorEmail} />}
+  </div>
+}
+
+type PropsDaEscolha = {
+  textos: TextosDoResumo
+  recebeNoServidor: boolean
+  gravar: (receber: boolean) => Promise<void>
+}
+
+/** Um dos resumos: o estado em palavra, o que ele traz e o botão que o liga ou desliga. */
+function EscolhaDoResumo({ textos, recebeNoServidor, gravar }: PropsDaEscolha) {
+  const idDoTitulo = useId()
   const [recebe, setRecebe] = useState(recebeNoServidor)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -239,10 +290,9 @@ function ResumoPorEmail({ recebeNoServidor }: { recebeNoServidor: boolean }) {
     setAviso(null)
     setSalvando(true)
     try {
-      await contas.definirResumoPorEmail(receber)
+      await gravar(receber)
       setRecebe(receber)
-      setAviso(receber ? 'O resumo volta a chegar ao seu e-mail a cada caixa fechado.'
-        : 'O resumo deixa de chegar ao seu e-mail.')
+      setAviso(receber ? textos.ligado : textos.desligado)
     } catch (falha) {
       setErro(mensagemDe(falha, 'Sem conexão. Mudar o resumo por e-mail precisa de rede.'))
     } finally {
@@ -250,19 +300,17 @@ function ResumoPorEmail({ recebeNoServidor }: { recebeNoServidor: boolean }) {
     }
   }
 
-  return <div className="cadastro__formulario">
-    <h3>Resumo por e-mail</h3>
+  return <section aria-labelledby={idDoTitulo}>
+    <h4 id={idDoTitulo}>{textos.titulo}</h4>
     <p>{recebe ? 'Ligado' : 'Desligado'}</p>
-    <p>A cada caixa fechado, o resumo dele vai ao seu e-mail de entrada: o faturamento, as formas de
-      pagamento, as sangrias, a diferença e os mais vendidos, sem nome de pessoa. Vale só para você:
-      cada administrador escolhe o seu.</p>
+    <p>{textos.traz}</p>
     <Mensagem tipo="erro" texto={erro} />
     <Mensagem tipo="sucesso" texto={aviso} />
     <button className="botao botao--secundario" type="button" disabled={salvando}
       onClick={() => void mudar()}>
-      {salvando ? 'Salvando...' : recebe ? 'Deixar de receber o resumo' : 'Voltar a receber o resumo'}
+      {salvando ? 'Salvando...' : recebe ? textos.desligar : textos.ligar}
     </button>
-  </div>
+  </section>
 }
 
 function mensagemDe(falha: unknown,

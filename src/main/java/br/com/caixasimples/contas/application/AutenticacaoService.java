@@ -412,17 +412,23 @@ public class AutenticacaoService {
                 .orElseThrow(() -> new IllegalStateException(
                         "usuario do contexto nao existe: " + atual.usuarioId()));
         Credencial credencial = credencialDe(usuario.getId(), contaId);
-        Boolean recebeResumo = atual.perfil() == Perfil.ADMIN ? usuario.isRecebeResumo() : null;
-        return new MeusDados(usuario.getNome(), credencial.getEmail(), atual.perfil(), recebeResumo);
+        boolean administrador = atual.perfil() == Perfil.ADMIN;
+        Boolean recebeResumo = administrador ? usuario.isRecebeResumo() : null;
+        Boolean recebeResumoSemanal = administrador ? usuario.isRecebeResumoSemanal() : null;
+        return new MeusDados(usuario.getNome(), credencial.getEmail(), atual.perfil(), recebeResumo,
+                recebeResumoSemanal);
     }
 
     /**
      * O cadastro de quem está autenticado, como a própria pessoa o vê.
      *
-     * @param recebeResumo só do administrador: se ele recebe por e-mail o resumo de cada caixa
-     *                     fechado; nulo no operador, que nunca recebe
+     * @param recebeResumo        só do administrador: se ele recebe por e-mail o resumo de cada caixa
+     *                            fechado; nulo no operador, que nunca recebe
+     * @param recebeResumoSemanal só do administrador: se ele recebe por e-mail o resumo da semana;
+     *                            nulo no operador, pelo mesmo motivo
      */
-    public record MeusDados(String nome, String email, Perfil perfil, Boolean recebeResumo) {
+    public record MeusDados(String nome, String email, Perfil perfil, Boolean recebeResumo,
+            Boolean recebeResumoSemanal) {
     }
 
     /**
@@ -443,6 +449,23 @@ public class AutenticacaoService {
         UsuarioContext.exigirAdmin();
         Usuario usuario = usuarioTravado(UsuarioContext.exigirAtual().usuarioId());
         usuario.definirRecebeResumo(receber);
+        usuarios.save(usuario);
+    }
+
+    /**
+     * Liga ou desliga, para o administrador autenticado, o resumo da semana por e-mail. Vale só para
+     * ele e não mexe no resumo de cada caixa fechado: são duas escolhas.
+     *
+     * <p>Lida no envio e gravada com a linha travada, como em {@link #definirResumoPorEmail}.
+     *
+     * @throws br.com.caixasimples.shared.AcessoNegadoException se quem chama não é ADMIN, porque o
+     *         operador nunca recebe o resumo
+     */
+    @Transactional
+    public void definirResumoSemanalPorEmail(boolean receber) {
+        UsuarioContext.exigirAdmin();
+        Usuario usuario = usuarioTravado(UsuarioContext.exigirAtual().usuarioId());
+        usuario.definirRecebeResumoSemanal(receber);
         usuarios.save(usuario);
     }
 

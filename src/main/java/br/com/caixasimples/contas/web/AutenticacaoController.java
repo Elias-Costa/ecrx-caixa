@@ -38,11 +38,11 @@ import org.springframework.web.bind.annotation.RestController;
  * o controller só traduz e delega, e a exceção que só este módulo lança é traduzida aqui mesmo.
  * O que é transversal, como a recusa por perfil virar 403, fica no tratador de {@code shared}.
  *
- * <p>A troca de senha e a de e-mail, a recusa delas, a saída de todos os aparelhos e a escolha do
- * resumo por e-mail vão ao log como evento de segurança, com a origem, que só a borda HTTP conhece. O login é registrado no caso de
- * uso, o único que sabe o motivo da recusa. A senha atual errada e a contenção das tentativas são
- * traduzidas pelo tratador do módulo, porque a troca da chave Pix, em outro controller, também as
- * lança.
+ * <p>A troca de senha e a de e-mail, a recusa delas, a saída de todos os aparelhos e a escolha de
+ * cada resumo por e-mail vão ao log como evento de segurança, com a origem, que só a borda HTTP
+ * conhece. O login é registrado no caso de uso, o único que sabe o motivo da recusa. A senha atual
+ * errada e a contenção das tentativas são traduzidas pelo tratador do módulo, porque a troca da chave
+ * Pix, em outro controller, também as lança.
  */
 @RestController
 @RequestMapping("/api/auth")
@@ -103,13 +103,13 @@ class AutenticacaoController {
 
     /**
      * O cadastro de quem está autenticado: nome, e-mail de entrada e perfil, e, do administrador, se
-     * ele recebe o resumo por e-mail.
+     * ele recebe cada resumo por e-mail.
      */
     @GetMapping("/meus-dados")
     RespostaDeMeusDados meusDados() {
         MeusDados dados = autenticacao.meusDados();
         return new RespostaDeMeusDados(dados.nome(), dados.email(), dados.perfil().name(),
-                dados.recebeResumo());
+                dados.recebeResumo(), dados.recebeResumoSemanal());
     }
 
     /**
@@ -122,6 +122,23 @@ class AutenticacaoController {
             HttpServletRequest requisicao) {
         autenticacao.definirResumoPorEmail(pedido.receber());
         EventoDeSeguranca.de("resumo_por_email.definido")
+                .doContexto()
+                .com("receber", pedido.receber())
+                .daOrigem(requisicao.getRemoteAddr())
+                .registrar();
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Liga ou desliga o resumo da semana por e-mail, só para o administrador autenticado e sem mexer
+     * no do caixa. Rota à parte, e não um campo a mais na de cima, para o aparelho que já usa aquela
+     * continuar dizendo com ela só o que dizia. Vai ao log pelo mesmo motivo.
+     */
+    @PutMapping("/resumo-semanal-por-email")
+    ResponseEntity<Void> definirResumoSemanalPorEmail(@Valid @RequestBody PedidoDoResumo pedido,
+            HttpServletRequest requisicao) {
+        autenticacao.definirResumoSemanalPorEmail(pedido.receber());
+        EventoDeSeguranca.de("resumo_semanal_por_email.definido")
                 .doContexto()
                 .com("receber", pedido.receber())
                 .daOrigem(requisicao.getRemoteAddr())
@@ -219,10 +236,12 @@ class AutenticacaoController {
     }
 
     /**
-     * @param recebeResumo só do administrador; omitido no JSON para o operador, e o aparelho antigo
-     *                     não lê
+     * @param recebeResumo        só do administrador, sobre o resumo de cada caixa fechado; omitido no
+     *                            JSON para o operador, e o aparelho antigo não lê
+     * @param recebeResumoSemanal o mesmo, sobre o resumo da semana
      */
-    record RespostaDeMeusDados(String nome, String email, String perfil, Boolean recebeResumo) {
+    record RespostaDeMeusDados(String nome, String email, String perfil, Boolean recebeResumo,
+            Boolean recebeResumoSemanal) {
     }
 
     record PedidoDoResumo(@NotNull Boolean receber) {

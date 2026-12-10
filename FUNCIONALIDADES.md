@@ -65,8 +65,9 @@ credencial até o administrador concluí-la, e a resposta e a lista dizem que o 
 O administrador corrige o nome de qualquer usuário da Conta, ativo ou inativo, menos o já removido,
 e o nome do negócio; cada um vê o próprio nome, e-mail e perfil, sem cópia no aparelho, e troca o
 próprio e-mail de entrada informando a senha atual, que conta na mesma contenção do login. Em Minha
-conta, cada administrador também liga ou desliga, só para si, o resumo de cada caixa fechado por
-e-mail; a seção só aparece a ele e só com rede, porque a escolha vale no servidor.
+conta, cada administrador também liga ou desliga, só para si, cada um dos dois resumos por e-mail, o
+de cada caixa fechado e o da semana, um à parte do outro; a seção só aparece a ele e só com rede,
+porque a escolha vale no servidor.
 
 A configuração liga o controle de estoque e só o desliga antes do primeiro movimento, diz se ele já
 houve, e liga ou desliga a exigência do NSU no pagamento em cartão; o menu reage imediatamente à
@@ -268,6 +269,21 @@ mais vendidos, sem nome de pessoa; o envio sai depois do commit do fechamento, n
 pelo outbox do Modulith e pela API do Amazon SES no Brasil, e o que falha volta a cada 15 minutos por
 até 24 horas, sem nunca desfazer o fechamento. O pé do e-mail diz onde desligar, e a escolha é lida no
 envio: quem desliga antes de o resumo sair, ou antes de um reenvio, já não o recebe.
+
+Na segunda-feira, a partir das 7h no fuso do balcão, cada administrador que não o desligou recebe
+também o resumo da semana que terminou no domingo:
+
+- o faturamento, ao lado do da semana anterior, com a diferença em reais e em percentual;
+- o dia de maior faturamento;
+- até cinco itens que venderam em cada uma das quatro semanas anteriores e não venderam nesta;
+- até dez produtos com estoque baixo, com o saldo e o mínimo, se a Conta controla estoque;
+- o total do fiado em aberto e quantos clientes devem, sem nome.
+
+A comparação só aparece para a Conta que já vendia quando a semana anterior começou, e a lista do que
+parou de vender, para a que tem as quatro semanas: quem começou no meio de uma não lê um crescimento
+que não houve. A semana sem venda não gera e-mail, e por isso a Conta parada e a só leitura deixam de
+recebê-lo sozinhas. A aplicação tenta de hora em hora até as 23h e manda só a quem ainda não recebeu,
+então um reinício não repete o e-mail. A venda feita sem rede que chega depois do envio fica fora dele.
 
 ### `sincronizacao`
 

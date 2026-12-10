@@ -38,10 +38,17 @@ export type ConfiguracaoDaConta = {
 }
 
 /**
- * O cadastro de quem entrou, lido na hora e nunca guardado no aparelho. Se recebe o resumo por e-mail
- * só vem para o administrador, o único que o recebe.
+ * O cadastro de quem entrou, lido na hora e nunca guardado no aparelho. Se recebe cada resumo por
+ * e-mail, o do caixa fechado e o da semana, só vem para o administrador, o único que os recebe.
  */
-export type MeusDados = { nome: string; email: string; perfil: Perfil; recebeResumo?: boolean }
+export type MeusDados = {
+  nome: string
+  email: string
+  perfil: Perfil
+  recebeResumo?: boolean
+  /** O servidor de antes do resumo da semana não manda este campo. */
+  recebeResumoSemanal?: boolean
+}
 
 export type TipoDePedido = 'ADESAO' | 'RENOVACAO'
 
@@ -111,6 +118,9 @@ export const contas = {
   /** Só do administrador que pede: cada um escolhe o seu. */
   definirResumoPorEmail: (receber: boolean) =>
     chamarApi<void>('/api/auth/resumo-por-email', { metodo: 'PUT', corpo: { receber } }),
+  /** O da semana é outra escolha, que não mexe na do caixa. */
+  definirResumoSemanalPorEmail: (receber: boolean) =>
+    chamarApi<void>('/api/auth/resumo-semanal-por-email', { metodo: 'PUT', corpo: { receber } }),
   /** A versão é a que a tela mostrou; o servidor recusa com 409 a que não é a vigente. */
   aceitarTermos: (versao: string) =>
     chamarApi<void>('/api/conta/termos', { metodo: 'POST', corpo: { versao } }),

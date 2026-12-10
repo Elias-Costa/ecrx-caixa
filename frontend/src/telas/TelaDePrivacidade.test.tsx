@@ -65,7 +65,7 @@ describe('TelaDePrivacidade', () => {
     abrir('/privacidade')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Aviso de privacidade' })).toBeInTheDocument()
-    expect(screen.getByText(/Versão de 28\/11\/2026/)).toBeInTheDocument()
+    expect(screen.getByText(/Versão de 10\/12\/2026/)).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent))
       .toEqual(SECOES)
     expect(screen.getByRole('link', { name: 'termos de uso' })).toHaveAttribute('href', '/termos')
@@ -82,11 +82,20 @@ describe('TelaDePrivacidade', () => {
     expect(aparelho).toHaveTextContent('nenhuma imagem é guardada nem enviada')
   })
 
-  it('diz que o administrador que não quer o resumo por e-mail o desliga em Minha conta', () => {
+  it('diz que o administrador que não quer os resumos por e-mail os desliga em Minha conta', () => {
     abrir('/privacidade')
 
     const administrador = screen.getByText('Administrador e Conta:').closest('li')
-    expect(administrador).toHaveTextContent('quem não quiser recebê-lo desliga em Minha conta')
+    expect(administrador).toHaveTextContent('o resumo de cada caixa fechado e, na segunda-feira, o da semana que terminou')
+    expect(administrador).toHaveTextContent('quem não quiser recebê-los desliga em Minha conta')
+    expect(administrador).toHaveTextContent('O envio do resumo da semana a cada administrador fica registrado')
+  })
+
+  it('diz que o que a Conta compartilha pelo aparelho sai pelo aplicativo que ela escolher', () => {
+    abrir('/privacidade')
+
+    expect(screen.getByText(/o que a Conta compartilha pelo aparelho, como um comprovante, sai pelo aplicativo que ela escolher/))
+      .toBeInTheDocument()
   })
 
   it('publica o Gmail só para o pedido de encerramento, com a transferência informada', () => {

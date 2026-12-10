@@ -56,7 +56,10 @@ class ReenvioDoResumo {
     }
 }
 
-/** Liga o agendamento só onde o reenvio existe: com servidor web. Ver {@link ReenvioDoResumo}. */
+/**
+ * Liga o agendamento só com servidor web, que é onde existem as duas tarefas agendadas: este reenvio e
+ * a {@link VoltaDoResumoSemanal}. Ver {@link ReenvioDoResumo}.
+ */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnWebApplication
 @EnableScheduling
