@@ -1,4 +1,7 @@
 import { Link } from 'react-router'
+import { empresaQueOferece } from '../identificacao'
+import { LinkDoEmail, LinkDoWhatsApp } from './CanalDeAtendimento'
+import { VERSAO_DO_AVISO } from './versaoDosTermos'
 import { VoltarDaPaginaPublica } from './VoltarDaPaginaPublica'
 
 /**
@@ -6,40 +9,39 @@ import { VoltarDaPaginaPublica } from './VoltarDaPaginaPublica'
  * tempo, com quem é compartilhado e como pedir cada direito do art. 18 da LGPD. Público, se lê antes
  * de entrar, pela tela de login, e de dentro do aplicativo, pelo rodapé.
  *
- * O canal de atendimento ainda não tem endereço: até ele existir, o serviço só tem Contas de teste,
- * e o único endereço publicado é o do pedido de encerramento.
+ * Os canais são dois, e a divisão é pelo dado: o pedido que pode trazer dado de Cliente ou de funcionário
+ * vai só ao e-mail, guardado no Brasil; o WhatsApp, que pode tratar a mensagem fora do país, fica com o que
+ * é do próprio administrador.
  */
 export function TelaDePrivacidade() {
   return <main className="cadastro">
     <h1>Aviso de privacidade</h1>
-    <p className="cadastro__apoio">Versão de 10/12/2026. Diz como o ECRX Caixa trata os dados
+    <p className="cadastro__apoio">Versão de {mostrarData(VERSAO_DO_AVISO)}. Diz como o ECRX Caixa trata os dados
       pessoais de quem usa o sistema e de quem aparece nele, conforme a Lei Geral de Proteção de Dados
       (LGPD).</p>
 
     <h2>Quem trata os dados</h2>
-    <p>O ECRX Caixa é um sistema de caixa e vendas para pequenos negócios, oferecido por pessoa
-      natural. Cada negócio que o usa é uma Conta, com um administrador, que cadastra os outros
-      usuários, e com operadores, que vendem e cuidam do caixa.</p>
+    <p>O ECRX Caixa é um sistema de caixa e vendas para pequenos negócios, oferecido
+      por {empresaQueOferece()}. Cada negócio que o usa é uma Conta, com um administrador, que cadastra
+      os outros usuários, e com operadores, que vendem e cuidam do caixa.</p>
     <p>A Conta decide sobre os dados dos seus Clientes e funcionários: é a controladora deles. Ela
       informa essas pessoas sobre o uso dos dados e responde aos pedidos delas. O ECRX Caixa trata
       esses dados em nome da Conta, como operador, só conforme as instruções dos termos de uso: mantém
       a segurança e o sigilo deles e avisa a Conta, em até dois dias úteis, de um incidente de
       segurança que alcance dado dela.</p>
     <p>O ECRX Caixa decide, como controlador, sobre o cadastro da Conta e do seu administrador, que
-      existe para executar o contrato, e sobre os registros de segurança descritos abaixo.</p>
+      existe para executar o contrato, sobre o atendimento e o contato comercial e sobre os registros de
+      segurança e de acesso descritos abaixo.</p>
 
     <h2>Contato</h2>
     <p>Os pedidos sobre dados pessoais, o pedido de encerramento da Conta e as comunicações da
-      Autoridade Nacional de Proteção de Dados (ANPD) vão ao canal de atendimento do ECRX Caixa: um
-      endereço de e-mail no domínio do serviço, num provedor que guarda as mensagens no Brasil. O
-      endereço é publicado aqui antes de o primeiro negócio real usar o sistema; até lá, o serviço só
-      tem Contas de teste. O ECRX Caixa não indica encarregado, como a ANPD permite ao agente de
-      pequeno porte: o canal de atendimento faz esse papel.</p>
-    <p>Até o canal existir, somente o administrador pede o encerramento da própria Conta, pelo e-mail
-      {' '}<a href="mailto:ecrprofessional@gmail.com">ecrprofessional@gmail.com</a>. Inclua apenas a
-      identificação da Conta e o pedido, sem dados de Cliente. O Google pode processar a mensagem fora
-      do Brasil. Esse endereço serve só ao encerramento; os demais dados do sistema seguem no
-      Brasil.</p>
+      Autoridade Nacional de Proteção de Dados (ANPD) vão ao e-mail de atendimento do ECRX
+      Caixa, <LinkDoEmail />, num provedor que guarda as mensagens no Brasil. O ECRX Caixa não indica
+      encarregado, como a ANPD permite ao agente de pequeno porte: esse e-mail faz esse papel.</p>
+    <p>As dúvidas de uso, o pedido de plano e o administrador que esqueceu a senha são atendidos
+      pelo <LinkDoWhatsApp />. A desistência nos sete dias depois do primeiro pagamento vale por ele ou pelo
+      e-mail. O WhatsApp pode tratar as mensagens fora do Brasil: não mande por ele dado de Cliente nem de
+      funcionário.</p>
 
     <h2>Dados, para que servem e com que base</h2>
     <p>Nos dados que a Conta registra, a base legal é escolhida por ela, que é a controladora deles. No
@@ -68,11 +70,16 @@ export function TelaDePrivacidade() {
       <li><strong>Histórico do negócio:</strong> vendas, caixa e estoque guardam quem operou e o
         Cliente vinculado. Os campos de texto livre, como o motivo de uma sangria, não são lugar de dado
         pessoal.</li>
-      <li><strong>Atendimento:</strong> os pedidos ao canal e as respostas, para atender os direitos
-        abaixo, por obrigação legal; as mensagens do pedido de plano, pelo contrato; e o extrato do
-        banco que recebe a mensalidade, com o nome e o documento de quem paga, para conferir o Pix do
-        plano, guardado pela obrigação fiscal. O que foi pedido e respondido é guardado como prova,
-        para a defesa em processo judicial, administrativo ou arbitral.</li>
+      <li><strong>Atendimento:</strong> os pedidos ao e-mail e as respostas, para atender os direitos
+        abaixo, por obrigação legal; as mensagens do administrador pelo WhatsApp, com o nome e o número
+        dele, pelo contrato; o extrato do banco que recebe a mensalidade, com o nome e o documento de quem
+        paga, para conferir o Pix do plano; e o comprovante de cada devolução por Pix, com o nome e a
+        chave de quem recebe, os dois guardados pela obrigação fiscal. O que foi pedido e respondido é
+        guardado como prova, para a defesa em processo judicial, administrativo ou arbitral.</li>
+      <li><strong>Contato comercial:</strong> o nome, o negócio, o número e a conversa pelo WhatsApp de
+        quem deu o contato para conhecer o ECRX Caixa e ainda não é cliente, para continuar essa conversa,
+        com base no legítimo interesse. Quem pedir para não receber mensagem sai na hora, e o número é
+        apagado.</li>
     </ul>
     <p>O sistema não pede dado sensível, como saúde, religião ou origem racial, nem documento pessoal
       além da chave Pix.</p>
@@ -95,14 +102,20 @@ export function TelaDePrivacidade() {
       cifrado fora do servidor, no Brasil, até o incidente ser encerrado ou, se comunicado à ANPD, até
       o fim do processo nela. Todo incidente, comunicado ou não, fica registrado por cinco anos, por
       obrigação regulatória.</p>
-    <p>Você pode se opor a esse tratamento pelo canal de atendimento. O pedido é respondido em até
+    <p>Você pode se opor a esse tratamento pelo e-mail de atendimento. O pedido é respondido em até
       quinze dias, considerando que o registro só protege as Contas se valer para todo acesso.</p>
+    <p><strong>Registros de acesso.</strong> A lei (Marco Civil da Internet, art. 15) manda o ECRX Caixa
+      guardar, por seis meses, o registro de cada uso do aplicativo: o instante, a identificação da Conta
+      e do usuário, o endereço IP e a porta de origem, sem nome, e-mail nem contato. A base é o cumprimento
+      dessa obrigação legal. Ficam no servidor, no Brasil, sob sigilo e fora das cópias de segurança, e só
+      são entregues por ordem judicial. O encerramento da Conta não os apaga antes dos seis meses.</p>
 
     <h2>Onde ficam e por quanto tempo</h2>
     <p>O servidor, com o aplicativo e o banco de dados, e as cópias de segurança, cifradas, ficam no
       Brasil.</p>
     <ul>
-      <li><strong>Cadastro e histórico:</strong> enquanto a Conta existir. O Cliente removido passa a
+      <li><strong>Cadastro e histórico:</strong> enquanto a Conta existir. A Conta que passa noventa dias
+        em só leitura, sem pagar e sem pedir o encerramento, é encerrada como a pedido. O Cliente removido passa a
         “Cliente removido”, sem contato, e as vendas antigas continuam válidas. O usuário inativado
         continua no histórico, com o nome, que a pedido também é removido; a credencial dele, com o
         e-mail e a senha, é apagada na inativação. Se o registro das remoções estiver fora do ar, o
@@ -116,6 +129,7 @@ export function TelaDePrivacidade() {
         momento e de quem pediu, sem nome nem contato, por quarenta e cinco dias, para reaplicar a
         remoção numa restauração.</li>
       <li><strong>Registros de segurança:</strong> sete dias, como acima.</li>
+      <li><strong>Registros de acesso:</strong> seis meses, por obrigação legal, como acima.</li>
       <li><strong>Sessão no navegador:</strong> o acesso e a identificação de quem entrou ficam até
         Sair.</li>
       <li><strong>No aparelho:</strong> o aplicativo guarda no aparelho em que se entra o que precisa
@@ -130,13 +144,17 @@ export function TelaDePrivacidade() {
         de se desfazer de um aparelho, no aparelho de quem foi inativado e em cada aparelho da Conta
         encerrada: o ECRX Caixa não alcança o aparelho.</li>
       <li><strong>Depois do encerramento:</strong> todos os registros da Conta no banco e os segredos
-        dela no servidor são apagados em até quinze dias do pedido. As cópias de segurança feitas antes
-        guardam a Conta até expirarem, por até mais trinta e um dias, e uma restauração reaplica o
-        encerramento, sem trazer a Conta de volta.</li>
-      <li><strong>Atendimento:</strong> os pedidos ao canal e as respostas ficam cinco anos depois da
+        dela no servidor são apagados em até quinze dias do pedido, do fim do período pago, quando o
+        pedido chega com um mês pago em curso, ou do fim dos noventa dias em só leitura. As cópias de
+        segurança feitas antes guardam a Conta até expirarem, por até mais trinta e um dias, e uma
+        restauração reaplica o encerramento, sem trazer a Conta de volta.</li>
+      <li><strong>Atendimento:</strong> os pedidos ao e-mail e as respostas ficam cinco anos depois da
         resposta; o pedido de encerramento e a prova de que foi cumprido, cinco anos depois do
-        encerramento; as mensagens do pedido de plano, enquanto a Conta existir e cinco anos depois; a
-        cópia do extrato, pelo prazo fiscal.</li>
+        encerramento; as mensagens do administrador pelo WhatsApp, no aparelho do atendimento, sem cópia em
+        nuvem, enquanto a Conta existir, e depois no e-mail de atendimento, por cinco anos; a cópia do
+        extrato e o comprovante de cada devolução, pelo prazo fiscal.</li>
+      <li><strong>Contato comercial:</strong> seis meses depois do último contato com quem não criou Conta,
+        ou até a pessoa pedir para sair.</li>
     </ul>
 
     <h2>Com quem é compartilhado</h2>
@@ -149,14 +167,18 @@ export function TelaDePrivacidade() {
       <li><strong>Efí</strong> ou <strong>Inter</strong>, a instituição que a própria Conta contratou
         para a cobrança Pix integrada: em cada cobrança, o ECRX Caixa manda a ela só o valor, a chave
         Pix e a validade.</li>
-      <li><strong>O provedor do canal de atendimento</strong>, que guarda as mensagens no Brasil.</li>
-      <li><strong>Google</strong>, pelo Gmail, só no pedido de encerramento enquanto o canal não existe,
-        possivelmente fora do Brasil.</li>
-      <li><strong>O banco que recebe a mensalidade</strong>, que guarda o próprio extrato.</li>
+      <li><strong>O provedor do e-mail de atendimento</strong>, que guarda as mensagens no Brasil.</li>
+      <li><strong>WhatsApp</strong>, que leva as mensagens do administrador e do contato comercial e pode
+        tratá-las nos Estados Unidos e em outros países, pelas cláusulas-padrão da ANPD que os termos dele
+        adotam: só o nome, o número e a conversa, nunca os dados que a Conta registra no sistema.</li>
+      <li><strong>O banco que recebe a mensalidade</strong>, que guarda o próprio extrato e faz as
+        devoluções.</li>
+      <li><strong>Quem a lei autoriza a pedir</strong>, como numa ordem judicial: só o que o pedido
+        alcança. Os registros de acesso só saem por ordem judicial.</li>
     </ul>
     <p>Os dados não são vendidos nem usados em publicidade, e o ECRX Caixa não entra em contato com
-      os Clientes da Conta. Fora o pedido de encerramento pelo Gmail, nenhum dado pessoal sai do
-      Brasil pelo ECRX Caixa; o que a Conta compartilha pelo aparelho, como um comprovante, sai pelo
+      os Clientes da Conta. Fora as mensagens pelo WhatsApp, nenhum dado pessoal sai do Brasil pelo ECRX
+      Caixa; o que a Conta compartilha pelo aparelho, como um comprovante, sai pelo
       aplicativo que ela escolher. A troca de um fornecedor que guarde dados da Conta vem numa versão
       nova dos termos de uso.</p>
 
@@ -170,8 +192,8 @@ export function TelaDePrivacidade() {
     <p><strong>A quem pedir.</strong> Cliente ou funcionário de um negócio pede à própria Conta, que
       decide sobre os seus dados. O pedido que chegar ao ECRX Caixa é encaminhado à Conta, e você
       recebe resposta, em até dois dias úteis. O administrador, sobre o próprio cadastro e o da Conta,
-      e quem aparece nos registros de segurança pedem ao ECRX Caixa pelo canal de atendimento, com
-      resposta em até quinze dias do pedido.</p>
+      quem aparece nos registros de segurança e quem deu o contato comercial pedem ao ECRX Caixa pelo
+      e-mail de atendimento, com resposta em até quinze dias do pedido.</p>
     <ul>
       <li><strong>Confirmação e acesso:</strong> cada usuário vê o próprio nome, e-mail e perfil na tela
         Minha conta, e o administrador vê a Conta em Configuração e em Plano. O administrador que pedir ao
@@ -183,14 +205,16 @@ export function TelaDePrivacidade() {
         do cadastro.</li>
       <li><strong>Anonimização, bloqueio e eliminação:</strong> o administrador remove os dados de um
         Cliente sem saldo devedor nem comanda aberta; ao inativar um usuário, apaga o acesso dele e, a
-        pedido, o nome; e pode pedir o encerramento da Conta, que apaga tudo em até quinze dias.</li>
+        pedido, o nome; e pode pedir o encerramento da Conta, que apaga tudo em até quinze dias do pedido
+        ou, com um mês pago em curso, do fim dele.</li>
       <li><strong>Portabilidade:</strong> não há exportação dos dados enquanto a ANPD não regulamentar
         esse direito; os relatórios e comprovantes do aplicativo ficam à disposição para a Conta
         guardar o que quiser.</li>
       <li><strong>Compartilhamento:</strong> está na seção Com quem é compartilhado.</li>
       <li><strong>Consentimento:</strong> nenhum tratamento do sistema se baseia em consentimento; por
         isso não há consentimento a negar ou revogar.</li>
-      <li><strong>Oposição:</strong> aos registros de segurança, como descrito na seção deles.</li>
+      <li><strong>Oposição:</strong> aos registros de segurança, como descrito na seção deles, e ao contato
+        comercial, que para na hora, pelo WhatsApp ou pelo e-mail.</li>
       <li><strong>ANPD:</strong> quem tiver um pedido não atendido pode peticionar à ANPD.</li>
     </ul>
 
@@ -201,4 +225,9 @@ export function TelaDePrivacidade() {
 
     <VoltarDaPaginaPublica />
   </main>
+}
+
+function mostrarData(dia: string): string {
+  const [ano, mes, data] = dia.split('-')
+  return `${data}/${mes}/${ano}`
 }

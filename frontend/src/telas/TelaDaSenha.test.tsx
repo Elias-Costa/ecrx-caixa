@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { comEmpresaDeTeste } from '../identificacaoDeTeste'
 import { gravarIdentidade, gravarToken, lerIdentidade, lerToken } from '../sessao/armazenamento'
 import type { Identidade } from '../sessao/Identidade'
 import { SessaoProvider } from '../sessao/SessaoProvider'
@@ -80,6 +81,8 @@ function preencher(atual: string, nova: string, repetida = nova) {
   fireEvent.click(screen.getByRole('button', { name: 'Trocar a senha' }))
 }
 
+comEmpresaDeTeste()
+
 describe('TelaDaSenha', () => {
   it('com a senha provisória, só a troca aparece, em qualquer rota, até a pessoa escolher a dela', async () => {
     entrarComo({ ...ana, senhaProvisoria: true })
@@ -150,6 +153,16 @@ describe('TelaDaSenha', () => {
 
     expect(await screen.findByRole('status')).toHaveTextContent('Os outros aparelhos saíram')
     expect(lerToken()).toBe('token-novo')
+  })
+
+  it('mostra os dois canais de atendimento e o que cada um atende', () => {
+    entrarComo(ana)
+    servidor({})
+    abrir('/senha')
+
+    const atendimento = screen.getByText(/^Atendimento do ECRX Caixa:/)
+    expect(atendimento).toHaveTextContent('WhatsApp (11) 90000-0000 para dúvidas e para o plano; '
+      + 'atendimento@exemplo.com.br para pedidos sobre dados pessoais e para encerrar a Conta.')
   })
 
   it('mostra no fim a versão do aplicativo que este aparelho roda', async () => {

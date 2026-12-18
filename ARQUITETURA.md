@@ -929,9 +929,9 @@ provedor de produção exige.
 ## Implantação
 
 Nenhum dado pessoal sai do Brasil: o banco, a aplicação e a cópia, mesmo cifrada, ficam em
-servidores no país. A única exceção é o pedido de encerramento da Conta, que o ADMIN manda, só com a
-identificação da Conta, ao endereço do Gmail indicado no aviso de privacidade, que informa a
-transferência; ela acaba quando o e-mail de atendimento num provedor no Brasil existir. Tudo roda em contêineres numa VPS da HostGator no Brasil, e a cópia vai para o
+servidores no país. A única exceção são as mensagens do ADMIN e de quem conhece o sistema pelo WhatsApp
+do atendimento, que o aviso de privacidade informa; dado de Cliente ou de funcionário não passa por ele,
+porque os pedidos sobre dados pessoais e o encerramento vão a um e-mail num provedor no Brasil. Tudo roda em contêineres numa VPS da HostGator no Brasil, e a cópia vai para o
 armazenamento de objetos da AWS, também no Brasil, um segundo fornecedor, que também envia, do
 Brasil, os resumos por e-mail.
 

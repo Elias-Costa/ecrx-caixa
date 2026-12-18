@@ -814,6 +814,10 @@ textarea:disabled {
   font-size: 0.9rem;
 }
 
+.rodape p {
+  margin: 0;
+}
+
 /* Os links soltos do rodapé e da entrada não são texto corrido: precisam de 24px de altura para o
    toque, e a linha do texto sozinha dá 21. */
 .rodape a,
@@ -1270,6 +1274,11 @@ html:has(.pdv__rodape) { scroll-padding-bottom: 240px; }
   /* Também dentro da coluna da comanda, onde a margem de cima o separa dela na tela. */
   .comprovante, .pdv__coluna .comprovante { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; border: 0; border-radius: 0; margin: 0; }
   .comprovante__acoes { display: none; }
+  /* Os termos de uso saem inteiros, em quantas páginas precisarem. O tema é escuro, e o texto claro sumiria no
+     papel. */
+  .documento, .documento * { visibility: visible; color: #000; }
+  .documento { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: none; margin: 0; }
+  .documento__acoes, .documento .faixa { display: none; }
 }
 
 @media (max-width: 600px) {

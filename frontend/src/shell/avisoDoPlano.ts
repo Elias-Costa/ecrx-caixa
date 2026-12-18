@@ -1,19 +1,27 @@
 import type { Identidade } from '../sessao/Identidade'
 
+/** Quantos dias em só leitura, sem pagar e sem pedir o encerramento, levam ao encerramento da Conta, como nos termos. */
+const DIAS_EM_SO_LEITURA_ATE_O_ENCERRAMENTO = 90
+
 /**
  * O aviso do plano que aparece em toda tela, ou nulo quando não há o que avisar.
  *
  * No só leitura, os dois perfis veem o aviso, porque o operador também deixa de vender e precisa
- * saber por quê. Antes dele, só o administrador, que é quem paga: no teste, a partir de três dias
- * antes do fim; num período pago, de sete. Depende só da identidade que a abertura do aplicativo já
- * busca, e do dia de hoje no balcão, que quem chama informa.
+ * saber por quê; a data em que a Conta parada é encerrada vai só ao administrador, porque a tela do
+ * balcão é vista pelos clientes da loja. Antes do só leitura, só o administrador, que é quem paga: no
+ * teste, a partir de três dias antes do fim; num período pago, de sete. Depende só da identidade que a
+ * abertura do aplicativo já busca, e do dia de hoje no balcão, que quem chama informa.
  */
 export function avisoDoPlano(identidade: Identidade, hoje: string): string | null {
   const somenteLeitura = avisoDoSomenteLeitura(identidade, hoje)
-  if (somenteLeitura) return somenteLeitura
-  if (identidade.perfil !== 'ADMIN') return null
-  const vencimento = identidade.vencimentoDoPlano
+  if (identidade.perfil !== 'ADMIN') return somenteLeitura
   const inicio = identidade.inicioDaSuspensao
+  if (somenteLeitura && inicio) {
+    const encerramento = somarDias(inicio, DIAS_EM_SO_LEITURA_ATE_O_ENCERRAMENTO)
+    return `${somenteLeitura} Sem o pagamento até ${mostrarData(encerramento)}, a Conta é encerrada e os dados`
+      + ' dela são apagados.'
+  }
+  const vencimento = identidade.vencimentoDoPlano
   if (!vencimento || !inicio) return null
 
   const quem = identidade.emTeste ? 'O teste do plano' : 'O plano'
@@ -49,6 +57,11 @@ export function somenteLeitura(identidade: Identidade | null | undefined, hoje: 
   const inicio = identidade?.inicioDaSuspensao
   if (!identidade || !inicio) return false
   return identidade.situacaoDoPlano === 'SOMENTE_LEITURA' || hoje >= inicio
+}
+
+function somarDias(dia: string, dias: number): string {
+  const [ano, mes, data] = dia.split('-').map(Number)
+  return new Date(Date.UTC(ano, mes - 1, data + dias)).toISOString().slice(0, 10)
 }
 
 function mostrarData(dia: string): string {

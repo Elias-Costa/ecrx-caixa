@@ -660,13 +660,16 @@ comanda e perderia o que foi digitado e ainda não lançado.
 ## Plano
 
 O plano é um só, e a Conta nasce com 14 dias de teste dele, com tudo o que ele inclui. O pagamento
-passa pela tela Plano, sem ninguém agir dentro da Conta: o administrador pede, manda o texto do
-pedido pelo canal de atendimento e paga por Pix; depois de conferir o pagamento, o mantenedor
-entrega um código que o registra. O fim do teste é o primeiro vencimento, e o plano vence todo mês
+passa pela tela Plano, sem ninguém agir dentro da Conta: o administrador lê o resumo do contrato, com
+as cláusulas que limitam direitos em destaque e o meio de desistir nos sete dias, pede, manda o texto
+do pedido por um botão que abre o WhatsApp do atendimento com ele escrito e paga por Pix; depois de
+conferir o pagamento, o mantenedor entrega um código que o registra. O fim do teste é o primeiro vencimento, e o plano vence todo mês
 nesse dia, com aviso ao administrador antes. Depois de um vencimento sem pagamento há três dias
 úteis de tolerância; no dia seguinte a Conta fica só leitura: não começa venda, não abre caixa e não
 mexe no dinheiro dele, mas fecha o caixa aberto, consulta os relatórios e mantém o cadastro, até o
-código do pagamento.
+código do pagamento. A Conta que passa noventa dias assim é encerrada, e a faixa do alto mostra a data
+ao administrador desde o primeiro dia; o operador vê só que a Conta está só leitura, porque a tela do
+balcão é vista pelos clientes da loja.
 
 ## Privacidade e termos de uso
 
@@ -674,11 +677,16 @@ O [aviso de privacidade](frontend/src/telas/TelaDePrivacidade.tsx) é público, 
 login, e o rodapé de toda tela do aplicativo aponta para ele e para os termos. Diz quem trata cada
 dado e com que papel, para que serve e com que base, onde fica e por quanto tempo, inclusive no
 aparelho, com quem é compartilhado, os registros de segurança como tratamento próprio por legítimo
-interesse, e a quem pedir cada direito do art. 18 da LGPD, com o prazo. O ADMIN pede o encerramento
-da Conta pelo canal indicado nele. Os [termos de uso](frontend/src/telas/TelaDosTermos.tsx), com o
+interesse, os registros de acesso que o Marco Civil manda guardar por seis meses, e a quem pedir cada
+direito do art. 18 da LGPD, com o prazo. Os pedidos sobre dados pessoais e o encerramento da Conta vão
+só ao e-mail de atendimento, guardado no Brasil; as dúvidas, o pedido de plano e a senha esquecida do
+administrador, ao WhatsApp. Os [termos de uso](frontend/src/telas/TelaDosTermos.tsx), com o
 anexo de tratamento de dados, também são públicos: dizem o que o ECRX Caixa faz com os dados que a
-Conta registra, onde eles ficam, o aviso de incidente e o fim do contrato, e o ADMIN os aceita antes
-de usar o aplicativo. Uma versão nova dos termos chega com uma versão nova do aplicativo, e a tela
+Conta registra, onde eles ficam, o aviso de incidente, a desistência, a devolução e o fim do contrato.
+O ADMIN os aceita antes de usar o aplicativo e pode imprimir ou salvar o texto que aceitou. A empresa que
+oferece o serviço, com o CNPJ, o endereço e os dois canais, fica no rodapé de toda tela e na entrada; os
+dados dela moram em [`identificacao.ts`](frontend/src/identificacao.ts), e o CI recusa publicar com algum
+em branco. Uma versão nova dos termos chega com uma versão nova do aplicativo, e a tela
 do aceite oferece atualizá-lo ali mesmo, porque o aplicativo instalado continua na versão antiga até
 alguém pedir. O procedimento em [`operacao/exclusao/`](operacao/exclusao/) remove as linhas da Conta
 e exige a retirada dos segredos da Conta; o registro externo das remoções é reaplicado quando uma

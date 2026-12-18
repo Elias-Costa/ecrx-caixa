@@ -48,10 +48,15 @@ describe('avisoDoPlano', () => {
     expect(avisoDoPlano({ ...operador, situacaoDoPlano: 'VENCIDO' }, '2026-03-11')).toBeNull()
   })
 
-  it('no só leitura, os dois perfis veem a frase que o servidor devolve na recusa', () => {
+  it('no só leitura, os dois perfis veem a frase do servidor, e só o administrador, a data do encerramento', () => {
     const soLeitura: Identidade = { ...admin, situacaoDoPlano: 'SOMENTE_LEITURA', recursos: ['RELATORIOS'] }
-    expect(avisoDoPlano(soLeitura, '2026-03-14')).toBe(SO_LEITURA)
+    expect(avisoDoPlano(soLeitura, '2026-03-14'))
+      .toBe(`${SO_LEITURA} Sem o pagamento até 12/06/2026, a Conta é encerrada e os dados dela são apagados.`)
     expect(avisoDoPlano({ ...soLeitura, perfil: 'OPERADOR' }, '2026-03-14')).toBe(SO_LEITURA)
+  })
+
+  it('as telas continuam com a frase do servidor, sem a data do encerramento', () => {
+    expect(avisoDoSomenteLeitura({ ...admin, situacaoDoPlano: 'SOMENTE_LEITURA' }, '2026-03-14')).toBe(SO_LEITURA)
   })
 
   it('a identidade guardada antes da virada do dia fica só leitura pela data', () => {

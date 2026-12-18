@@ -4,10 +4,10 @@ Tudo o que põe o sistema no ar e o mantém de pé: a imagem, o CI que publica e
 o preparo dela, a cópia cifrada de hora em hora, a restauração, a recriação da máquina, os registros
 de acesso guardados por 6 meses, o incidente de segurança, os pedidos sobre dados pessoais, a carga de correção e o ensaio local de tudo isso.
 
-Nenhum dado pessoal sai do Brasil, nem na cópia cifrada, com uma exceção: o pedido de encerramento
-da Conta, que o administrador manda, só com a identificação da Conta, ao endereço do Gmail indicado no
-aviso de privacidade, que informa a transferência; ela acaba quando o e-mail de atendimento do passo 2
-da primeira publicação existir, e o endereço dele substitui o Gmail no aviso. A aplicação, o PostgreSQL 17 e a cópia rodam
+Nenhum dado pessoal sai do Brasil, nem na cópia cifrada, com uma exceção: as mensagens do administrador
+e de quem conhece o sistema pelo WhatsApp do atendimento, que o aviso de privacidade informa. Dado de
+Cliente ou de funcionário não passa por ele: os pedidos sobre dados pessoais e o encerramento vão ao
+e-mail de atendimento, num provedor no Brasil. A aplicação, o PostgreSQL 17 e a cópia rodam
 em contêineres numa VPS no Brasil, e a cópia vai para um bucket do S3 da AWS na região dela no Brasil
 (`sa-east-1`), outro fornecedor. As imagens são construídas no GitHub Actions e publicadas no registro
 de contêineres do GitHub: levam o código deste repositório, nenhum dado. O vigia recebe só um sinal
@@ -26,13 +26,16 @@ sem corpo.
 | [`acessos/`](acessos/) | O fechamento diário dos registros de acesso e a leitura deles numa consulta, na imagem da cópia |
 | [`carga/carga.mjs`](carga/carga.mjs) | Carga de correção contra uma instalação |
 | [`plano/codigo.mjs`](plano/codigo.mjs) | O código de ativação de um pedido de plano, gerado depois do Pix conferido |
+| [`publicacao/conferir-identificacao.mjs`](publicacao/conferir-identificacao.mjs) | A conferência, no CI, de que a empresa e os canais de atendimento que o aplicativo mostra estão preenchidos |
 | [`ensaio/compose.yaml`](ensaio/compose.yaml) | A produção em miniatura, na máquina local, por cima do compose da VPS |
 
 ## Do push à produção
 
 1. O push no `main` dispara o CI, com dois jobs em paralelo. Um roda `sh mvnw -B -ntp verify`, que
    roda os testes Java contra um PostgreSQL em contêiner, os testes e o build do front-end e gera o
-   jar, e depois o lint do front-end. O outro constrói as duas imagens do commit e confere os avisos
+   jar, e depois o lint do front-end e a conferência da
+   [identificação da empresa](#identificação-da-empresa-e-canais-de-atendimento), que reprova o commit
+   com algum campo em branco. O outro constrói as duas imagens do commit e confere os avisos
    de segurança das dependências delas, das imagens do proxy e do banco e do front-end (ver
    [Avisos de segurança das dependências](#avisos-de-segurança-das-dependências)).
 2. Com os dois jobs verdes, e com a variável do repositório `PUBLICAR_NA_VPS` valendo `true`, o job
@@ -554,6 +557,35 @@ na recriação da máquina. Num banco que já existe, mudar uma das duas senhas 
 nada lá dentro. Para trocar a do papel, na janela, porque recria a aplicação: `\password ecrx_caixa`
 na manutenção acima, a mesma em `ECRX_CAIXA_DB_PASSWORD`, e `sh compose.sh up -d --wait`.
 
+## Identificação da empresa e canais de atendimento
+
+A razão social, o CNPJ, o endereço, o número do WhatsApp e o e-mail de atendimento ficam em
+[`frontend/src/identificacao.ts`](../frontend/src/identificacao.ts), e o aplicativo os mostra no rodapé de
+toda tela, na entrada, nos termos de uso, no aviso de privacidade, em Plano e em Minha conta. Com algum em
+branco, o CI reprova o commit. Trocar a empresa ou o endereço dela pede também a versão nova dos termos, a
+data em `frontend/src/telas/versaoDosTermos.ts` e em `TermosDeUsoService.VERSAO_VIGENTE`.
+
+| Canal | Atende | Configuração |
+|---|---|---|
+| WhatsApp Business, num número só da empresa | dúvida de uso, pedido de plano, código, senha esquecida do administrador, desistência nos 7 dias | backup em nuvem **desligado**, porque ele guardaria as conversas fora do Brasil; mensagem automática que confirma o recebimento |
+| E-mail de atendimento, num provedor no Brasil | pedido sobre dados pessoais, encerramento da Conta, comunicação da ANPD, desistência nos 7 dias | local das mensagens e das cópias confirmado por escrito com o provedor; resposta automática que confirma o recebimento |
+
+Os termos prometem a confirmação na hora e a resposta em até cinco dias; os pedidos sobre dados pessoais
+têm os [prazos deles](#remoção-de-dados-e-encerramento-da-conta). O texto das duas confirmações:
+
+> Recebemos a sua mensagem. A resposta chega em até cinco dias, e a do pedido sobre dados pessoais, em até
+> quinze. Esta confirmação vale como recebimento do pedido de desistência ou de encerramento, se for o
+> caso.
+
+Se alguém mandar pelo WhatsApp um pedido sobre dados pessoais ou o encerramento, responda com o endereço do
+e-mail e não peça o dado ali. **A conversa é exportada uma vez,** quando a Conta encerra ou desiste: pelo
+próprio aplicativo, para o e-mail de atendimento, sem mídia, e depois apagada do aparelho. Ela fica no
+e-mail cinco anos depois do encerramento, como prova do que foi contratado, e então é apagada. Até lá, só
+existe no aparelho: perdido ele, sobram o pedido no sistema e o Pix no extrato.
+
+O contato de quem ainda não é cliente é apagado seis meses depois da última conversa, ou na hora em que a
+pessoa pedir para não receber mensagem. Uma vez por mês, veja quem passou desse prazo.
+
 ## Primeira publicação
 
 Antes de ligar a publicação, o repositório no GitHub se chama `ecrx-caixa`: o CI publica as imagens com
@@ -563,11 +595,9 @@ o nome dele, e o compose da VPS as busca como `ghcr.io/elias-costa/ecrx-caixa` e
 1. **Contratar a VPS** com AlmaLinux 9, sem painel. Antes de qualquer Conta real, confirmar por escrito
    com o fornecedor onde a máquina fica e se há backup dele; até a resposta, só Contas de teste.
 2. **Domínio:** o registro A para o IP da VPS, sem registro AAAA, porque por IPv6 o encaminhamento de
-   porta do Docker não preserva o endereço de origem. Antes da primeira Conta real, o e-mail de
-   atendimento no domínio, num provedor de e-mail no Brasil, com o local confirmado por escrito como o
-   da VPS: ele recebe os pedidos sobre dados pessoais, o encerramento e o pedido de plano, guarda o
-   registro de incidentes e entra no aviso de privacidade, no lugar do Gmail do encerramento, e na tela
-   do plano.
+   porta do Docker não preserva o endereço de origem. Antes da primeira Conta real, os dois
+   [canais de atendimento](#identificação-da-empresa-e-canais-de-atendimento), com o local do e-mail
+   confirmado por escrito como o da VPS; ele guarda também o registro de incidentes.
 3. **Administrador.** Como root, pelo acesso inicial (na HostGator, `ssh -p 22022 root@<IP>`, porque o
    SSH vem na porta 22022, que o preparo mantém), um usuário com senha, para o sudo, e com a sua
    chave SSH em `~/.ssh/authorized_keys`, com dono dele e modo 600. O preparo recusa seguir sem essa
@@ -794,7 +824,8 @@ inclusive a verificação de vazamento, grava a senha como provisória e derruba
 operador.
 
 1. **Confirme quem pede** por um canal que você já conhecia antes do pedido, como o telefone do
-   contrato, e não pelo e-mail da Conta, que pode estar nas mãos de quem a tomou.
+   contrato, e não pelo e-mail da Conta, que pode estar nas mãos de quem a tomou. O pedido chega pelo
+   WhatsApp: se o número não é o do contrato, ligue para o do contrato.
 2. **Na VPS**, como root, com o e-mail e a senha provisória lidos pelo `read`, a senha sem eco, para
    nenhum dos dois ficar no histórico do shell:
 
@@ -807,8 +838,8 @@ operador.
 
    O log termina com `Senha provisória definida na Conta <id>; acessos de <n> usuários revogados`.
    E-mail de operador, ou desconhecido, termina com erro, sem gravar nada.
-3. **Entregue a senha provisória** pelo mesmo canal conferido no item 1. O aplicativo pede a troca
-   no primeiro acesso.
+3. **Entregue a senha provisória** por ligação ao telefone do contrato, e não escrita na conversa do
+   WhatsApp, que fica guardada. O aplicativo pede a troca no primeiro acesso.
 4. **Com o administrador de volta**, peça que ele confira a tela Usuários: usuário que ele não criou
    é inativado, e operador que não consegue entrar tem a senha redefinida por ele.
 5. **No log**, os [eventos de segurança](#a-vps) da Conta nos últimos 7 dias mostram de que origens
@@ -1035,8 +1066,7 @@ Com risco ou dano relevante no cadastro da Conta e do administrador ou nos regis
 
 Todo incidente confirmado, comunicado ou não, vira uma mensagem no e-mail de atendimento, numa pasta
 de incidentes, pelo modelo C; as comunicações à Conta, aos titulares e à ANPD seguem na mesma conversa.
-O registro fica cinco anos e depois é apagado. Enquanto a caixa de atendimento não existe, só há Contas
-de teste, e o registro fica com o mantenedor, levado para a caixa quando ela existir.
+O registro fica cinco anos e depois é apagado.
 
 ### Modelos
 
@@ -1128,8 +1158,9 @@ suspensão é enviado quando o mesmo usuário entrar ali.
 ## Pedido de plano e código de ativação
 
 Toda Conta nasce com 14 dias de teste do plano único. O administrador pede o pagamento na tela Plano
-do aplicativo, manda o texto do pedido pelo canal de atendimento, o e-mail de atendimento do domínio,
-e faz o Pix do valor. O pedido sozinho não muda nada: o pagamento só vale com o código, e o código só
+do aplicativo, manda o texto do pedido pelo
+[WhatsApp do atendimento](#identificação-da-empresa-e-canais-de-atendimento), num botão que já o leva
+escrito, e faz o Pix do valor. O pedido sozinho não muda nada: o pagamento só vale com o código, e o código só
 sai depois do Pix conferido no extrato.
 
 O tipo do pedido diz que período ele paga. A renovação, pedida no teste, num mês em dia ou nos três
@@ -1150,14 +1181,14 @@ qualquer outra.
    (`"R$ 123,45"`, entre aspas por causa do espaço, ou `123,45`) ou como no sistema (`123.45`). O
    valor é o do pedido que o Pix cobre. O script só calcula: não toca o banco nem a Conta, e o
    mesmo pedido sempre dá o mesmo código.
-3. Mandar o código ao administrador, que o aplica na tela Plano.
+3. Mandar o código ao administrador pela mesma conversa; ele o aplica na tela Plano.
 
 O código vale para um pedido só, com o plano e o valor gravados nele. Se a Conta pediu de novo
 antes de aplicar, o pedido anterior foi substituído e o código dele é recusado: gere o do pedido
 mais recente. Aplicar o mesmo código duas vezes não ativa duas vezes.
 
 A aplicação confere o código com o plano e o valor que gravou no pedido, não com os do texto que
-chegou pelo canal. Um texto alterado, com um valor menor, leva a um código recusado, e o plano não
+chegou pela conversa. Um texto alterado, com um valor menor, leva a um código recusado, e o plano não
 muda. Se o administrador disser que o código foi recusado, compare com ele o texto da tela Plano e
 o Pix recebido, ou peça um pedido novo, que substitui o anterior, e gere o código dele depois de
 conferir o Pix do valor novo.
@@ -1167,9 +1198,54 @@ também fora da máquina, com o mantenedor, porque o script precisa dele. Trocá
 ainda não aplicados. Mudar a mensalidade vale para os pedidos seguintes, depois de recriar a
 aplicação, e o pedido aberto mantém o valor do dia em que foi feito.
 
-O plano pago vence todo mês no dia da adesão. O administrador vê o aviso sete dias antes; depois do
-vencimento, os recursos pagos seguem por sete dias e param no oitavo, até a renovação. Venda, caixa
-e cadastro nunca param.
+O plano pago vence todo mês no dia da adesão. O administrador vê o aviso sete dias antes. Depois do
+vencimento há três dias úteis de tolerância, de segunda a sexta, e no dia seguinte a Conta fica só
+leitura até o código do pagamento: não começa venda nem abre caixa, mas fecha o caixa aberto, consulta os
+relatórios e mantém o cadastro.
+
+### Desistência e devolução
+
+Nos sete dias seguintes ao primeiro pagamento, a Conta pode desistir, pelo WhatsApp ou pelo e-mail de
+atendimento. Os dias contam do Pix, e não do código.
+
+1. Confirme que quem pede é o administrador, pelo telefone do contrato.
+2. Em até dois dias úteis do pedido, devolva o valor inteiro por Pix, para a chave de quem pagou. Guarde o
+   comprovante com o extrato, pelo prazo fiscal.
+3. Siga o [encerramento da Conta](#remoção-de-dados-e-encerramento-da-conta), com os quinze dias contados
+   do pedido, e exporte a conversa.
+
+Voltam inteiros, no mesmo prazo e da mesma forma, o Pix em duplicidade, o de valor diferente do pedido e o
+que não tem pedido de plano aberto. Depois dos sete dias, o encerramento não devolve parte do mês: a Conta
+usa até o fim do período pago, e os quinze dias contam dele. A única devolução proporcional é a da Conta
+paga que não aceita uma versão nova dos termos que restrinja os direitos dela.
+
+### Conta parada há noventa dias
+
+A Conta que passa noventa dias em só leitura, sem pagar e sem pedir o encerramento, é encerrada como a
+pedido, e a faixa do aplicativo mostra a data ao administrador desde o primeiro dia. Nada na aplicação faz
+isso sozinho: uma vez por mês, como root, na pasta `operacao/vps`, veja quem chega à data nos próximos
+trinta dias. O início do só leitura é o dia seguinte ao terceiro dia útil depois do vencimento:
+
+```bash
+sh compose.sh exec -T banco psql -U postgres -d ecrx_caixa <<'FIM'
+with parada as (
+  select id, nome_negocio,
+         proximo_vencimento + case extract(isodow from proximo_vencimento)::int
+           when 3 then 6 when 4 then 6 when 5 then 6 when 6 then 5 else 4 end as so_leitura_desde
+  from conta
+)
+select p.id as conta, p.nome_negocio, p.so_leitura_desde, p.so_leitura_desde + 90 as encerra_em,
+       (select u.id from usuario u where u.conta_id = p.id and u.perfil = 'ADMIN' and u.ativo
+        order by u.criado_em limit 1) as administrador
+from parada p
+where p.so_leitura_desde + 90 <= current_date + 30
+order by encerra_em;
+FIM
+```
+
+Passada a data, siga o [encerramento](#remoção-de-dados-e-encerramento-da-conta) em até quinze dias, com o
+id do administrador que a consulta mostra: foi ele quem aceitou, nos termos, este encerramento. Antes de
+executar, confira de novo no extrato que nenhum Pix chegou.
 
 ## Cópia de hora em hora cifrada
 
@@ -1549,9 +1625,10 @@ agente de pequeno porte, em dobro.
 O pedido e a resposta ficam no e-mail de atendimento cinco anos depois da resposta, como os outros
 pedidos de titular.
 
-O ADMIN pede encerramento pelo endereço publicado no aviso de privacidade. Antes de executar, confira
-a identidade e o vínculo do ADMIN com a Conta e anote a data do pedido para cumprir o prazo de quinze
-dias. Responda ao ADMIN que, em cada aparelho da Conta, cada usuário entre com rede, espere o envio do
+O ADMIN pede encerramento pelo e-mail de atendimento, publicado no aviso de privacidade. Antes de
+executar, confira a identidade e o vínculo do ADMIN com a Conta e anote a data do pedido para cumprir o
+prazo de quinze dias. Com um mês pago em curso, a Conta continua com acesso até o fim dele, e os quinze dias
+contam desse fim; no teste e no só leitura, contam do pedido. Responda ao ADMIN que, em cada aparelho da Conta, cada usuário entre com rede, espere o envio do
 que registrou sem rede e saia, e que então alguém toque em Apagar os dados deste aparelho, na tela de
 entrada, e em Apagar os dados, na página que se abre: o aparelho guarda o cadastro, com nome e contato
 dos Clientes, e o ECRX Caixa não o alcança. O link continua na tela de entrada depois do
@@ -1581,6 +1658,10 @@ existe mais. A Conta de outro tenant continua. Uma falha depois do registro exte
 antes de reabrir o serviço; uma restauração reaplica o encerramento. O ensaio local usa o mesmo
 serviço e o volume `remocoes`, separado de `copias`. A restauração precisa de leitura nos dois
 destinos.
+
+Exporte a conversa do WhatsApp com o administrador para o e-mail de atendimento e apague-a do aparelho,
+como em [Identificação da empresa e canais](#identificação-da-empresa-e-canais-de-atendimento), e apague o
+telefone do contrato.
 
 Por fim, o histórico do shell. Os comandos deste documento leem o e-mail e o nome do negócio pelo
 `read`, mas um deles pode ter sido digitado à mão. Como root, com os dois lidos da mesma forma:
@@ -1621,24 +1702,15 @@ O instante é UTC. Sem nome, e-mail nem caminho; o 401, o 403 e o pedido sem tok
 nos [eventos de segurança](#a-vps). A porta é a que o proxy escreve no `X-Ecrx-Caixa-Porta-De-Origem`
 ([Borda](#borda)), aceita só quando a conexão vem de proxy confiável.
 
-**Desligada até a versão dos termos com o CNPJ.** Sem `ECRX_CAIXA_REGISTRO_DE_ACESSO_DIRETORIO`, a
-aplicação não escreve nada e diz `registro_de_acesso.desligado` no log ao subir. O aviso de privacidade
-publicado diz que os registros duram 7 dias, e guardar 6 meses antes de ele mudar iria contra a
-transparência que a LGPD pede. A guarda liga no mesmo commit da versão dos termos e do aviso com o CNPJ:
+**Ligada pelo compose,** na versão dos termos e do aviso que trouxe a empresa: antes dela o aviso dizia que
+os registros duravam 7 dias, e guardar 6 meses iria contra a transparência que a LGPD pede. Sem
+`ECRX_CAIXA_REGISTRO_DE_ACESSO_DIRETORIO`, como numa execução na máquina, a aplicação não escreve nada e diz
+`registro_de_acesso.desligado` no log ao subir. Na máquina preparada antes dela:
 
-1. Antes desse commit chegar à VPS, rode o [preparo](vps/preparar.sh) de novo: ele cria
+1. Antes de esse commit chegar à VPS, rode o [preparo](vps/preparar.sh) de novo: ele cria
    `/var/log/ecrx-caixa/acessos`, só do usuário da aplicação, carrega a regra do auditd e liga o timer.
    Sem a pasta, o Docker a criaria como do root, a aplicação não poderia escrever e não subiria.
-2. No commit, no serviço `app` do [compose](vps/compose.yaml), a variável e a montagem:
-
-   ```yaml
-   environment:
-     ECRX_CAIXA_REGISTRO_DE_ACESSO_DIRETORIO: /registros/acessos
-   volumes:
-     - /var/log/ecrx-caixa/acessos:/registros/acessos
-   ```
-
-   O commit muda o compose, então vai ao ar só na janela da madrugada.
+2. O commit muda o compose, então vai ao ar só na janela da madrugada.
 3. Depois do deploy, confira que o log diz `registro_de_acesso.ligado`, faça uma requisição de um
    aparelho cujo IP você conhece e veja a linha, com o IP e uma porta:
    `tail -n 3 /var/log/ecrx-caixa/acessos/acessos-$(date -u +%F).log`. Essa leitura entra no auditd.
@@ -1769,8 +1841,8 @@ VPS, com [`ensaio/compose.yaml`](ensaio/compose.yaml) por cima, e pelos mesmos s
 imagens são construídas deste checkout; a CPU é dividida com soma de uma (aplicação 0,6, banco 0,3,
 proxy 0,1), o pior caso de a vCPU da VPS ser disputada; o proxy atende em 18080 e 18443, com o domínio
 `localhost` e uma autoridade local dele; as cópias e as remoções vão para volumes do Docker no lugar do
-S3; há um PostgreSQL vazio para a restauração; e os [registros de acesso](#registros-de-acesso) ficam
-ligados, num volume do Docker. Comandos a partir da raiz do repositório; no Git Bash
+S3; há um PostgreSQL vazio para a restauração; e os [registros de acesso](#registros-de-acesso) vão para
+um volume do Docker. Comandos a partir da raiz do repositório; no Git Bash
 do Windows, os caminhos no formato `C:/...`:
 
 ```bash
@@ -1808,7 +1880,7 @@ sh operacao/vps/compose.sh --profile copia build copia
 sh operacao/vps/copia-agendada.sh
 ECRX_CAIXA_COPIA_HORA_DIARIA=<hora UTC de agora, sem zero à esquerda> sh operacao/vps/copia-agendada.sh
 
-# Registros de acesso, ligados no ensaio, num volume: o fechamento dos dias e uma consulta, com o mesmo
+# Registros de acesso, num volume: o fechamento dos dias e uma consulta, com o mesmo
 # par de chaves da cópia e o inventário numa pasta fora do repositório.
 sh operacao/vps/compose.sh --profile acessos run --rm -T acessos
 ECRX_CAIXA_ACESSOS_INVENTARIO=<pasta>/inventario.log sh operacao/vps/consultar-acessos.sh \

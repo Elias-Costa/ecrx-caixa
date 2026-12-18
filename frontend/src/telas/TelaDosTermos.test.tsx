@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import type { RegisterSWOptions } from 'virtual:pwa-register/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { comEmpresaDeTeste } from '../identificacaoDeTeste'
 import { gravarIdentidade, gravarToken, lerIdentidade } from '../sessao/armazenamento'
 import type { Identidade } from '../sessao/Identidade'
 import { SessaoProvider } from '../sessao/SessaoProvider'
@@ -28,6 +29,8 @@ vi.mock('virtual:pwa-register/react', () => ({
     }
   },
 }))
+
+comEmpresaDeTeste()
 
 beforeEach(() => {
   versao.esperando = false
@@ -112,6 +115,58 @@ describe('TelaDosTermos', () => {
       .toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Aceito os termos' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voltar para o acesso' })).toBeInTheDocument()
+  })
+
+  it('diz que empresa é a outra parte do contrato', () => {
+    servidor({})
+    abrir('/termos')
+
+    expect(screen.getByText(/oferecido por Empresa de Exemplo Ltda, CNPJ 12\.345\.678\/0001-95, com sede em Rua das Flores, 100, Centro,/))
+      .toBeInTheDocument()
+  })
+
+  it('as cláusulas que limitam direitos ficam em destaque', () => {
+    servidor({})
+    abrir('/termos')
+
+    for (const clausula of [
+      /^A Conta paga que não aceitar uma versão nova que restrinja os direitos dela pode encerrar sem custo/,
+      /^fica só leitura até pagar$/,
+      /^A Conta que passa noventa dias em só leitura, sem pagar e sem pedir o encerramento, é encerrada/,
+      /^A mensalidade pode mudar, com aviso de trinta dias ao e-mail do administrador\.$/,
+      /^Depois desse prazo, o encerramento não devolve parte do mês pago$/,
+      /^Não há exportação$/,
+      /^O ECRX Caixa pode encerrar uma Conta, ou o serviço inteiro, com trinta dias de aviso/,
+      /^O acesso da Conta só é suspenso na hora, com aviso ao administrador/,
+    ]) expect(screen.getByText(clausula).tagName).toBe('STRONG')
+  })
+
+  it('a desistência vale pelo WhatsApp ou pelo e-mail, e o encerramento, só pelo e-mail', () => {
+    servidor({})
+    abrir('/termos')
+
+    expect(screen.getByText(/Nos sete dias seguintes ao primeiro pagamento/))
+      .toHaveTextContent('pedindo pelo WhatsApp do atendimento ou pelo e-mail: recebe de volta o valor pago, inteiro')
+    expect(screen.getByText(/O administrador pode pedir o encerramento da Conta a qualquer momento/))
+      .toHaveTextContent('pelo e-mail de atendimento indicado no aviso de privacidade')
+  })
+
+  it.each([
+    ['a pública', null],
+    ['a do aceite', { ...bia, termosPendentes: true }],
+  ])('%s tem o botão que imprime ou salva o texto, fora do que vai ao papel', (_, identidade) => {
+    if (identidade) entrarComo(identidade)
+    servidor({})
+    const imprimir = vi.fn()
+    vi.stubGlobal('print', imprimir)
+    abrir(identidade ? '/' : '/termos')
+
+    const botao = screen.getByRole('button', { name: 'Imprimir ou salvar' })
+    fireEvent.click(botao)
+
+    expect(imprimir).toHaveBeenCalledTimes(1)
+    expect(botao.closest('.documento__acoes')).not.toBeNull()
+    expect(screen.getByRole('main')).toHaveClass('documento')
   })
 
   it('diz que a instituição do Pix integrado pode cobrar tarifa, em destaque, e que a mensalidade é o único custo do ECRX Caixa', () => {

@@ -5,6 +5,7 @@ import type { EstadoDaConexao } from '../api/conexao'
 import { hojeNoBalcao } from '../dataDoBalcao'
 import type { Perfil } from '../sessao/Identidade'
 import { useSessao } from '../sessao/useSessao'
+import { IdentificacaoDaEmpresa } from '../telas/IdentificacaoDaEmpresa'
 import { LinkDasLicencas } from '../telas/LinkDasLicencas'
 import { useConfirmacao, type Pergunta } from '../telas/useConfirmacao'
 import { useAvisoDaSessao } from './avisoDaSessao'
@@ -29,7 +30,7 @@ const INTERVALO_DA_PROCURA_DE_VERSAO = 60 * 60 * 1000
  * valem para o aplicativo inteiro (sem rede ou sem resposta do servidor, sessão para vencer, fila por
  * enviar, revisão por conferir, versão nova, vencimento e só leitura do plano, caixa aberto desde outro dia), a venda recusada
  * nas telas do balcão, o atalho do teclado para o conteúdo e o rodapé com o
- * aviso de privacidade, os termos de uso e as licenças de terceiros. É também onde a fila do aparelho é enviada sozinha, uma vez para o aplicativo
+ * aviso de privacidade, os termos de uso, as licenças de terceiros e a empresa que oferece o serviço. É também onde a fila do aparelho é enviada sozinha, uma vez para o aplicativo
  * inteiro. Os primeiros passos não ficam aqui: só a tela Caixa os mostra, porque é ela que sabe o
  * que a pessoa já fez.
  */
@@ -185,10 +186,14 @@ export function Shell() {
         </ContextoDoShellReact.Provider>
       </main>
 
-      {/* Em toda tela, para os dois perfis: o aviso, os termos e as licenças ficam a um toque de quem já entrou. */}
+      {/* Em toda tela, para os dois perfis: o aviso, os termos e as licenças ficam a um toque de quem já entrou, e a
+          identificação da empresa alcança a tela Plano, onde se contrata. */}
       <footer className="rodape">
-        <Link to="/privacidade">Aviso de privacidade</Link> · <Link to="/termos">Termos de uso</Link>
-        {' · '}<LinkDasLicencas />
+        <p>
+          <Link to="/privacidade">Aviso de privacidade</Link> · <Link to="/termos">Termos de uso</Link>
+          {' · '}<LinkDasLicencas />
+        </p>
+        <IdentificacaoDaEmpresa />
       </footer>
     </div>
   )

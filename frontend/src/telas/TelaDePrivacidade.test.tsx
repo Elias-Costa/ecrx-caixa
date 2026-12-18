@@ -3,10 +3,12 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../App'
+import { comEmpresaDeTeste } from '../identificacaoDeTeste'
 import { gravarIdentidade, gravarToken } from '../sessao/armazenamento'
 import type { Identidade } from '../sessao/Identidade'
 import { SessaoProvider } from '../sessao/SessaoProvider'
 import { tokenComExpiracao } from '../sessao/tokenDeTeste'
+import { VERSAO_DO_AVISO } from './versaoDosTermos'
 
 // O registro do service worker só existe no build do Vite; aqui não há versão nova a oferecer.
 vi.mock('virtual:pwa-register/react', () => ({
@@ -35,6 +37,8 @@ const SECOES = [
   'Seus direitos',
   'Versões e termos',
 ]
+
+comEmpresaDeTeste()
 
 beforeEach(() => {
   // Sem rede e sem resposta do servidor: a identidade só muda pelo que o teste grava, e a fila do
@@ -65,7 +69,8 @@ describe('TelaDePrivacidade', () => {
     abrir('/privacidade')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Aviso de privacidade' })).toBeInTheDocument()
-    expect(screen.getByText(/Versão de 10\/12\/2026/)).toBeInTheDocument()
+    const [ano, mes, dia] = VERSAO_DO_AVISO.split('-')
+    expect(screen.getByText(new RegExp(`Versão de ${dia}/${mes}/${ano}`))).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent))
       .toEqual(SECOES)
     expect(screen.getByRole('link', { name: 'termos de uso' })).toHaveAttribute('href', '/termos')
@@ -98,16 +103,42 @@ describe('TelaDePrivacidade', () => {
       .toBeInTheDocument()
   })
 
-  it('publica o Gmail só para o pedido de encerramento, com a transferência informada', () => {
+  it('diz que empresa trata os dados, com o CNPJ e o endereço', () => {
     abrir('/privacidade')
 
-    const gmail = screen.getAllByRole('link', { name: 'ecrprofessional@gmail.com' })
-    expect(gmail).toHaveLength(1)
-    expect(gmail[0]).toHaveAttribute('href', 'mailto:ecrprofessional@gmail.com')
-    const paragrafo = gmail[0].closest('p')
-    expect(paragrafo).toHaveTextContent('encerramento da própria Conta')
-    expect(paragrafo).toHaveTextContent('fora do Brasil')
-    expect(paragrafo).toHaveTextContent('sem dados de Cliente')
+    expect(screen.getByText(/oferecido por Empresa de Exemplo Ltda, CNPJ 12\.345\.678\/0001-95, com sede em Rua das Flores, 100, Centro\./))
+      .toBeInTheDocument()
+  })
+
+  it('o pedido sobre dados pessoais e o encerramento vão só ao e-mail no Brasil; o WhatsApp fica com as dúvidas e o plano', () => {
+    abrir('/privacidade')
+
+    const email = screen.getByRole('link', { name: 'atendimento@exemplo.com.br' }).closest('p')
+    expect(email).toHaveTextContent('Os pedidos sobre dados pessoais, o pedido de encerramento da Conta')
+    expect(email).toHaveTextContent('guarda as mensagens no Brasil')
+    const whatsapp = screen.getByRole('link', { name: 'WhatsApp (11) 90000-0000' }).closest('p')
+    expect(whatsapp).toHaveTextContent('As dúvidas de uso, o pedido de plano e o administrador que esqueceu a senha')
+    expect(whatsapp).toHaveTextContent('A desistência nos sete dias depois do primeiro pagamento vale por ele ou pelo e-mail')
+    expect(whatsapp).toHaveTextContent('não mande por ele dado de Cliente nem de funcionário')
+    expect(screen.getByText(/Fora as mensagens pelo WhatsApp, nenhum dado pessoal sai do Brasil/)).toBeInTheDocument()
+  })
+
+  it.each(['/privacidade', '/termos'])('nenhum texto de %s cita o Gmail nem diz que quem oferece é pessoa natural', (caminho) => {
+    abrir(caminho)
+
+    expect(document.body).not.toHaveTextContent(/gmail|google|pessoa natural/i)
+  })
+
+  it('diz o prazo, a base e a entrega dos registros de acesso, e o prazo do contato comercial', () => {
+    abrir('/privacidade')
+
+    const acesso = screen.getByText('Registros de acesso.').closest('p')
+    expect(acesso).toHaveTextContent('Marco Civil da Internet, art. 15')
+    expect(acesso).toHaveTextContent('por seis meses')
+    expect(acesso).toHaveTextContent('só são entregues por ordem judicial')
+    const [base, prazo] = screen.getAllByText('Contato comercial:').map((titulo) => titulo.closest('li'))
+    expect(base).toHaveTextContent('com base no legítimo interesse')
+    expect(prazo).toHaveTextContent('seis meses depois do último contato')
   })
 
   it.each([

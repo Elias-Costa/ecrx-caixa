@@ -439,6 +439,7 @@ operacao
 ├── ensaio/                 a produção em miniatura, por cima do compose do servidor
 ├── exclusao/               encerramento da Conta e remoção dos seus dados
 ├── plano/                  o código de ativação de um pedido de plano
+├── publicacao/             a conferência da identificação da empresa antes de publicar
 └── vps/                    o servidor: compose, proxy, banco, preparo, deploy, cópia agendada, vigia e alertas
 src
 ├── main

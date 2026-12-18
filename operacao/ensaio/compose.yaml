@@ -18,14 +18,12 @@ services:
       - "18080:80"
       - "18443:443"
 
-  # A guarda dos registros de acesso ligada, para ensaiá-la antes de ela ir ao ar, num volume do Docker
-  # no lugar da pasta da máquina: o volume tem a permissão do Linux, que uma pasta do Windows não teria.
+  # Os registros de acesso num volume do Docker no lugar da pasta da máquina: o volume tem a permissão do
+  # Linux, que uma pasta do Windows não teria.
   app:
     build: ../..
     image: ecrx-caixa:ensaio
     cpus: 0.6
-    environment:
-      ECRX_CAIXA_REGISTRO_DE_ACESSO_DIRETORIO: /registros/acessos
     volumes:
       - acessos:/registros/acessos
 

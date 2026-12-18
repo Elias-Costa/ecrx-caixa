@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { ErroDaApi, SemConexao } from '../api/cliente'
 import {
   contas, type EstadoDoPlano, type PedidoDePlano, type PropostaDePlano, type TipoDePedido,
@@ -8,6 +9,7 @@ import { sessaoAtual } from '../sessao/armazenamento'
 import type { Plano, SituacaoDoPlano } from '../sessao/Identidade'
 import { useSessao } from '../sessao/useSessao'
 import { useConexao } from '../shell/useConexao'
+import { LinkDoEmail, LinkDoWhatsApp } from './CanalDeAtendimento'
 import { erroDeCadastro } from './erroDeCadastro'
 import { ErroDoCampo, Mensagem } from './Mensagem'
 import { useConfirmacao } from './useConfirmacao'
@@ -21,7 +23,8 @@ const NOME_DO_PLANO: Record<Plano, string> = {
 
 const O_QUE_INCLUI = 'Cadastro, vendas e caixa, os relatórios de faturamento, mais vendidos e fluxo de'
   + ' caixa, o resumo de cada caixa fechado e o da semana por e-mail, o controle de estoque, mais de um'
-  + ' usuário e o Pix integrado, confirmado sem conferir o extrato.'
+  + ' usuário e o Pix integrado, confirmado sem conferir o extrato, com a tarifa da instituição à parte, se'
+  + ' ela cobrar.'
 
 const NOME_DO_TIPO: Record<TipoDePedido, string> = {
   ADESAO: 'Adesão',
@@ -38,15 +41,15 @@ const NOME_DA_SITUACAO: Record<SituacaoDoPlano, string> = {
   SUSPENSO: 'Suspenso',
 }
 
-const PEDIDO_REGISTRADO = 'Pedido registrado. Mande o texto abaixo pelo canal de atendimento e faça o'
+const PEDIDO_REGISTRADO = 'Pedido registrado. Mande o texto abaixo pelo WhatsApp do atendimento e faça o'
   + ' Pix do valor; o código chega depois da conferência.'
 
 /** A recusa do código, e se ela é do que foi digitado: sem conexão, o campo não está errado. */
 type ErroDoCodigo = { texto: string; recusado: boolean }
 
 /**
- * O pagamento do plano pela própria Conta (RF31). O administrador pede, manda o texto do pedido
- * pelo canal de atendimento e faz o Pix; depois de conferir o Pix, o mantenedor entrega um código,
+ * O pagamento do plano pela própria Conta (RF31). O administrador lê o resumo do contrato, pede, manda o
+ * texto do pedido pelo WhatsApp do atendimento e faz o Pix; depois de conferir o Pix, o mantenedor entrega um código,
  * que o administrador aplica aqui. O pedido sozinho não muda nada: o pagamento só vale com o código.
  *
  * Tudo aqui pede conexão, porque o pedido e o código são conferidos no servidor. Aplicado o
@@ -157,14 +160,6 @@ export function TelaDoPlano() {
     }
   }
 
-  async function compartilhar(texto: string) {
-    try {
-      await navigator.share({ text: texto })
-    } catch {
-      // Quem cancela o compartilhamento não precisa de aviso.
-    }
-  }
-
   return <section className="cadastro">
     <TituloComAjuda titulo="Plano" ajuda={AJUDA.plano} />
     {erro && <p className="mensagem-erro" role="alert">{erro}</p>}
@@ -188,14 +183,14 @@ export function TelaDoPlano() {
 
       <h3>O que o plano inclui</h3>
       <p>{O_QUE_INCLUI} {moeda.format(estado.mensalidadeCompleto)} por mês.</p>
-      <p>Depois do vencimento, a Conta tem três dias úteis para pagar; depois deles, fica só leitura
-        até o pagamento.</p>
       <p>A emissão de NFC-e ainda não está disponível.</p>
 
+      <ResumoDoContrato mensalidade={estado.mensalidadeCompleto} />
+
       <h3>Pedir</h3>
-      <p className="cadastro__apoio">O pedido não muda o plano. Mande o texto do pedido pelo canal
-        de atendimento e faça o Pix do valor; depois da conferência, você recebe um código e o
-        aplica aqui.</p>
+      <p className="cadastro__apoio">O pedido não muda o plano. Mande o texto do pedido pelo WhatsApp do
+        atendimento e faça o Pix do valor; depois da conferência, você recebe um código e o aplica
+        aqui.</p>
       {/* Com um pedido aberto, a ação da vez é aplicar o código dele. Pedir de novo continua
           possível, porque substitui o aberto, mas sem disputar a atenção com o Aplicar código. */}
       <div className="cadastro__acoes">
@@ -212,10 +207,35 @@ export function TelaDoPlano() {
         online={online} codigo={codigo} definirCodigo={setCodigo}
         registrado={pedidoRegistrado ? PEDIDO_REGISTRADO : null} avisoDaCopia={avisoDaCopia}
         erroDoCodigo={erroDoCodigo}
-        aplicar={(evento) => void aplicar(evento)} copiar={(texto) => void copiar(texto)}
-        compartilhar={(texto) => void compartilhar(texto)} />}
+        aplicar={(evento) => void aplicar(evento)} copiar={(texto) => void copiar(texto)} />}
     </>}
     {dialogoDeConfirmacao}
+  </section>
+}
+
+/**
+ * O resumo do contrato antes do pedido, com as cláusulas que limitam direitos em destaque, como o Decreto
+ * 7.962/2013, art. 4º, I, pede, e com o meio de desistir, que o art. 5º manda dizer onde se contrata. Só repete
+ * os termos de uso: regra que mudar lá muda aqui.
+ */
+function ResumoDoContrato({ mensalidade }: { mensalidade: number }) {
+  return <section aria-labelledby="plano-contrato-titulo">
+    <h3 id="plano-contrato-titulo">Resumo do contrato</h3>
+    <ul>
+      <li>{moeda.format(mensalidade)} por mês, pago por Pix. O plano vence todo mês no mesmo dia, com aviso
+        sete dias antes.</li>
+      <li><strong>Sem o pagamento, a Conta tem três dias úteis; depois, fica só leitura e, depois de noventa
+        dias assim, é encerrada e os dados são apagados.</strong></li>
+      <li>Nos sete dias depois do primeiro pagamento, você pode desistir, receber o valor inteiro de volta e
+        encerrar a Conta: peça pelo <LinkDoWhatsApp /> ou por <LinkDoEmail />. <strong>Depois, sair não
+        devolve parte do mês pago</strong>, e o acesso vai até o fim do período.</li>
+      <li><strong>Não há exportação dos dados:</strong> guarde antes os relatórios e comprovantes que
+        quiser.</li>
+      <li><strong>A mensalidade pode mudar com aviso de trinta dias;</strong> quem não aceitar sai sem
+        custo.</li>
+      <li><strong>O Pix integrado pode ter tarifa da instituição, à parte.</strong></li>
+    </ul>
+    <p>O texto completo está nos <Link to="/termos">termos de uso</Link>.</p>
   </section>
 }
 
@@ -231,12 +251,10 @@ type PropsDoPedido = {
   erroDoCodigo: ErroDoCodigo | null
   aplicar: (evento: FormEvent) => void
   copiar: (texto: string) => void
-  compartilhar: (texto: string) => void
 }
 
 function PedidoAberto(props: PropsDoPedido) {
   const texto = textoDoPedido(props.pedido)
-  const podeCompartilhar = typeof navigator.share === 'function'
   const campoDoCodigo = useRef<HTMLInputElement>(null)
 
   // Com a recusa, o foco vai ao campo, para corrigir ou repetir sem procurar, e o leitor de tela lê
@@ -251,11 +269,12 @@ function PedidoAberto(props: PropsDoPedido) {
     <Mensagem tipo="sucesso" texto={props.registrado} />
     <textarea className="campo__entrada" readOnly rows={6} value={texto}
       aria-label="Texto do pedido" />
+    {/* O link leva o pedido ao número certo, com o texto pronto. Copiar serve a quem usa o aplicativo num
+        computador sem o WhatsApp. */}
     <div className="cadastro__acoes">
+      <LinkDoWhatsApp className="botao botao--secundario" texto={texto}>Mandar pelo WhatsApp</LinkDoWhatsApp>
       <button className="botao botao--secundario" type="button"
         onClick={() => props.copiar(texto)}>Copiar texto</button>
-      {podeCompartilhar && <button className="botao botao--secundario" type="button"
-        onClick={() => props.compartilhar(texto)}>Compartilhar</button>}
     </div>
     <Mensagem tipo="info" texto={props.avisoDaCopia} />
     {/* A mensagem do campo fica fora do rótulo, que continua sendo só o nome do campo. */}
@@ -275,7 +294,7 @@ function PedidoAberto(props: PropsDoPedido) {
 }
 
 /**
- * O que o administrador manda pelo canal de atendimento: o bastante para o mantenedor achar o
+ * O que o administrador manda pelo WhatsApp do atendimento: o bastante para o mantenedor achar o
  * pedido e conferir o Pix, e nada além disso. Sem nome do negócio nem de pessoa.
  */
 function textoDoPedido(pedido: PedidoDePlano): string {

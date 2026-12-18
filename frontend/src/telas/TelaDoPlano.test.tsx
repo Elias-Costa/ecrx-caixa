@@ -1,8 +1,10 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ErroDaApi } from '../api/cliente'
 import { contas, type EstadoDoPlano, type PedidoDePlano } from '../api/contas'
+import { comEmpresaDeTeste } from '../identificacaoDeTeste'
 import {
   fixarSessaoDaAba, gravarIdentidade, gravarToken, lerIdentidade, sessaoAtual,
 } from '../sessao/armazenamento'
@@ -15,6 +17,7 @@ import { avisoDoPlano } from '../shell/avisoDoPlano'
 import { confirmacaoAberta, responderConfirmacao } from './confirmacaoDeTeste'
 import { TelaDoPlano } from './TelaDoPlano'
 
+comEmpresaDeTeste()
 afterEach(() => vi.restoreAllMocks())
 
 /** O dia do balcão em que a Conta, criada em 01/12/2026, já passou do teste e da tolerância. */
@@ -95,7 +98,7 @@ function ComSessao({ inicial = adminSoLeitura }: { inicial?: Identidade }) {
     identidade, entrar: vi.fn(), sair: vi.fn(), atualizarIdentidade, relerIdentidade: vi.fn(),
   }}>
     <p>Aviso: {avisoDe(identidade)}</p>
-    <TelaDoPlano />
+    <MemoryRouter><TelaDoPlano /></MemoryRouter>
   </SessaoContext.Provider>
 }
 
@@ -123,7 +126,7 @@ function AvisoDaAba() {
 function PlanoComProvedorReal() {
   return <SessaoProvider>
     <AvisoDaAba />
-    <TelaDoPlano />
+    <MemoryRouter><TelaDoPlano /></MemoryRouter>
   </SessaoProvider>
 }
 
@@ -135,11 +138,34 @@ describe('tela do plano', () => {
     expect(await screen.findByText('Plano Completo, em teste')).toBeInTheDocument()
     expect(screen.getByText('O teste vai até 14/12/2026.')).toBeInTheDocument()
     expect(screen.getByText(/os relatórios de faturamento/))
-      .toHaveTextContent('mais de um usuário e o Pix integrado, confirmado sem conferir o extrato. R$ 99,90 por mês')
-    expect(screen.getByText(/três dias úteis para pagar/)).toBeInTheDocument()
+      .toHaveTextContent('mais de um usuário e o Pix integrado, confirmado sem conferir o extrato, com a tarifa da'
+        + ' instituição à parte, se ela cobrar. R$ 99,90 por mês')
     expect(screen.getByText('A emissão de NFC-e ainda não está disponível.')).toBeInTheDocument()
     expect(screen.queryByText(/Gratuito/)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: pagarNoTeste })).toBeInTheDocument()
+  })
+
+  it('antes do pedido, resume o contrato com as cláusulas que limitam direitos em destaque e o meio de desistir', async () => {
+    vi.spyOn(contas, 'plano').mockResolvedValue(emTeste)
+    render(<ComSessao />)
+
+    const resumo = await screen.findByRole('region', { name: 'Resumo do contrato' })
+    expect(antes(resumo, screen.getByRole('button', { name: pagarNoTeste }))).toBe(true)
+    expect(resumo).toHaveTextContent('R$ 99,90 por mês, pago por Pix.')
+    for (const clausula of [
+      'Sem o pagamento, a Conta tem três dias úteis; depois, fica só leitura e, depois de noventa dias assim, é'
+        + ' encerrada e os dados são apagados.',
+      'Depois, sair não devolve parte do mês pago',
+      'Não há exportação dos dados:',
+      'A mensalidade pode mudar com aviso de trinta dias;',
+      'O Pix integrado pode ter tarifa da instituição, à parte.',
+    ]) expect(within(resumo).getByText(clausula).tagName).toBe('STRONG')
+    const desistir = within(resumo).getByText(/você pode desistir, receber o valor inteiro de volta/)
+    expect(within(desistir).getByRole('link', { name: 'WhatsApp (11) 90000-0000' }))
+      .toHaveAttribute('href', 'https://wa.me/5511900000000')
+    expect(within(desistir).getByRole('link', { name: 'atendimento@exemplo.com.br' }))
+      .toHaveAttribute('href', 'mailto:atendimento@exemplo.com.br')
+    expect(within(resumo).getByRole('link', { name: 'termos de uso' })).toHaveAttribute('href', '/termos')
   })
 
   it('na tolerância do teste, diz em que dia a Conta fica só leitura', async () => {
@@ -186,11 +212,24 @@ describe('tela do plano', () => {
 
     const pedido = await screen.findByRole('form', { name: 'Pedido à espera do código' })
     const resposta = await within(pedido).findByRole('status')
-    expect(resposta).toHaveTextContent('Pedido registrado. Mande o texto abaixo pelo canal de atendimento')
+    expect(resposta).toHaveTextContent('Pedido registrado. Mande o texto abaixo pelo WhatsApp do atendimento')
     expect(antes(resposta, within(pedido).getByLabelText('Texto do pedido'))).toBe(true)
     expect(screen.getAllByRole('status')).toEqual([resposta])
     expect(screen.getByRole('button', { name: pagarNoTeste })).toHaveClass('botao--secundario')
     expect(within(pedido).getByRole('button', { name: 'Aplicar código' })).not.toHaveClass('botao--secundario')
+  })
+
+  it('mandar pelo WhatsApp abre a conversa com o atendimento numa aba nova, com o texto do pedido escrito', async () => {
+    vi.spyOn(contas, 'plano').mockResolvedValue({ ...emTeste, pedidoAberto: renovacao })
+    render(<ComSessao />)
+
+    const mandar = await screen.findByRole('link', { name: 'Mandar pelo WhatsApp' })
+    const endereco = new URL(mandar.getAttribute('href')!)
+    expect(`${endereco.origin}${endereco.pathname}`).toBe('https://wa.me/5511900000000')
+    expect(endereco.searchParams.get('text'))
+      .toBe((screen.getByLabelText('Texto do pedido') as HTMLTextAreaElement).value)
+    expect(mandar).toHaveAttribute('target', '_blank')
+    expect(mandar).toHaveAttribute('rel', 'noopener')
   })
 
   it('a cópia do texto responde junto dos botões, antes do campo do código', async () => {

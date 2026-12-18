@@ -5,6 +5,7 @@ import { marcarSessaoEncerrada, renovarTokenDaSessao, sessaoAtual } from '../ses
 import { useSessao } from '../sessao/useSessao'
 import { versaoDoAplicativo } from '../versaoDoAplicativo'
 import { CampoDeSenha } from './CampoDeSenha'
+import { LinkDoEmail, LinkDoWhatsApp } from './CanalDeAtendimento'
 import { Mensagem } from './Mensagem'
 import { problemaDoTamanhoDaSenha } from './regrasDaSenha'
 import { useConfirmacao } from './useConfirmacao'
@@ -118,6 +119,8 @@ export function TelaDaSenha({ obrigatoria = false }: Props) {
   return <section className="cadastro">
     <TituloComAjuda titulo="Minha conta" ajuda={AJUDA.minhaConta} />
     <SeusDados />
+    <p>Atendimento do ECRX Caixa: <LinkDoWhatsApp /> para dúvidas e para o plano; <LinkDoEmail /> para pedidos sobre
+      dados pessoais e para encerrar a Conta.</p>
     {formulario}
     <div className="cadastro__formulario">
       <h3>Aparelhos</h3>

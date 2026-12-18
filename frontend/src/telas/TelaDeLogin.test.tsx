@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CHAVE_DA_SESSAO, gravarIdentidade, gravarToken, lerIdentidade, lerToken, marcarSessaoEncerrada,
   marcarSessaoVencida, sessaoAtual, sessaoFoiEncerrada, sessaoVenceu, voltaPorOutraAba } from '../sessao/armazenamento'
+import { comEmpresaDeTeste } from '../identificacaoDeTeste'
 import { SessaoProvider } from '../sessao/SessaoProvider'
 import { tokenComExpiracao } from '../sessao/tokenDeTeste'
 import { ExigeSessao } from '../shell/ExigeSessao'
@@ -60,6 +61,7 @@ vi.mock('virtual:pwa-register/react', () => ({
   }),
 }))
 
+comEmpresaDeTeste()
 afterEach(() => vi.restoreAllMocks())
 
 describe('TelaDeLogin', () => {
@@ -74,8 +76,9 @@ describe('TelaDeLogin', () => {
   it('o link da senha esquecida fica à vista antes de qualquer erro e abre a instrução no próprio cartão', () => {
     vi.stubGlobal('fetch', vi.fn())
     renderizarLogin()
-    const instrucao = screen.getByText('Peça ao administrador da Conta uma senha provisória. Se você é o '
-      + 'administrador, fale com o atendimento do ECRX Caixa.')
+    const instrucao = screen.getByText(/^Peça ao administrador da Conta uma senha provisória\./)
+    expect(instrucao).toHaveTextContent('Se você é o administrador, fale com o atendimento do ECRX Caixa: '
+      + 'WhatsApp (11) 90000-0000.')
     expect(instrucao).not.toBeVisible()
     // Logo depois da senha e antes de Entrar, na ordem da leitura e do Tab.
     expect(screen.getByLabelText('Senha').compareDocumentPosition(screen.getByText('Esqueceu sua senha?')))

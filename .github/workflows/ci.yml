@@ -63,6 +63,14 @@ jobs:
       - name: Teste do script do código de plano
         run: PATH="$PWD/frontend/node:$PATH" node --test operacao/plano/codigo.test.mjs
 
+      # Os termos e o rodapé mostram a empresa e os canais de atendimento. Um commit com algum deles em
+      # branco para aqui, antes de virar imagem, porque o deploy da madrugada publica sozinho o main verde.
+      - name: Identificação da empresa preenchida
+        run: |
+          export PATH="$PWD/frontend/node:$PATH"
+          node --test operacao/publicacao/conferir-identificacao.test.mjs
+          node operacao/publicacao/conferir-identificacao.mjs
+
   # Avisos de segurança das dependências: as duas imagens construídas deste commit, as imagens de
   # terceiros que rodam na VPS e o package-lock do front-end, pelo mesmo script que se roda na
   # máquina. Fica num job à parte, sem segredo nenhum, porque a ferramenta é de terceiro e roda com

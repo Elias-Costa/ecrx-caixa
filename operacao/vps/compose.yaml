@@ -78,11 +78,18 @@ services:
       # Remetente do resumo do caixa por e-mail, verificado no SES. Vazio, o resumo fica desligado, e
       # a aplicação diz isso no log ao subir; a mesma credencial abaixo precisa poder enviar por ele.
       ECRX_CAIXA_RESUMO_REMETENTE: ${ECRX_CAIXA_RESUMO_REMETENTE:-}
+      # Pasta dos registros de acesso, que a lei manda guardar por 6 meses; é a montada abaixo. As
+      # execuções avulsas herdam a variável, mas não atendem requisição e não escrevem nada: para elas
+      # vale a pasta vazia da própria imagem.
+      ECRX_CAIXA_REGISTRO_DE_ACESSO_DIRETORIO: /registros/acessos
       AWS_ACCESS_KEY_ID: ${ECRX_CAIXA_REMOCOES_AWS_ACCESS_KEY_ID:-}
       AWS_SECRET_ACCESS_KEY: ${ECRX_CAIXA_REMOCOES_AWS_SECRET_ACCESS_KEY:-}
     volumes:
       - ${ECRX_CAIXA_CONFIGURACAO:-/etc/ecrx-caixa}/efi:/segredos/efi:ro
       - ${ECRX_CAIXA_CONFIGURACAO:-/etc/ecrx-caixa}/inter:/segredos/inter:ro
+      # O preparo da máquina cria esta pasta com o dono certo. Sem ela, o Docker a criaria como do root,
+      # e a aplicação, que confere a escrita ao subir, não subiria.
+      - /var/log/ecrx-caixa/acessos:/registros/acessos
     # Decide quando o deploy terminou. O Docker não reinicia um contêiner que fica doente, só o que
     # termina; uma aplicação travada aparece no vigia, que confere esta mesma rota pelo domínio.
     healthcheck:
