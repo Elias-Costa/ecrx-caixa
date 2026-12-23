@@ -5,7 +5,7 @@ internet. Monolito modular em Java com Spring Boot e Spring Modulith, com um PWA
 
 [![CI](https://github.com/Elias-Costa/ecrx-caixa/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/Elias-Costa/ecrx-caixa/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.1-6DB33F?logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.3-6DB33F?logo=springboot&logoColor=white)
 ![Spring Modulith](https://img.shields.io/badge/Spring%20Modulith-2.1.1-6DB33F?logo=spring&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -405,7 +405,7 @@ O desenho completo está em [ARQUITETURA.md](ARQUITETURA.md#implantação), e o 
 | Camada | Escolha |
 |---|---|
 | Linguagem | Java 21, com virtual threads habilitadas, já que a carga é I/O-bound |
-| Framework | Spring Boot 4.1.1 e Spring Modulith 2.1.1 |
+| Framework | Spring Boot 4.1.3 e Spring Modulith 2.1.1 |
 | Persistência | Spring Data JPA, Hibernate ORM e Flyway |
 | Banco | PostgreSQL 17, com `JSONB` e índice GIN `jsonb_path_ops` |
 | Segurança | Spring Security e OAuth2 Resource Server, sem biblioteca de JWT de terceiro |
