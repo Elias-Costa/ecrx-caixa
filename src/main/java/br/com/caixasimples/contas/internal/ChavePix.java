@@ -1,5 +1,6 @@
 package br.com.caixasimples.contas.internal;
 
+import br.com.caixasimples.shared.DigitosVerificadores;
 import br.com.caixasimples.shared.LimiteDeTexto;
 import java.util.Locale;
 import java.util.Objects;
@@ -115,7 +116,7 @@ public final class ChavePix {
         if (!ONZE_DIGITOS.matcher(digitos).matches()) {
             throw new IllegalArgumentException("Chave Pix: o CPF tem 11 dígitos.");
         }
-        if (todosIguais(digitos) || !digitosVerificadoresConferem(digitos, 9)) {
+        if (!DigitosVerificadores.conferemNoCpf(digitos)) {
             throw new IllegalArgumentException(
                     "Chave Pix: o CPF não confere com os dígitos verificadores.");
         }
@@ -128,7 +129,7 @@ public final class ChavePix {
             throw new IllegalArgumentException(
                     "Chave Pix: o CNPJ tem 14 caracteres, 12 letras ou números e 2 dígitos.");
         }
-        if (todosIguais(caracteres) || !digitosVerificadoresConferem(caracteres, 12)) {
+        if (!DigitosVerificadores.conferemNoCnpj(caracteres)) {
             throw new IllegalArgumentException(
                     "Chave Pix: o CNPJ não confere com os dígitos verificadores.");
         }
@@ -178,35 +179,5 @@ public final class ChavePix {
                     + " números, em cinco grupos separados por traço, como o banco a mostra.");
         }
         return minusculo;
-    }
-
-    private static boolean todosIguais(String texto) {
-        return texto.chars().allMatch(caractere -> caractere == texto.charAt(0));
-    }
-
-    /**
-     * Confere os dois dígitos verificadores do CPF e do CNPJ, que seguem a mesma conta: os pesos
-     * crescem de 2 em diante, da direita para a esquerda, voltando a 2 depois de 9 no CNPJ, e o resto
-     * da soma por 11 decide o dígito. Cada caractere vale o código dele menos o do zero, o que dá aos
-     * algarismos o próprio valor e às letras do CNPJ alfanumérico os valores de 17 a 42.
-     *
-     * @param base quantos caracteres vêm antes dos dígitos verificadores: 9 no CPF e 12 no CNPJ
-     */
-    private static boolean digitosVerificadoresConferem(String texto, int base) {
-        int pesoMaximo = base == 9 ? 11 : 9;
-        for (int posicao = base; posicao < base + 2; posicao++) {
-            int soma = 0;
-            int peso = 2;
-            for (int i = posicao - 1; i >= 0; i--) {
-                soma += (texto.charAt(i) - '0') * peso;
-                peso = peso == pesoMaximo ? 2 : peso + 1;
-            }
-            int resto = soma % 11;
-            int esperado = resto < 2 ? 0 : 11 - resto;
-            if (texto.charAt(posicao) - '0' != esperado) {
-                return false;
-            }
-        }
-        return true;
     }
 }

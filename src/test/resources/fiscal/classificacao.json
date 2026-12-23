@@ -1,0 +1,52 @@
+{
+  "classificacoes": [
+    {
+      "codigo": "000001",
+      "cst": "000",
+      "descricaoDoCst": "Tributação integral",
+      "nome": "Tributação integral",
+      "descricao": "Situações tributadas integralmente; inclui o balcão.",
+      "reducaoDoIbs": 0,
+      "reducaoDaCbs": 0,
+      "valeNaNfe": true,
+      "valeNaNfce": true,
+      "valeNaNfse": true,
+      "inicioDaVigencia": "2025-05-05",
+      "fimDaVigencia": null,
+      "publicadaEm": "2026-06-22",
+      "linkDaLei": "https://exemplo.test/lei#art4"
+    },
+    {
+      "codigo": "200032",
+      "cst": "200",
+      "descricaoDoCst": "Alíquota reduzida",
+      "nome": "Alimentos com alíquota reduzida",
+      "descricao": "Fornecimento de alimentos com redução de alíquota.",
+      "reducaoDoIbs": 60,
+      "reducaoDaCbs": 60,
+      "valeNaNfe": true,
+      "valeNaNfce": true,
+      "valeNaNfse": false,
+      "inicioDaVigencia": "2026-01-01",
+      "fimDaVigencia": null,
+      "publicadaEm": "2026-06-22",
+      "linkDaLei": null
+    },
+    {
+      "codigo": "200099",
+      "cst": "200",
+      "descricaoDoCst": "Alíquota reduzida",
+      "nome": "Regra antiga",
+      "descricao": "Regra que valeu até o fim da vigência.",
+      "reducaoDoIbs": 12.5,
+      "reducaoDaCbs": 30,
+      "valeNaNfe": false,
+      "valeNaNfce": false,
+      "valeNaNfse": true,
+      "inicioDaVigencia": "2025-05-05",
+      "fimDaVigencia": "2026-01-01",
+      "publicadaEm": "2026-10-30",
+      "linkDaLei": "https://exemplo.test/lei#art9"
+    }
+  ]
+}

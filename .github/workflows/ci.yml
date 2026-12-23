@@ -63,6 +63,11 @@ jobs:
       - name: Teste do script do código de plano
         run: PATH="$PWD/frontend/node:$PATH" node --test operacao/plano/codigo.test.mjs
 
+      # O script que monta a tabela de classificação tributária confere a mesma amostra que a suíte
+      # Java lê na importação: se os dois divergissem, o arquivo gerado seria recusado.
+      - name: Teste do script da tabela de classificação tributária
+        run: PATH="$PWD/frontend/node:$PATH" node --test operacao/fiscal/extrair-classificacao.test.mjs
+
   # Avisos de segurança das dependências: as duas imagens construídas deste commit, as imagens de
   # terceiros que rodam na VPS e o package-lock do front-end, pelo mesmo script que se roda na
   # máquina. Fica num job à parte, sem segredo nenhum, porque a ferramenta é de terceiro e roda com

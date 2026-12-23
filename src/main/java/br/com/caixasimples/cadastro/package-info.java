@@ -3,7 +3,7 @@
  *
  * <p>Contém o agregado {@code Produto}, que é raiz e tem {@code MovimentoEstoque} como membro,
  * {@code Cliente} como vertical slice simples, e {@code ModeloProduto}, que é dado de referência da
- * plataforma e uma das três únicas tabelas do sistema fora do filtro de tenant (RF32).
+ * plataforma e por isso fica fora do filtro de tenant (RF32).
  *
  * <p>O estoque de um produto mora aqui porque o agregado é daqui: a baixa por venda é um caso de
  * uso deste módulo, e o módulo de estoque, que ouve a venda concluída, é quem decide chamá-lo.

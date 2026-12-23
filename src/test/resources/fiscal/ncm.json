@@ -1,0 +1,33 @@
+{
+  "Data_Ultima_Atualizacao_NCM": "Vigente em 23/12/2026",
+  "Ato": "Resolução de exemplo",
+  "Nomenclaturas": [
+    {
+      "Codigo": "21",
+      "Descricao": "Preparações alimentícias diversas",
+      "Data_Inicio": "01/04/2022",
+      "Data_Fim": "31/12/9999",
+      "Tipo_Ato_Ini": "Res Camex",
+      "Numero_Ato_Ini": "272",
+      "Ano_Ato_Ini": "2021"
+    },
+    {
+      "Codigo": "21.06",
+      "Descricao": "Preparações com <i>Bacillus</i>, vitamina B<sub>12</sub> e SiO<sub>2</sub>.",
+      "Data_Inicio": "01/04/2022",
+      "Data_Fim": "31/12/9999",
+      "Tipo_Ato_Ini": "Res Camex",
+      "Numero_Ato_Ini": "272",
+      "Ano_Ato_Ini": "2021"
+    },
+    {
+      "Codigo": "2106.90.90",
+      "Descricao": "-- Outros, com 80 g/m<sup>2</sup> e 10<sup>-</sup><sup>6</sup> cm ",
+      "Data_Inicio": "01/04/2022",
+      "Data_Fim": "30/06/2026",
+      "Tipo_Ato_Ini": "Res Camex",
+      "Numero_Ato_Ini": "272",
+      "Ano_Ato_Ini": "2021"
+    }
+  ]
+}
