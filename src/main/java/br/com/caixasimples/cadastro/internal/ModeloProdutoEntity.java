@@ -19,11 +19,11 @@ import org.hibernate.type.SqlTypes;
  * Linha do catálogo sugerido por tipo de negócio (RF32).
  *
  * <p><strong>Não tem {@link TenantId}, e a ausência é o ponto desta classe.</strong> É dado de
- * referência da plataforma, não de negócio de nenhuma conta. Junto de {@code Conta}, cujo id
- * <em>é</em> o tenant, e de {@code Credencial}, consultada antes de existir tenant, ela fecha as
- * três, e só três, exceções ao filtro de tenant no sistema. O isolamento continua de pé porque
- * estas linhas são <em>copiadas</em> para {@code produto}, nunca referenciadas ao vivo; depois de
- * copiado, o item pertence à conta como qualquer outro produto.
+ * referência da plataforma, não de negócio de nenhuma conta, como as tabelas oficiais do módulo
+ * fiscal. Fora dessa categoria, só {@code Conta}, cujo id <em>é</em> o tenant, e {@code Credencial},
+ * consultada antes de existir tenant, ficam sem o filtro. O isolamento continua de pé porque estas
+ * linhas são <em>copiadas</em> para {@code produto}, nunca referenciadas ao vivo; depois de copiado, o
+ * item pertence à conta como qualquer outro produto.
  *
  * <p>Não há {@code domain/} nem mapper aqui, pelo mesmo julgamento aplicado a {@code Cliente}: uma
  * linha de referência sem invariante nenhuma a proteger não ganha estrutura de agregado. Ela não

@@ -187,7 +187,7 @@ Mais atalhos, por tema, no [guia de leitura do código](ARQUITETURA.md#guia-de-l
 
 ## Arquitetura
 
-**Monolito modular, não microsserviços.** Doze módulos, cada um um Bounded Context do DDD e um
+**Monolito modular, não microsserviços.** Treze módulos, cada um um Bounded Context do DDD e um
 pacote direto abaixo de `br.com.caixasimples`; o pacote e o artefato do Maven guardam o nome de
 trabalho do projeto, Caixa Simples. O Spring Modulith verifica as fronteiras em teste: quebrar a
 fronteira quebra o build.
@@ -205,6 +205,7 @@ fronteira quebra o build.
 | `importacao` | Lê o catálogo de uma foto ou de um texto e devolve o rascunho que o administrador revisa |
 | `pedidos` | Lê o pedido colado e devolve os itens do catálogo e as quantidades, para a conferência que vira comanda |
 | `ia` | A base dos dois: a porta do modelo de linguagem, um adaptador por provedor, o registro de uso por Conta e o teto de envios por dia de cada recurso |
+| `fiscal` | A base da parte fiscal: o cadastro do emitente e as tabelas oficiais de NCM e de classificação do IBS e da CBS. Ainda não emite nota e não tem tela |
 | `shared` | Dinheiro, a conta e o usuário em operação, o tratamento de erro e a entrega do aplicativo |
 
 Um módulo nunca importa de `internal/` de outro. Efeito colateral entre módulos é Domain Event, e
@@ -252,7 +253,7 @@ flowchart LR
 
 Todos dependem de `shared`, e os diagramas omitem a dependência que só lê um enum de outro módulo;
 `relatorios` lê as tabelas dos outros por mapeamentos próprios, só de leitura, e pergunta ao `cadastro`
-só o estoque baixo, cuja regra é dele.
+só o estoque baixo, cuja regra é dele. O `fiscal` não aparece porque ainda não fala com nenhum outro.
 
 Dentro de cada módulo:
 
@@ -287,9 +288,10 @@ O desenho inteiro, com o porquê de cada regra, está em [ARQUITETURA.md](ARQUIT
 ## Decisões estruturais
 
 - **Multi-tenancy por coluna.** Toda entidade de negócio tem `contaId` com `@TenantId`, e o
-  Hibernate aplica o filtro sozinho. Três exceções deliberadas: `ModeloProduto`, dado de referência
-  da plataforma; `Conta`, cujo `id` é o tenant; e `Credencial`, consultada no login, antes de
-  existir tenant.
+  Hibernate aplica o filtro sozinho. As exceções são deliberadas: a referência da plataforma, igual
+  para todo negócio (o catálogo sugerido e as tabelas oficiais de NCM e de classificação
+  tributária); `Conta`, cujo `id` é o tenant; e `Credencial`, consultada no login, antes de existir
+  tenant. Um teste lista as tabelas sem a coluna da Conta, e uma nova fora da lista quebra a suíte.
 - **Quem chama também é contexto, nunca parâmetro.** O usuário e o perfil são lidos do banco a cada
   requisição, e não do token, para inativar alguém valer na hora.
 - **Chave primária é UUID gerado na aplicação**, o que permite criar registro sem rede com
@@ -354,7 +356,7 @@ sempre por ID, nunca um `@ManyToOne` navegável.
 | **Venda** | `Venda` | `ItemVenda`, `Pagamento`, `Recebimento` | O total é a soma dos itens menos o desconto; a Venda concluída é coberta por pagamentos confirmados e FIADO pendente, e os recebimentos não excedem o FIADO |
 | **Caixa** | `SessaoCaixa` | `MovimentoCaixa` | O esperado no fechamento é o valor de abertura mais a soma assinada dos movimentos |
 | **Produto** | `Produto` | `MovimentoEstoque` | O saldo é a soma dos movimentos, atualizado na mesma transação |
-| Entidade única | `Conta`, `Usuario`, `Cliente`, `PedidoDePlano`, `AceiteDosTermos` | nenhum | Agregados de uma entidade só; o índice único garante um pedido de plano aberto por Conta e uma linha por versão aceita dos termos |
+| Entidade única | `Conta`, `Usuario`, `Cliente`, `PedidoDePlano`, `AceiteDosTermos`, `EmitenteFiscal` | nenhum | Agregados de uma entidade só; o índice único garante um pedido de plano aberto por Conta, uma linha por versão aceita dos termos e um emitente fiscal por Conta |
 
 Os detalhes de modelagem que valem nota estão em
 [ARQUITETURA.md](ARQUITETURA.md#modelo-de-dados).
@@ -438,6 +440,7 @@ operacao
 ├── dependencias/           avisos de segurança das dependências e das imagens, e as exceções
 ├── ensaio/                 a produção em miniatura, por cima do compose do servidor
 ├── exclusao/               encerramento da Conta e remoção dos seus dados
+├── fiscal/                 a extração da tabela oficial de classificação tributária
 ├── plano/                  o código de ativação de um pedido de plano
 └── vps/                    o servidor: compose, proxy, banco, preparo, deploy, cópia agendada, vigia e alertas
 src
@@ -454,11 +457,13 @@ src
 │   │   ├── sincronizacao/  a porta que os módulos donos implementam; application, web, internal
 │   │   ├── importacao/     a leitura do catálogo por foto ou texto; application, web
 │   │   ├── pedidos/        a leitura do pedido colado; application, web
-│   │   └── ia/             a porta do provedor do modelo, os adaptadores e o teto por recurso; application, internal
+│   │   ├── ia/             a porta do provedor do modelo, os adaptadores e o teto por recurso; application, internal
+│   │   └── fiscal/         o emitente e as tabelas oficiais, sem rota ainda; internal
 │   └── resources
 │       └── db/migration/   migrations Flyway, imutáveis depois de publicadas
 └── test/java/br/com/caixasimples
     ├── ModularityTests     fitness function das fronteiras
+    ├── TabelasSemContaTest a lista das tabelas que não têm a coluna da Conta
     ├── TesteDeIntegracao   base com Testcontainers, herdada pelos testes de banco
     └── ...                 testes por módulo, incluindo isolamento entre contas
 frontend

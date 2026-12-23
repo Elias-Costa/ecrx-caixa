@@ -14,6 +14,11 @@ import br.com.caixasimples.caixa.application.SessaoCaixaService;
 import br.com.caixasimples.contas.CriadorDeContaDeTeste.ContaCriada;
 import br.com.caixasimples.contas.application.PlanoService;
 import br.com.caixasimples.contas.application.TermosDeUsoService;
+import br.com.caixasimples.fiscal.internal.EmitenteFiscalService;
+import br.com.caixasimples.fiscal.internal.EmitenteFiscalService.DadosDoEmitente;
+import br.com.caixasimples.fiscal.internal.EmitenteFiscalService.Endereco;
+import br.com.caixasimples.fiscal.internal.RegimeTributario;
+import br.com.caixasimples.fiscal.internal.Uf;
 import br.com.caixasimples.importacao.application.LeituraDoCatalogoService;
 import br.com.caixasimples.pagamentos.FormaPagamento;
 import br.com.caixasimples.pagamentos.domain.SolicitacaoPagamento;
@@ -46,7 +51,8 @@ class EncerramentoDaContaSqlTest extends TesteDeIntegracao {
     private static final List<String> TABELAS_DA_CONTA = List.of("usuario", "credencial",
             "cliente", "produto", "sessao_caixa", "movimento_caixa", "venda", "item_venda",
             "pagamento", "recebimento", "movimento_estoque", "operacao_sincronizada",
-            "pedido_de_plano", "aceite_dos_termos", "uso_do_modelo", "envio_do_resumo_semanal");
+            "pedido_de_plano", "aceite_dos_termos", "uso_do_modelo", "envio_do_resumo_semanal",
+            "emitente_fiscal");
 
     @Autowired CriadorDeContaDeTeste criador;
     @Autowired ClienteService clientes;
@@ -60,6 +66,7 @@ class EncerramentoDaContaSqlTest extends TesteDeIntegracao {
     @Autowired ObjectMapper json;
     @Autowired EventSerializer serializador;
     @Autowired LeituraDoCatalogoService leitura;
+    @Autowired EmitenteFiscalService emitentes;
 
     /**
      * A lista acima é escrita à mão, e uma tabela nova fora dela passaria por este ensaio sem linha e
@@ -179,7 +186,7 @@ class EncerramentoDaContaSqlTest extends TesteDeIntegracao {
      * operação as grava. Usuário e credencial vêm da criação da Conta; a Venda fiada, concluída com
      * o estoque ligado, dá o item, a parcela e a baixa do produto; o recebimento em dinheiro dá o
      * movimento do caixa; o cliente criado pelo lote dá o registro da operação; e o administrador
-     * pede o plano, aceita os termos e lê um catálogo colado.
+     * pede o plano, aceita os termos, lê um catálogo colado e cadastra o emitente fiscal.
      */
     private void darUmaLinhaEmCadaTabela(ContaCriada conta) {
         criador.habilitarEstoque(conta.contaId());
@@ -205,6 +212,11 @@ class EncerramentoDaContaSqlTest extends TesteDeIntegracao {
             termos.aceitar(TermosDeUsoService.VERSAO_VIGENTE);
             // Uma leitura do catálogo, pelo modelo falso da suíte, dá o registro de uso.
             leitura.lerTexto("Café 10,00");
+            emitentes.salvar(new DadosDoEmitente("11222333000181", null, "Negocio de Teste Ltda",
+                    null, RegimeTributario.SIMPLES_NACIONAL, "5611203",
+                    new Endereco("Rua das Flores", "100", null, "Centro", "2927408", "Salvador",
+                            Uf.BA, "40000000"),
+                    "contato@exemplo.test"));
         });
         // O envio do resumo da semana é de uma tarefa agendada, que este ensaio não espera: a linha
         // dele, que também aponta para o usuário, entra por SQL. O dia é uma segunda-feira.

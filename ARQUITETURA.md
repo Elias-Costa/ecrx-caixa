@@ -49,8 +49,9 @@ uma conta do caso de uso, sem estado; `sincronizacao` também não tem, porque a
 de cada gesto é do módulo dono: ele guarda a ordem, a transação e o registro do resultado; e
 `importacao` também não, porque transforma foto ou texto em rascunho, e o produto, com as regras
 dele, é do cadastro; `pedidos` também não, porque transforma texto em rascunho, e a venda, com as
-regras dela, é de `vendas`; e `ia` não tem nem `domain/` nem `web/`, porque só reserva o envio, chama
-o provedor e registra a chamada para os dois.
+regras dela, é de `vendas`; `ia` não tem nem `domain/` nem `web/`, porque só reserva o envio, chama
+o provedor e registra a chamada para os dois; e `fiscal` só tem `internal/`: o cadastro do emitente é
+um slice sem invariante, como o do cliente, e nada dele tem rota enquanto não houver nota para emitir.
 
 A autorização por perfil mora na camada `application/`, como a primeira linha de cada caso de uso
 restrito, e lê quem chama de um contexto em `shared`, preenchido pelo mesmo filtro que resolve o
@@ -136,7 +137,11 @@ gesto é do módulo dono, e são os donos que dependem dele, pela porta que ele 
 `ia` é a base dos dois módulos de leitura, `importacao` e `pedidos`: a porta do provedor do modelo,
 os adaptadores, o registro de uso e o teto de cada recurso. Uma abstração se justifica com dois usos
 reais, e a base tem módulo próprio porque tem dois; a API dela é só a camada de aplicação, e a
-entidade do registro de uso fica no `internal/`, fora do alcance de quem lê. O
+entidade do registro de uso fica no `internal/`, fora do alcance de quem lê.
+`fiscal` nasceu antes da emissão de nota, com o que serve a qualquer documento: quem emite e as tabelas
+oficiais que classificam o que se vende. Depende só de `shared`, e ninguém depende dele. O certificado,
+o provedor de emissão e o documento não têm nem interface ainda: escrita sem um provedor real à vista,
+ela teria a forma adivinhada. O
 `frontend/` fica na raiz, e não dentro de `src/`, para
 quem lê o repositório ver que existe um aplicativo sem entrar na árvore Java; o Maven o compila
 e testa na fase de empacotamento e copia o resultado para dentro do jar, então a suíte Java roda
@@ -235,10 +240,12 @@ os filtros entraram como parâmetro opcional nas próprias consultas.
 ## Decisões estruturais
 
 - **Multi-tenancy por coluna.** Toda entidade de negócio tem `contaId` anotado com `@TenantId`, e o
-  Hibernate aplica o filtro sozinho. Três exceções deliberadas: `ModeloProduto` (dado de referência
-  da plataforma), `Conta` (o `id` dela *é* o tenant) e `Credencial` (consultada no login, antes de
-  existir tenant). A tabela do outbox de eventos é do framework, não do negócio, e por isso fica
-  fora da lista: a conta a que cada evento se refere viaja dentro dele.
+  Hibernate aplica o filtro sozinho. As exceções são deliberadas: a referência da plataforma, que é
+  igual para todo negócio e nenhuma Conta escreve (`ModeloProduto`, o catálogo sugerido, e as tabelas
+  oficiais de NCM e de classificação tributária), `Conta` (o `id` dela *é* o tenant) e `Credencial`
+  (consultada no login, antes de existir tenant). Um teste lista as tabelas sem a coluna da Conta, e
+  uma nova fora da lista quebra a suíte até alguém escrever por que pode. A tabela do outbox de
+  eventos é do framework, não do negócio: a conta a que cada evento se refere viaja dentro dele.
 - **Quem chama também é contexto, nunca parâmetro.** Ao lado do tenant, a requisição carrega o
   usuário e o perfil dele, lidos do banco a cada requisição e não do token, para que inativar
   alguém valha na hora. A verificação é uma chamada explícita na primeira linha do caso de uso
@@ -612,6 +619,7 @@ o mesmo limite antes, para a recusa ser um 400 que diz o campo, e não uma viola
 | **Produto** | `Produto` | `MovimentoEstoque` | `estoque_atual` reflete a soma dos movimentos, atualizado na mesma transação | Implementado para os três tipos, a saída por venda, a entrada do cancelamento e o ajuste manual: o único método que escreve o saldo exige o movimento junto, o ajuste sem motivo não passa pela raiz, e não se devolve o que não saiu |
 | Entidade única | `PedidoDePlano` | nenhum | um pedido aberto por Conta, por índice único parcial; aplicar o código muda o plano e o vencimento da Conta na mesma transação, com a linha dela travada, e o reenvio não muda nada | Implementado |
 | Entidade única | `AceiteDosTermos` | nenhum | uma linha por versão aceita na Conta, por índice único, gravada com a linha da Conta travada; só nasce, porque é a prova do aceite | Implementado |
+| Entidade única | `EmitenteFiscal` | nenhum | um por Conta, por índice único, salvo inteiro de cada vez; o CNPJ confere com os dígitos verificadores, e o município, com o estado | Implementado, sem rota: ainda não há emissão |
 | Entidade única | `Conta`, `Usuario`, `Cliente` | nenhum | são agregados de uma entidade só; a marca do primeiro acesso da Conta só avança uma vez; a chave Pix da Conta e a cidade do QR são gravadas e tiradas juntas; a remoção do Cliente anonimiza a linha e a inativação do Usuário apaga sua credencial, ou a guarda até ser concluída quando o registro externo das remoções está fora do ar | Implementado |
 
 Referência que cruza agregado é sempre por ID, nunca um `@ManyToOne` navegável. É o que impede
@@ -649,6 +657,12 @@ editar um agregado através de outro.
   em aberto. Dois atendentes podem ter caixas simultâneos no mesmo negócio; o mesmo operador com
   dois, não. O índice é a rede embaixo da checagem do caso de uso, para o caso de duas requisições
   passarem juntas.
+- **A tabela oficial é reimportada sem apagar.** A NCM e a classificação tributária do IBS e da CBS
+  vêm de arquivos do governo, por uma execução avulsa que confere cada linha, recusa o arquivo inteiro
+  se uma estiver fora da forma e grava as duas tabelas numa transação só. O código que saiu da tabela
+  oficial ganha fim de vigência, porque um produto pode apontar para ele. Sem a opção de gravar, ela
+  faz o mesmo caminho, conta o que mudaria e desfaz a transação: um arquivo truncado aparece como
+  milhares de códigos encerrados antes de estragar a tabela.
 - **`MovimentoCaixa` tem um campo `tipo`** único para venda, estorno, sangria e suprimento, o que
   mantém o fechamento de caixa como uma soma simples em vez de juntar quatro tabelas. O valor
   gravado é sempre positivo, e quem carrega o sinal é o tipo. O movimento de venda nasce do

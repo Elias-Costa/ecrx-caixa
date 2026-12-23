@@ -25,6 +25,7 @@ sem corpo.
 | [`exclusao/`](exclusao/) | O encerramento de uma Conta a pedido |
 | [`acessos/`](acessos/) | O fechamento diário dos registros de acesso e a leitura deles numa consulta, na imagem da cópia |
 | [`carga/carga.mjs`](carga/carga.mjs) | Carga de correção contra uma instalação |
+| [`fiscal/extrair-classificacao.mjs`](fiscal/extrair-classificacao.mjs) | O arquivo da tabela oficial de classificação tributária do IBS e da CBS, montado a partir da página pública do portal da SVRS |
 | [`plano/codigo.mjs`](plano/codigo.mjs) | O código de ativação de um pedido de plano, gerado depois do Pix conferido |
 | [`ensaio/compose.yaml`](ensaio/compose.yaml) | A produção em miniatura, na máquina local, por cima do compose da VPS |
 
@@ -828,9 +829,10 @@ Uma Conta tomada por outra pessoa é um incidente de segurança: siga também
 ## Suspensão de uma Conta
 
 Os termos de uso permitem suspender na hora o acesso de uma Conta em dois casos, e só neles: uso ilegal
-do serviço ou ataque a ele, como a rajada de recusas vinda dos aparelhos da própria Conta. Não é a
-suspensão pelo atraso da mensalidade, que tira só os recursos pagos e acaba com a renovação, nem o
-encerramento, que tem trinta dias de aviso e segue
+do serviço ou ataque a ele, como a rajada de recusas vinda dos aparelhos da própria Conta. Não é o
+só leitura pelo atraso da mensalidade, que mantém o acesso e acaba com o
+[pagamento](#pedido-de-plano-e-código-de-ativação), nem o encerramento, que tem trinta dias de aviso
+e segue
 [Remoção de dados e encerramento da Conta](#remoção-de-dados-e-encerramento-da-conta). A Conta tomada
 por outra pessoa segue [Conta comprometida](#conta-comprometida-ou-administrador-sem-acesso): suspensa,
 ela tiraria do dono o acesso de que ele precisa para retomá-la.
@@ -1167,9 +1169,47 @@ também fora da máquina, com o mantenedor, porque o script precisa dele. Trocá
 ainda não aplicados. Mudar a mensalidade vale para os pedidos seguintes, depois de recriar a
 aplicação, e o pedido aberto mantém o valor do dia em que foi feito.
 
-O plano pago vence todo mês no dia da adesão. O administrador vê o aviso sete dias antes; depois do
-vencimento, os recursos pagos seguem por sete dias e param no oitavo, até a renovação. Venda, caixa
-e cadastro nunca param.
+O fim do teste é o primeiro vencimento, e o plano vence todo mês nesse dia, até uma adesão trazer
+outro. O administrador vê o aviso três dias antes do fim do teste e sete dias antes de cada
+vencimento seguinte. Sem o pagamento, a Conta segue igual por três dias úteis, de segunda a sexta, com
+o feriado contado como dia útil, e no dia seguinte fica só leitura até o código ser aplicado: não
+começa venda, não abre caixa e não registra sangria, suprimento, recebimento de fiado nem cobrança
+Pix, mas fecha o caixa que estava aberto, mostra os relatórios e mantém o cadastro.
+
+## Tabelas oficiais da parte fiscal
+
+A tabela NCM e a de classificação tributária do IBS e da CBS (cClassTrib) são publicadas pelo governo e
+iguais para todo negócio. Uma execução avulsa da aplicação, com o perfil `importar-tabelas-fiscais` e sem
+servidor web, as traz de dois arquivos para o banco. **Ainda não há emissão de nota nem tela que as use**,
+então a VPS não tem serviço para isto: por enquanto, roda só na máquina de desenvolvimento.
+
+1. Baixar a NCM, sem login, do Portal Único:
+
+   ```bash
+   curl -fsS -o ncm.json 'https://portalunico.siscomex.gov.br/classif/api/publico/nomenclatura/download/json?perfil=PUBLICO'
+   ```
+
+2. Montar o arquivo da classificação tributária a partir da página pública da SVRS. O botão JSON da
+   página não serve: ele não traz as datas de vigência. Se a página mudar de forma, o script para com
+   erro e não escreve nada; com a página salva pelo navegador, o caminho dela vai como segundo argumento.
+
+   ```bash
+   node operacao/fiscal/extrair-classificacao.mjs classificacao.json
+   ```
+
+3. Conferir, sem gravar, com as variáveis de sempre da aplicação no ambiente:
+
+   ```bash
+   java -jar target/caixa-simples-*.jar --spring.profiles.active=importar-tabelas-fiscais --spring.main.web-application-type=none --ecrx-caixa.tabelas-fiscais.ncm=ncm.json --ecrx-caixa.tabelas-fiscais.classificacao=classificacao.json
+   ```
+
+   O log mostra, por tabela, quantas linhas seriam novas, alteradas, encerradas e iguais. **Muitas
+   encerradas é sinal de arquivo incompleto**: não grave.
+4. Com as contagens conferidas, o mesmo comando com `--ecrx-caixa.tabelas-fiscais.gravar=true`.
+
+Cada arquivo é opcional, e a tabela sem arquivo fica como está. Uma linha fora da forma recusa o arquivo
+inteiro, com o código dela na mensagem, e nada é gravado. O código que saiu da tabela oficial não é
+apagado: ganha fim de vigência no dia da importação.
 
 ## Cópia de hora em hora cifrada
 

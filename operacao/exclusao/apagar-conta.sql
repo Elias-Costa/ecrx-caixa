@@ -27,6 +27,7 @@ DELETE FROM pedido_de_plano WHERE conta_id IN (SELECT id FROM conta_encerrada);
 DELETE FROM aceite_dos_termos WHERE conta_id IN (SELECT id FROM conta_encerrada);
 -- O registro do resumo semanal aponta para quem o recebeu: também sai antes do usuário.
 DELETE FROM envio_do_resumo_semanal WHERE conta_id IN (SELECT id FROM conta_encerrada);
+DELETE FROM emitente_fiscal WHERE conta_id IN (SELECT id FROM conta_encerrada);
 DELETE FROM usuario WHERE conta_id IN (SELECT id FROM conta_encerrada);
 DELETE FROM conta WHERE id IN (SELECT id FROM conta_encerrada);
 COMMIT;
