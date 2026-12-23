@@ -26,6 +26,7 @@ sem corpo.
 | [`acessos/`](acessos/) | O fechamento diário dos registros de acesso e a leitura deles numa consulta, na imagem da cópia |
 | [`carga/carga.mjs`](carga/carga.mjs) | Carga de correção contra uma instalação |
 | [`fiscal/extrair-classificacao.mjs`](fiscal/extrair-classificacao.mjs) | O arquivo da tabela oficial de classificação tributária do IBS e da CBS, montado a partir da página pública do portal da SVRS |
+| [`fiscal/nota-de-homologacao.mjs`](fiscal/nota-de-homologacao.mjs) | A NFC-e de teste mandada à Focus NFe em homologação, sem passar pela aplicação, e o [arquivo de exemplo](fiscal/nota-de-exemplo.json) dela |
 | [`plano/codigo.mjs`](plano/codigo.mjs) | O código de ativação de um pedido de plano, gerado depois do Pix conferido |
 | [`ensaio/compose.yaml`](ensaio/compose.yaml) | A produção em miniatura, na máquina local, por cima do compose da VPS |
 
@@ -1210,6 +1211,56 @@ então a VPS não tem serviço para isto: por enquanto, roda só na máquina de 
 Cada arquivo é opcional, e a tabela sem arquivo fica como está. Uma linha fora da forma recusa o arquivo
 inteiro, com o código dela na mensagem, e nada é gravado. O código que saiu da tabela oficial não é
 apagado: ganha fim de vigência no dia da importação.
+
+## Nota de teste em homologação
+
+A aplicação ainda não emite nota. Antes de ela falar com o provedor, um script manda uma NFC-e de teste à
+Focus NFe e responde a duas perguntas: se a nota é autorizada com os dados que há, e se a venda feita sem
+rede pode levar a hora do balcão. O endereço de homologação é fixo no script, então nenhuma nota dele tem
+valor fiscal.
+
+**O que precisa existir antes:** um negócio com inscrição estadual ativa e credenciado para NFC-e na SEFAZ,
+o certificado A1 dele, o CSC de homologação e uma conta na Focus com a empresa cadastrada no painel. O
+certificado, a senha dele e o CSC ficam só no painel; o script usa apenas o token de homologação da empresa.
+
+1. Copiar o exemplo para fora do repositório e preencher o que está em branco: o CNPJ e os códigos fiscais
+   do item, que quem informa é o contador. A descrição do primeiro item não muda, porque a SEFAZ exige esse
+   texto em homologação. Um campo da Focus que o exemplo não traz pode ser acrescentado.
+
+   ```bash
+   cp operacao/fiscal/nota-de-exemplo.json ~/nota.json
+   ```
+
+2. Conferir, sem rede e sem token. O comando lista o que falta ou mostra o pedido pronto:
+
+   ```bash
+   node operacao/fiscal/nota-de-homologacao.mjs conferir ~/nota.json
+   ```
+
+3. Pôr o token no ambiente, sem deixá-lo no histórico do terminal, e emitir:
+
+   ```bash
+   read -rsp 'Token de homologação: ' ECRX_CAIXA_FOCUS_TOKEN && echo && export ECRX_CAIXA_FOCUS_TOKEN
+   node operacao/fiscal/nota-de-homologacao.mjs emitir ~/nota.json
+   ```
+
+4. Com a nota normal autorizada, repetir com a hora passada: primeiro em emissão normal, em que se espera a
+   recusa pelo atraso, e depois em contingência. Os números são os minutos de atraso, a série e o número da
+   nota; use uma série, até a 889, que a numeração automática da Focus não use.
+
+   ```bash
+   node operacao/fiscal/nota-de-homologacao.mjs emitir ~/nota.json 90
+   node operacao/fiscal/nota-de-homologacao.mjs contingencia ~/nota.json 90 2 1
+   ```
+
+5. A nota em contingência pode voltar aceita pela Focus e ainda sem a SEFAZ. Só a consulta, com a
+   referência que o envio mostrou, diz se ela foi autorizada e com que hora:
+
+   ```bash
+   node operacao/fiscal/nota-de-homologacao.mjs consultar <referencia>
+   ```
+
+Se a conexão cair no meio do envio, a nota pode ter chegado: consulte a referência antes de mandar de novo.
 
 ## Cópia de hora em hora cifrada
 

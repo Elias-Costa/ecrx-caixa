@@ -440,7 +440,7 @@ operacao
 ├── dependencias/           avisos de segurança das dependências e das imagens, e as exceções
 ├── ensaio/                 a produção em miniatura, por cima do compose do servidor
 ├── exclusao/               encerramento da Conta e remoção dos seus dados
-├── fiscal/                 a extração da tabela oficial de classificação tributária
+├── fiscal/                 a extração da tabela oficial de classificação tributária e a nota de teste em homologação
 ├── plano/                  o código de ativação de um pedido de plano
 └── vps/                    o servidor: compose, proxy, banco, preparo, deploy, cópia agendada, vigia e alertas
 src

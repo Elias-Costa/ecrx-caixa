@@ -68,6 +68,11 @@ jobs:
       - name: Teste do script da tabela de classificação tributária
         run: PATH="$PWD/frontend/node:$PATH" node --test operacao/fiscal/extrair-classificacao.test.mjs
 
+      # O script da nota de teste só se prova por inteiro com o certificado de um negócio. Aqui se
+      # confere o que não depende dele: o pedido montado e o endereço, que só pode ser o de homologação.
+      - name: Teste do script da nota de homologação
+        run: PATH="$PWD/frontend/node:$PATH" node --test operacao/fiscal/nota-de-homologacao.test.mjs
+
   # Avisos de segurança das dependências: as duas imagens construídas deste commit, as imagens de
   # terceiros que rodam na VPS e o package-lock do front-end, pelo mesmo script que se roda na
   # máquina. Fica num job à parte, sem segredo nenhum, porque a ferramenta é de terceiro e roda com

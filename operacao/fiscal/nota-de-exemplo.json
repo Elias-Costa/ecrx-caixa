@@ -1,0 +1,34 @@
+{
+  "cnpj_emitente": "",
+  "natureza_operacao": "VENDA AO CONSUMIDOR",
+  "presenca_comprador": "1",
+  "modalidade_frete": "9",
+  "local_destino": "1",
+  "items": [
+    {
+      "numero_item": "1",
+      "codigo_produto": "1",
+      "descricao": "NOTA FISCAL EMITIDA EM AMBIENTE DE HOMOLOGACAO - SEM VALOR FISCAL",
+      "codigo_ncm": "",
+      "cfop": "",
+      "unidade_comercial": "UN",
+      "quantidade_comercial": 2,
+      "valor_unitario_comercial": 5.5,
+      "unidade_tributavel": "UN",
+      "quantidade_tributavel": 2,
+      "valor_unitario_tributavel": 5.5,
+      "valor_bruto": 11,
+      "icms_origem": "",
+      "icms_situacao_tributaria": "",
+      "pis_situacao_tributaria": "",
+      "cofins_situacao_tributaria": ""
+    }
+  ],
+  "formas_pagamento": [
+    {
+      "forma_pagamento": "01",
+      "valor_pagamento": 20
+    }
+  ],
+  "valor_troco": 9
+}
