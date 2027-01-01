@@ -8,7 +8,7 @@
 # publica, e reconstruir o mesmo commit dá a mesma base. A troca vem do Dependabot, uma vez por mês.
 #
 # Imagem com glibc de propósito: o empacotamento baixa o Node oficial, que não roda sobre musl.
-FROM eclipse-temurin:21-jdk-noble@sha256:dc333cdac241f073941f043792f2a2f9b790bfe7cd98ef2843c08880986708de AS build
+FROM eclipse-temurin:21-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630 AS build
 WORKDIR /build
 
 # O wrapper confere o checksum do zip do Maven, o mesmo na máquina e no CI. Sem o unzip, ele baixaria
